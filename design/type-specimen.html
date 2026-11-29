@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ chữ — Game9K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Schibsted+Grotesk:wght@400..700&family=Be+Vietnam+Pro:wght@400;500;600&family=Vollkorn:ital,wght@0,400..700;1,400&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,400&family=Prata&family=Hanken+Grotesk:wght@300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,400&family=Bitter:wght@300..700&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Paper, ink, vermilion — the app's own tokens, unchanged. */
+:root {
+  --bg: #f6f3ec;
+  --bg-raised: #fcfaf6;
+  --bg-sunk: #ede8dd;
+  --ink: #1d1b18;
+  --ink-2: #4b463f;
+  --ink-3: #857e72;
+  --ink-4: #aba394;
+  --rule: #e5dfd2;
+  --rule-strong: #d3cab8;
+  --pen: #a9361a;
+  --night-bg: #151412;
+  --night-ink: #efe9dd;
+  --night-ink-3: #9a9285;
+  --night-rule: #2c2a26;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 17px; line-height: 1.55;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 40px 28px 96px; }
+h1 { font-family: "Newsreader", serif; font-weight: 380; font-size: 40px; line-height: 1.05; letter-spacing: -0.022em; margin: 0 0 10px; }
+.lede { margin: 0 0 8px; max-width: 62ch; color: var(--ink-2); }
+.meta { font-size: 14px; color: var(--ink-3); margin: 0; }
+.rule { border: 0; border-top: 1px solid var(--rule); margin: 40px 0 0; }
+section { padding-top: 34px; }
+.tag { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.tag b { font-family: "Hanken Grotesk", sans-serif; font-weight: 600; font-size: 19px; letter-spacing: -0.02em; color: var(--ink); }
+.tag span { font-size: 14px; color: var(--ink-3); }
+.legal { font-size: 13.5px; color: var(--ink-3); margin: 0 0 18px; max-width: 70ch; }
+.legal em { font-style: normal; color: var(--pen); }
+
+/* one specimen: light strip over night strip, hairline between, no boxes */
+.spec { border-top: 1px solid var(--rule-strong); }
+.strip { padding: 22px 0 24px; }
+.strip.light { background: var(--bg); }
+.strip.night { background: var(--night-bg); color: var(--night-ink); border-top: 1px solid var(--night-rule); }
+.strip.night .lab { color: var(--night-ink-3); }
+.strip.night .num { color: var(--night-ink-3); }
+.strip.night .head { color: var(--night-ink); }
+.strip.night .prose, .strip.night .lead-in { color: #d9d2c4; }
+
+.lab { font-size: 12.5px; color: var(--ink-3); margin: 0 0 12px; }
+.head {
+  font-family: var(--disp); font-weight: var(--dw, 500); letter-spacing: var(--dt, -0.02em);
+  line-height: 1.03; margin: 0 0 14px; font-size: 34px; color: var(--ink);
+}
+.prose { margin: 0 0 10px; max-width: 64ch; font-family: var(--body); font-size: 17.5px; line-height: 1.55; color: var(--ink-2); }
+.prose.vi { font-size: 18px; }
+.prose em { font-style: italic; }
+.figs {
+  display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap;
+  margin-top: 12px; font-family: var(--mono); font-size: 13px; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.figs .big { font-size: 21px; font-weight: 500; color: var(--ink); letter-spacing: -0.03em; }
+.strip.night .figs .big { color: var(--night-ink); }
+/* Floor: labels = body face, one step smaller, sentence case, untracked */
+.floor-lab { font-family: var(--body); font-size: 14px; color: var(--ink-3); margin: 14px 0 0; }
+
+/* candidate faces */
+#A { --disp: "Newsreader", serif; --body: "Newsreader", serif; --mono: "Schibsted Grotesk", sans-serif; --dw: 380; --dt: -0.022em; }
+#B { --disp: "Vollkorn", serif; --body: "Newsreader", serif; --mono: "IBM Plex Mono", monospace; --dw: 600; --dt: -0.018em; }
+#C { --disp: "Prata", serif; --body: "Literata", serif; --mono: "IBM Plex Mono", monospace; --dw: 400; --dt: -0.012em; }
+#D { --disp: "Hanken Grotesk", sans-serif; --body: "Newsreader", serif; --mono: "IBM Plex Mono", monospace; --dw: 600; --dt: -0.025em; }
+#E { --disp: "Bitter", serif; --body: "Source Serif 4", serif; --mono: "IBM Plex Mono", monospace; --dw: 500; --dt: -0.02em; }
+
+/* the fallback demo */
+.broken { font-family: "Schibsted Grotesk", sans-serif; font-size: 18px; }
+.broken .fb { font-family: "Be Vietnam Pro", sans-serif; color: var(--pen); }
+.note { border-left: 2px solid var(--rule-strong); padding: 2px 0 2px 16px; margin: 20px 0 0; font-size: 15px; color: var(--ink-2); max-width: 68ch; }
+.note b { font-weight: 500; color: var(--ink); }
+
+table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: 14.5px; }
+th { text-align: left; font-family: "Newsreader", serif; font-weight: 500; font-size: 13.5px; color: var(--ink-3); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule-strong); }
+td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); vertical-align: top; }
+td.f { font-family: "Hanken Grotesk", sans-serif; font-size: 14px; color: var(--ink); }
+td.y { color: #3f7d4e; }
+td.n { color: var(--pen); }
+h2 { font-family: "Hanken Grotesk", sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Bộ chữ cho Game9K</h1>
+<p class="lede">Năm phương án, cùng một trang giấy, cùng một mực, cùng một cây bút son. Chọn cái đọc được tiếng Việt mà không nháy chữ, và đọc được một chương Kinh Thánh dài mà không mỏi.</p>
+<p class="meta">Mỗi phương án in hai lần: trên giấy ban ngày, và trên nền đêm. Chữ đậm là tiêu đề, chữ nghiêng là lời dẫn.</p>
+
+<div class="note" style="margin-top:26px">
+  <b>Một lỗi phải sửa trước khi chọn:</b> mặt chữ UI hiện tại, Schibsted Grotesk, <b>không có subset tiếng Việt</b>. Đây là dòng chữ đó, chữ đỏ là những từ trình duyệt phải nhảy sang Be Vietnam Pro:
+  <div class="broken" style="margin-top:10px">
+    Your library — <span class="fb">Thư viện của bạn</span> · Scripture — <span class="fb">Kinh Thánh</span> · <span class="fb">Đức Chúa Trời yêu thương thế gian</span>
+  </div>
+</div>
+
+<!-- ============================ A ============================ -->
+<section id="A">
+  <div class="tag"><b>A · Giữ nguyên</b><span>Newsreader 380 / Newsreader / nhãn bằng Schibsted Grotesk</span></div>
+  <p class="legal">Hiện trạng. Newsreader là mặt chữ Hallmark đề nghị cho body serif, và có tiếng Việt. Vấn đề nằm ở chỗ khác: <em>không có mặt display riêng</em>, nên tiêu đề chỉ là body phóng to — và nhãn dùng mặt không có tiếng Việt.</p>
+  <div class="spec">
+    <div class="strip light">
+      <p class="lab">Giăng 3 · Tiêu đề chương</p>
+      <p class="head">Đức Chúa Trời yêu thương thế gian</p>
+      <p class="prose vi">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Người, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <p class="prose"><em>For God so loved the world that he gave his only Son, so that everyone who believes in him may not perish but may have eternal life.</em></p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span><span>43</span></div>
+      <p class="floor-lab">Kinh Thánh · Chương 3 · câu 16</p>
+    </div>
+    <div class="strip night">
+      <p class="lab">Nền đêm</p>
+      <p class="head">Đức Chúa Trời yêu thương</p>
+      <p class="prose vi">Hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ============================ B ============================ -->
+<section id="B">
+  <div class="tag"><b>B · Vollkorn + Newsreader</b><span>hai mặt serif, ấm, đúng chất sách</span></div>
+  <p class="legal">Vollkorn 600 làm display, Newsreader 400 làm body. Cả hai có tiếng Việt. Đây là phương án gần với "Gloss" hiện tại nhất: vẫn là giấy và mực, nhưng tiêu đề có trọng lượng riêng thay vì chỉ là body cỡ lớn. Nhãn chuyển sang Newsreader, IBM Plex Mono giữ số.</p>
+  <div class="spec">
+    <div class="strip light">
+      <p class="lab">Giăng 3 · Tiêu đề chương</p>
+      <p class="head">Đức Chúa Trời yêu thương thế gian</p>
+      <p class="prose vi">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Người, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <p class="prose"><em>For God so loved the world that he gave his only Son, so that everyone who believes in him may not perish but may have eternal life.</em></p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span><span>43</span></div>
+      <p class="floor-lab">Kinh Thánh · Chương 3 · câu 16</p>
+    </div>
+    <div class="strip night">
+      <p class="lab">Nền đêm</p>
+      <p class="head">Đức Chúa Trời yêu thương</p>
+      <p class="prose vi">Hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ============================ C ============================ -->
+<section id="C">
+  <div class="tag"><b>C · Prata + Literata</b><span>display tương phản cao, body dày hơn</span></div>
+  <p class="legal">Prata là serif tương phản cao, đúng kiểu một ấn bản lớn; Literata được thiết kế cho đọc dài trên màn hình và có tiếng Việt. Cặp này nặng ký nhất, hợp với Kinh Thánh, kém hợp với phần còn lại của app. Lưu ý: Prata chỉ có một độ đậm.</p>
+  <div class="spec">
+    <div class="strip light">
+      <p class="lab">Giăng 3 · Tiêu đề chương</p>
+      <p class="head">Đức Chúa Trời yêu thương thế gian</p>
+      <p class="prose vi">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Người, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <p class="prose"><em>For God so loved the world that he gave his only Son, so that everyone who believes in him may not perish but may have eternal life.</em></p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span><span>43</span></div>
+      <p class="floor-lab">Kinh Thánh · Chương 3 · câu 16</p>
+    </div>
+    <div class="strip night">
+      <p class="lab">Nền đêm</p>
+      <p class="head">Đức Chúa Trời yêu thương</p>
+      <p class="prose vi">Hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ============================ D ============================ -->
+<section id="D">
+  <div class="tag"><b>D · Hanken Grotesk + Newsreader</b><span>đúng vật liệu của Almanac</span></div>
+  <p class="legal">Đây chính là cặp chữ mà preset <b>Almanac</b> của Game9K khai báo: "Hanken Grotesk heads over Newsreader prose". Cả hai có tiếng Việt, nên đây là preset duy nhất trong catalog dùng được nguyên vẹn — và nó cũng là bản sắc tốt cho một ấn bản tra cứu: tiêu đề bằng grotesk dựng cấu trúc, lời văn bằng serif.</p>
+  <div class="spec">
+    <div class="strip light">
+      <p class="lab">Giăng 3 · Tiêu đề chương</p>
+      <p class="head">Đức Chúa Trời yêu thương thế gian</p>
+      <p class="prose vi">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Người, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <p class="prose"><em>For God so loved the world that he gave his only Son, so that everyone who believes in him may not perish but may have eternal life.</em></p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span><span>43</span></div>
+      <p class="floor-lab" style="font-family:'Newsreader',serif">Kinh Thánh · Chương 3 · câu 16</p>
+    </div>
+    <div class="strip night">
+      <p class="lab">Nền đêm</p>
+      <p class="head">Đức Chúa Trời yêu thương</p>
+      <p class="prose vi">Hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ============================ E ============================ -->
+<section id="E">
+  <div class="tag"><b>E · Bitter + Source Serif 4</b><span>slab, chất nhật báo</span></div>
+  <p class="legal">Bitter là slab serif, dựng tiêu đề chắc như một cột báo; Source Serif 4 là mặt Hallmark đề nghị cho body và có tiếng Việt. Đây là hướng của preset <b>Newsprint</b> (Zilla Slab — không có tiếng Việt) chuyển sang mặt tương đương dùng được.</p>
+  <div class="spec">
+    <div class="strip light">
+      <p class="lab">Giăng 3 · Tiêu đề chương</p>
+      <p class="head">Đức Chúa Trời yêu thương thế gian</p>
+      <p class="prose vi">Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Người, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <p class="prose"><em>For God so loved the world that he gave his only Son, so that everyone who believes in him may not perish but may have eternal life.</em></p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span><span>43</span></div>
+      <p class="floor-lab">Kinh Thánh · Chương 3 · câu 16</p>
+    </div>
+    <div class="strip night">
+      <p class="lab">Nền đêm</p>
+      <p class="head">Đức Chúa Trời yêu thương</p>
+      <p class="prose vi">Hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.</p>
+      <div class="figs"><span class="big">3:16</span><span>Giăng 3</span></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ===================== mapping table ===================== -->
+<section>
+  <h2>Nếu chọn kiểu lai: 50 preset mang "loại chữ", không mang tên mặt chữ</h2>
+  <p class="lede" style="margin-bottom:0">Mỗi preset khai báo một display class (đúng như header của Game9K). App ánh xạ class đó sang mặt chữ có tiếng Việt. Cột cuối là số preset rơi vào mỗi class.</p>
+  <table>
+    <thead>
+      <tr><th>Display class</th><th>Face dùng được (có tiếng Việt)</th><th>Preset</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>grotesk-sans</td><td class="f">Hanken Grotesk</td><td>15</td></tr>
+      <tr><td>display-condensed</td><td class="f">Oswald</td><td>8</td></tr>
+      <tr><td>roman-serif</td><td class="f">Vollkorn</td><td>6</td></tr>
+      <tr><td>geometric-sans</td><td class="f">Manrope</td><td>5</td></tr>
+      <tr><td>high-contrast-serif</td><td class="f">Prata</td><td>4</td></tr>
+      <tr><td>grotesk-heavy</td><td class="f">Archivo 700</td><td>3</td></tr>
+      <tr><td>display-heavy</td><td class="f">Archivo 800 <span style="color:#857e72">(Archivo Black không có tiếng Việt)</span></td><td>2</td></tr>
+      <tr><td>slab-serif</td><td class="f">Bitter</td><td>2</td></tr>
+      <tr><td>mono</td><td class="f">IBM Plex Mono</td><td>2</td></tr>
+      <tr><td>blackletter</td><td class="f">Grenze Gotisch</td><td>1</td></tr>
+      <tr><td>rounded-sans</td><td class="f">— không mặt nào có tiếng Việt —</td><td class="n">1</td></tr>
+      <tr><td>pixel</td><td class="f">— không mặt nào có tiếng Việt —</td><td class="n">1</td></tr>
+    </tbody>
+  </table>
+  <p class="meta" style="margin-top:10px">47 / 50 preset giữ được đúng loại chữ của nó. Ba preset còn lại lùi về Hanken Grotesk.</p>
+  <p class="note"><b>Ba ca không giải được:</b> <i>rounded-sans</i> (Hum — Chillax), <i>pixel</i> (Arcade — Silkscreen), và <i>display-heavy</i> có một nửa (Big Shoulders Display). Không mặt nào trong ba loại này có subset tiếng Việt. Với ba preset đó, phương án duy nhất không phá tiếng Việt là giữ giấy và mực, còn chữ lùi về <b>Hanken Grotesk</b> (đọc là "gần nhất"), và trang ghi rõ điều đó — đúng tinh thần Hallmark là khai báo cái mình phải bỏ.</p>
+</section>
+
+<hr class="rule">
+<section>
+  <h2>Cần anh/chị chốt</h2>
+  <p class="lede">1 — Bộ chữ riêng của app: <b>A, B, C, D hay E</b> (hoặc trộn: display của D, body của C…).<br>
+  2 — Kiểu lai: đồng ý bảng ánh xạ trên, và chấp nhận <i>Hum</i> + <i>Arcade</i> lùi về Hanken Grotesk?</p>
+  <p class="meta">Chữ trong trang này tải trực tiếp từ Google Fonts. Nếu một phương án trông nhạt là do mặt chữ chưa tải xong — tải lại trang.</p>
+</section>
+
+</div>
+</body>
+</html>
