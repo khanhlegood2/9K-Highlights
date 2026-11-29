@@ -263,6 +263,21 @@ the date on it. Private is the default and needs no explaining.
 - A public note is found from the text itself: `/read/<id>` lists what readers
   published on it, with author and date, and a published note's card links to its
   page. A link is not the only way in.
+- **Each note has its own card.** `app/p/[slug]/opengraph-image.tsx` draws the
+  note — the question (or the quoted line), one line of the answer, the author and
+  the date — and Next fills `og:image` and `twitter:image` from it, because the
+  page's metadata names no images at all. Naming the generic `/og.jpg` there would
+  replace the card with it. A slug that does not resolve answers 404, so a card
+  never outlives its link.
+  - The drawing is satori, so the faces arrive as data: `assets/fonts/` holds the
+    two the site already uses, cut to the weights the card sets (satori renders a
+    variable font only at its default weight). They are read with `fs` at request
+    time and traced into the function by `outputFileTracingIncludes` in
+    `next.config.ts`; a font fetched from a CDN would be a third party making
+    every card in the product depend on its uptime.
+  - The words on the card go through `lib/og-card.ts`, which only ever cuts: a
+    claim, one sentence of the answer, the date in English. Nothing is written for
+    the note that the note does not say.
 - POST publishes or unpublishes. One fetch per text feeds every note in the
   margin, through `sharedOf`/`setShared` on `ReaderApi`.
 - `/api/publications` and `/api/publications/[slug]` are public. They read the
