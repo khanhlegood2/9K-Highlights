@@ -12,8 +12,10 @@ type Check = { ok: boolean; detail?: string; error?: string };
  * Deployment health: which services are configured, and does the database answer?
  * Never returns a secret, only whether each one is set. Not behind Clerk (see
  * proxy.ts), so this is readable before the app itself can render.
+ *
+ * JSON for scripts (`curl ... | jq`), a plain page when opened in a browser.
  */
-export async function GET() {
+export async function GET(req: Request) {
   const database = await checkDatabase();
   const services: Record<string, Check> = {
     database,
@@ -29,7 +31,28 @@ export async function GET() {
 
   // Everything but web search is needed for the app to work at all.
   const ready = database.ok && services.clerk.ok && services.together.ok;
+  if ((req.headers.get("accept") ?? "").includes("text/html")) {
+    return new Response(page(ready, services), { status: ready ? 200 : 503, headers: { "content-type": "text/html; charset=utf-8" } });
+  }
   return Response.json({ ready, services }, { status: ready ? 200 : 503 });
+}
+
+/** The same report as a page, for opening in a browser instead of piping to jq. */
+function page(ready: boolean, services: Record<string, Check>): string {
+  const rows = Object.entries(services)
+    .map(([name, s]) => {
+      const mark = s.ok ? "✓" : "✗";
+      const colour = s.ok ? "#1a7f37" : "#cf222e";
+      return `<tr><td>${name}</td><td style="color:${colour};font-weight:600">${mark}</td><td>${s.detail ?? s.error ?? ""}</td></tr>`;
+    })
+    .join("");
+  return `<!doctype html><meta charset="utf-8"><title>Gloss health</title>
+<body style="font:15px ui-monospace,monospace;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.6">
+<h1 style="font-size:1.2rem">Gloss health</h1>
+<p style="font-size:1.1rem">${ready ? "✓ ready" : "✗ not ready"}</p>
+<table cellpadding="6" style="border-collapse:collapse;width:100%">${rows}</table>
+<p style="color:#666;font-size:.85rem">No secret is shown, only whether it is set. <a href="/api/health">JSON</a></p>
+</body>`;
 }
 
 async function checkDatabase(): Promise<Check> {
