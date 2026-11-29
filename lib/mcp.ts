@@ -18,6 +18,7 @@ import { chargeFree, checkFreeUser } from "./quota";
 import { allow } from "./ratelimit";
 import { classify } from "./shelve";
 import { excerptOf } from "./excerpt";
+import { chapterPath, type ChapterText, type ScriptureToc } from "./scripture";
 import type { LibraryItem } from "./store";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -75,6 +76,26 @@ const TOOLS = [
         status: { type: "string", enum: ["unread", "reading", "finished"] },
         limit: { type: "integer", minimum: 1, maximum: 50, default: 20 },
       },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "read_scripture",
+    title: "Read a chapter of the Bible",
+    description:
+      "Read one chapter of the Bible, verse by verse, in one of three translations: vi1926 (Bản Truyền Thống 1926, public domain), viovcb (Biblica Contemporary Vietnamese 2015, CC BY-SA 4.0) or enweb (World English Bible, public domain). Send the book as a USFM code (JHN, GEN, PSA, 1CO) or a name. With `query`, returns only the verses that contain it, which is how to find a passage without pulling a whole chapter of Psalms into the conversation.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        book: { type: "string", description: "The book: a USFM code (JHN, GEN, PSA, 1CO, REV) or a name (John, Giăng, Thi-thiên)." },
+        chapter: { type: "integer", minimum: 1, maximum: 150, description: "The chapter number." },
+        translation: { type: "string", enum: ["vi1926", "viovcb", "enweb"], default: "enweb", description: "Which translation to read." },
+        from: { type: "integer", minimum: 1, description: "First verse, if only part of the chapter is wanted." },
+        to: { type: "integer", minimum: 1, description: "Last verse, with `from`." },
+        query: { type: "string", description: "Return only the verses containing these words." },
+      },
+      required: ["book", "chapter"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -165,6 +186,7 @@ async function answer(msg: Rpc, userId: string, label: string): Promise<object |
         if (name === "save_articles") return ok(await saveArticles(userId, args, label));
         if (name === "save_text") return ok(await saveText(userId, args, label));
         if (name === "search_library") return ok(await searchLibrary(userId, args));
+        if (name === "read_scripture") return ok(await readScripture(args));
         if (name === "list_topics") return ok(await listTopics(userId));
         return err(-32602, `Unknown tool: ${name}`);
       } catch (e) {
@@ -365,6 +387,90 @@ async function searchLibrary(userId: string, args: Record<string, unknown>) {
     ? `${found.length} found${found.length > shown.length ? `, showing ${shown.length}` : ""}:\n${shown.map((b) => `- ${b.title}${b.author ? `, ${b.author}` : ""} (${b.topic}, ${b.minutes} min, ${b.status})${b.url ? ` ${b.url}` : ""}`).join("\n")}`
     : "Nothing in the library matches.";
   return toolResult(text, { total: found.length, results: shown });
+}
+
+/* ---------- read_scripture ---------- */
+
+const TRANSLATIONS = ["vi1926", "viovcb", "enweb"] as const;
+type Translation = (typeof TRANSLATIONS)[number];
+const TRANSLATION_NAME: Record<Translation, string> = {
+  vi1926: "Bản Truyền Thống 1926",
+  viovcb: "Biblica Contemporary Vietnamese 2015",
+  enweb: "World English Bible",
+};
+
+/**
+ * The same chapter files the reader's own pages are built from, so an agent
+ * quoting John 3:16 and a reader highlighting it are reading the same words. They
+ * are generated at build time (scripts/build-scripture.mjs); if that build step did
+ * not run, this says so instead of returning nothing.
+ */
+async function scriptureToc(): Promise<ScriptureToc | null> {
+  try {
+    const { readFile } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    return JSON.parse(await readFile(join(process.cwd(), "public/scripture/toc.json"), "utf8")) as ScriptureToc;
+  } catch {
+    return null;
+  }
+}
+
+/** A book from a code, a name, or a few letters of one. */
+function findBook(toc: ScriptureToc, input: string) {
+  const q = input.trim().toLowerCase();
+  if (!q) return null;
+  return (
+    toc.books.find((b) => b.usfm.toLowerCase() === q) ??
+    toc.books.find((b) => b.code.toLowerCase() === q) ??
+    toc.books.find((b) => b.vi.toLowerCase() === q || b.en.toLowerCase() === q) ??
+    toc.books.find((b) => b.vi.toLowerCase().startsWith(q) || b.en.toLowerCase().startsWith(q)) ??
+    null
+  );
+}
+
+async function readScripture(args: Record<string, unknown>) {
+  const toc = await scriptureToc();
+  if (!toc) return toolError("The scripture files are not built on this server (npm run scripture).");
+  const book = findBook(toc, String(args.book ?? ""));
+  if (!book) return toolError(`No book called "${String(args.book ?? "")}". Send a USFM code such as JHN, GEN, PSA, 1CO — or a name like John or Giăng.`);
+  const chapter = Number(args.chapter);
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > book.chapters.length) {
+    return toolError(`${book.en} has ${book.chapters.length} chapters; ${chapter} is not one of them.`);
+  }
+  const translation = (TRANSLATIONS as readonly string[]).includes(String(args.translation)) ? (args.translation as Translation) : "enweb";
+
+  let chapterText: ChapterText;
+  try {
+    const { readFile } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    chapterText = JSON.parse(await readFile(join(process.cwd(), "public/scripture", chapterPath(book.code, chapter)), "utf8")) as ChapterText;
+  } catch {
+    return toolError(`Could not read ${book.en} ${chapter} from this server.`);
+  }
+  const verses = chapterText[translation] ?? [];
+  const query = String(args.query ?? "").trim().toLowerCase();
+  const from = Number(args.from) || 1;
+  const to = Number(args.to) || verses.length;
+  const picked: { verse: number; text: string }[] = [];
+  verses.forEach((text, i) => {
+    const verse = i + 1;
+    if (!text || verse < from || verse > to) return;
+    if (query && !text.toLowerCase().includes(query)) return;
+    picked.push({ verse, text });
+  });
+  if (!picked.length) {
+    return toolResult(`Nothing in ${book.en} ${chapter} matched.`, { book: book.en, chapter, translation, verses: [] });
+  }
+  const head = `${book.en} ${chapter} (${book.vi}), ${TRANSLATION_NAME[translation]}: ${picked.length} of ${verses.length} verses.`;
+  const body = picked.map((v) => `${book.usfm} ${chapter}:${v.verse} ${v.text}`).join("\n");
+  return toolResult(`${head}\n\n${body}`, {
+    book: book.en,
+    bookVi: book.vi,
+    usfm: book.usfm,
+    chapter,
+    translation,
+    verses: picked,
+  });
 }
 
 async function listTopics(userId: string) {

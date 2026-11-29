@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { blockEl, selectBlock, spanIn } from "@/lib/anchor";
 import { displayArticle, isHeading, readingMinutes, titleClass, type Article } from "@/lib/article";
 import { articleQuestions } from "@/lib/actions";
 import { SAMPLE_QUESTIONS } from "@/lib/samples";
+import { parseChapterId } from "@/lib/scripture";
+import { scriptureQuestions } from "@/lib/scripture-text";
 import { fetchBrief } from "@/lib/ask";
 import { BRAND } from "@/lib/brand";
 import { indexArticle } from "@/lib/doc";
@@ -30,7 +32,18 @@ import { Peek, Shortcuts, Toast } from "./Overlays";
 import { Rail } from "./Rail";
 import { TopBar } from "./TopBar";
 
-export function Reader({ id, initial }: { id: string; initial: Article | null }) {
+export function Reader({
+  id,
+  initial,
+  aboveTitle,
+  attribution,
+}: {
+  id: string;
+  initial: Article | null;
+  aboveTitle?: ReactNode;
+  /** The line the edition's licence requires on the page: shown, not hidden. */
+  attribution?: ReactNode;
+}) {
   const [article, setArticle] = useState<Article | null>(initial);
   const [missing, setMissing] = useState(false);
   const hydrate = useStore((s) => s.hydrate);
@@ -48,6 +61,13 @@ export function Reader({ id, initial }: { id: string; initial: Article | null })
         .then((a) => (a ? setArticle(a) : setMissing(true)));
     }
   }, [hydrate, id, initial]);
+
+  // The same chapter in another translation arrives as a new `initial` with the same
+  // id, and every block id is the verse, so the marks stay put while the words change.
+  useEffect(() => {
+    if (!initial) return;
+    setArticle((cur) => (cur && cur.id === initial.id && cur.blocks === initial.blocks ? cur : cur?.id === initial.id ? initial : cur));
+  }, [initial]);
 
   // The text was read again (more carefully, or a page in the background): show the new reading in
   // place. Scroll anchoring alone did not hold when a page above the reader was swapped, so the
@@ -101,13 +121,13 @@ export function Reader({ id, initial }: { id: string; initial: Article | null })
         </div>
       </main>
     );
-  return <ReaderInner article={shown} />;
+  return <ReaderInner article={shown} aboveTitle={aboveTitle} attribution={attribution} />;
 }
 
 const GUTTER_WIDE = 64;
 const GUTTER_MID = 52;
 
-function ReaderInner({ article }: { article: Article }) {
+function ReaderInner({ article, aboveTitle, attribution }: { article: Article; aboveTitle?: ReactNode; attribution?: ReactNode }) {
   const ix = useMemo(() => indexArticle(article), [article]);
   const articleId = article.id;
   const [articleEl, setArticleEl] = useState<HTMLDivElement | null>(null);
@@ -490,6 +510,7 @@ function ReaderInner({ article }: { article: Article }) {
             <div className="rg-numgap" aria-hidden />
 
             <div className="min-w-0">
+              {aboveTitle}
               <header className="mb-14">
                 {kicker && (
                   <p className="focus-hide rise mb-6 flex items-center gap-2 text-[13px] font-medium text-ink-3">
@@ -558,6 +579,7 @@ function ReaderInner({ article }: { article: Article }) {
                   ❦
                 </p>
                 {article.source && <p>From {article.source}.</p>}
+                {attribution && <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-ink-4">{attribution}</p>}
                 <p className="mt-1">
                   Glosses are answered by free open models on{" "}
                   <a href={BRAND.openRouterUrl} target="_blank" rel="noopener noreferrer" className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink">
@@ -575,7 +597,7 @@ function ReaderInner({ article }: { article: Article }) {
                 </div>
               </footer>
 
-              <Composer ref={composerRef} currentBlock={askAnchor} suggestions={SAMPLE_QUESTIONS[article.id] ?? articleQuestions(lang)} />
+              <Composer ref={composerRef} currentBlock={askAnchor} suggestions={SAMPLE_QUESTIONS[article.id] ?? (parseChapterId(article.id) ? scriptureQuestions(lang) : articleQuestions(lang))} />
             </div>
 
             <div className="rg-gutter" aria-hidden />
