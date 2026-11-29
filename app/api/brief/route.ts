@@ -1,14 +1,15 @@
-import { BRIEF_TASK, systemFor, type DocPayload } from "@/lib/prompts";
+import { briefTask, systemFor, type DocPayload } from "@/lib/prompts";
 import { completeJSON, DEFAULT_MODEL, hasHouseKey, isModelKey } from "@/lib/ai";
 import { undash, type BriefData } from "@/lib/article";
-import { chargeFree, checkFree, estimateUsd, needKey } from "@/lib/quota";
+import { chargeFree, checkFree, estimateUsd, NEED_KEY_EN, NEED_KEY_VI, needKey } from "@/lib/quota";
+import type { Lang } from "@/lib/lang";
 import { MODELS } from "@/lib/models";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
-  let body: { apiKey?: string; model?: string; doc?: DocPayload };
+  let body: { apiKey?: string; model?: string; doc?: DocPayload; lang?: string };
   try {
     body = await req.json();
   } catch {
@@ -19,13 +20,14 @@ export async function POST(req: Request) {
     return Response.json({ error: "doc is required." }, { status: 400 });
   }
 
+  const lang: Lang = body.lang === "vi" ? "vi" : "en";
   const apiKey = body.apiKey?.trim() || undefined;
   // A gloss of the whole text spends from the same free allowance.
   let free: Awaited<ReturnType<typeof checkFree>> | null = null;
   if (!apiKey) {
-    if (!hasHouseKey()) return needKey(null);
+    if (!hasHouseKey()) return needKey(null, undefined, lang === "vi" ? NEED_KEY_VI : NEED_KEY_EN);
     free = await checkFree(req);
-    if (!free.ok) return needKey(free);
+    if (!free.ok) return needKey(free, undefined, lang === "vi" ? NEED_KEY_VI : NEED_KEY_EN);
   }
 
   const model = isModelKey(body.model) ? body.model : DEFAULT_MODEL;
@@ -40,7 +42,7 @@ export async function POST(req: Request) {
     maxTokens: 16000,
     messages: [
       { role: "system", content: systemFor(doc) },
-      { role: "user", content: BRIEF_TASK },
+      { role: "user", content: briefTask(lang) },
     ],
   });
   if (free) {

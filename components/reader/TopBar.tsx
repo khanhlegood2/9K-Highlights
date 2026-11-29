@@ -5,10 +5,12 @@ import { Keyboard, NotebookPen } from "lucide-react";
 import { Account } from "@/components/account/Account";
 import { Lockup } from "@/components/brand/Game9K";
 import { KeyMenu } from "@/components/ui/KeyMenu";
+import { LangMenu } from "@/components/ui/LangMenu";
 import { ListenButton } from "./Listen";
 import { SettingsMenu } from "@/components/ui/SettingsMenu";
 import { barBtn } from "@/components/ui/Popover";
-import { useGlosses, useHighlights, useStore } from "@/lib/store";
+import { useGlosses, useHighlights, useLang, useStore } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { useReader } from "./context";
 
 export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number | null; pastTitle: boolean; listenFrom: () => string | null }) {
@@ -18,6 +20,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
   const [peek, setPeek] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const focusMode = useStore((s) => s.focusMode);
+  const lang = useLang();
   const barRef = useRef<HTMLSpanElement>(null);
   const notebookOpen = useStore((s) => s.notebookOpen);
   const setUI = useStore((s) => s.setUI);
@@ -95,7 +98,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               className="min-w-0 truncate rounded-full px-2.5 py-1.5 font-serif text-[16px] leading-none text-ink transition-colors hover:bg-sunk"
-              data-tip="Back to the top"
+              data-tip={t(lang, "backToTop")}
             >
               {ix.article.title}
             </button>
@@ -105,7 +108,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
                 <button
                   type="button"
                   onClick={() => jumpTo(section.start, { flash: false })}
-                  data-tip="Go to the start of this part"
+                  data-tip={t(lang, "goToPart")}
                   className="min-w-0 truncate rounded-full px-2 py-1.5 leading-none text-ink-3 hover:bg-sunk hover:text-ink"
                 >
                   {section.title}
@@ -117,11 +120,12 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
 
         <nav aria-label="Reader tools" className="flex items-center gap-1">
           <span className="hidden sm:block">
-            <button type="button" className={barBtn} onClick={() => setUI({ shortcutsOpen: true })} aria-label="Keyboard shortcuts" data-tip="Shortcuts" data-tip-kbd="?">
+            <button type="button" className={barBtn} onClick={() => setUI({ shortcutsOpen: true })} aria-label={t(lang, "shortcuts")} data-tip={t(lang, "shortcuts")} data-tip-kbd="?">
               <Keyboard size={17} strokeWidth={1.8} />
             </button>
           </span>
           <ListenButton from={listenFrom} />
+          <LangMenu />
           <SettingsMenu />
           <KeyMenu />
           <button
@@ -129,12 +133,12 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
             className={`${barBtn} !px-3 ${notebookOpen ? "bg-sunk text-ink" : ""}`}
             onClick={() => setUI({ notebookOpen: !notebookOpen })}
             aria-pressed={notebookOpen}
-            aria-label="Notebook"
-            data-tip={notebookOpen ? "Close notebook" : "Your notes and highlights"}
+            aria-label={t(lang, "notebook")}
+            data-tip={notebookOpen ? t(lang, "notebookClose") : t(lang, "notebookOpen")}
             data-tip-kbd="N"
           >
             <NotebookPen size={16} strokeWidth={1.8} />
-            <span className="hidden sm:inline">Notebook</span>
+            <span className="hidden sm:inline">{t(lang, "notebook")}</span>
             {count > 0 && (
               <span className="min-w-[18px] rounded-full bg-[var(--rubric)] px-1.5 text-center text-[11px] font-semibold leading-[18px] tabular-nums text-white">{count}</span>
             )}

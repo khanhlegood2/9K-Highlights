@@ -5,6 +5,7 @@ import type { Action } from "./actions";
 import type { Article, BriefData } from "./article";
 import { modelOf, type ModelKey, type Source, type Usage } from "./models";
 import { DEFAULT_SETTINGS, SETTINGS_KEY, type Marker, type Settings } from "./settings";
+import { browserLang, chromeLang, isLangPref, type Lang } from "./lang";
 
 /** A point in the text: block id and a character offset into its plain text. */
 export type Point = { b: string; o: number };
@@ -16,6 +17,8 @@ export type Turn = {
   usage?: Usage;
   model?: string;
   modelKey?: ModelKey;
+  /** The language this answer was written in. A finished note is never re-labelled. */
+  lang?: Lang;
   /** The reader needs their own key to continue: free answers are spent, or there is no shared key. */
   needKey?: boolean;
   /** Looking things up on the web before the answer starts. */
@@ -46,6 +49,9 @@ export type Gloss = {
 export type Review = { due: number; step: number; last: number; off?: boolean };
 
 export type Highlight = { id: string; articleId: string; anchor: Anchor; createdAt: number; color?: Marker; note?: string; review?: Review };
+
+/** The language this reader's own words are written in: pinned, or the one the browser asks for. */
+export const useLang = (): Lang => useStore((s) => s.lang);
 
 export type BriefState =
   | { status: "loading" }
@@ -108,6 +114,8 @@ type Persisted = {
 
 type UI = {
   hydrated: boolean;
+  /** The reader's own language: their pick, or what the browser asks for. Not persisted, since it is derived. */
+  lang: Lang;
   activeGloss: string | null;
   hoverGloss: string | null;
   enteringGloss: string | null;
@@ -161,6 +169,7 @@ export const useStore = create<State>((set, get) => ({
   progress: {},
   library: [],
   settings: DEFAULT_SETTINGS,
+  lang: "en",
   hydrated: false,
   activeGloss: null,
   hoverGloss: null,
@@ -204,6 +213,7 @@ export const useStore = create<State>((set, get) => ({
       progress: data.progress ?? {},
       library: data.library ?? [],
       settings: { ...DEFAULT_SETTINGS, ...settings, model: modelOf(settings.model) },
+      lang: chromeLang(isLangPref(settings.lang) ? settings.lang : "auto", browserLang()),
       hydrated: true,
     });
     void migrateDocs();
@@ -211,7 +221,7 @@ export const useStore = create<State>((set, get) => ({
 
   setSettings: (s) => {
     const settings = { ...get().settings, ...s };
-    set({ settings });
+    set({ settings, ...(s.lang !== undefined ? { lang: chromeLang(settings.lang, browserLang()) } : null) });
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch {}

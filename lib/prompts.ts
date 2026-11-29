@@ -1,5 +1,6 @@
 import type { Action } from "./actions";
 import type { ChatMessage } from "./ai";
+import type { Lang } from "./lang";
 
 export type DocPayload = {
   title: string;
@@ -69,23 +70,71 @@ const TASKS: Record<Exclude<Action, "ask">, string> = {
     "Give the strongest objection or alternative reading a sharp critic would raise against this, in 2 or 3 sentences. Then one line on how the author might answer.",
 };
 
+/**
+ * The same tasks in Vietnamese, so a Vietnamese reader gets instructions written
+ * in the language of the answer rather than English orders to write Vietnamese.
+ */
+const TASKS_VI: Record<Exclude<Action, "ask">, string> = {
+  explain:
+    "Giải thích đoạn này nghĩa là gì và nó đang làm việc gì ở chỗ này trong bài. Nếu đoạn nêu tên một người, tổ chức, địa danh hay tác phẩm, nói rõ đó là ai hay là gì. Nếu có cách nói cổ hoặc một ẩn dụ, mở nó ra; nếu không có thì đừng nhắc tới. 2 đến 4 câu.",
+  define:
+    "Định nghĩa từ này đúng như nó được dùng ở đây, trong một hoặc hai câu. Chỉ khi nó cổ, chuyên môn hoặc dùng theo nghĩa lạ thì nói rõ và cho từ tương đương hiện đại. Không bao giờ nhận xét rằng một từ là thông thường hay phổ biến.",
+  simplify:
+    "Viết lại đoạn này bằng tiếng Việt đơn giản, giữ trọn ý. Sau đó thêm một dòng ngắn về điều nó muốn nói.",
+  check:
+    "Điều này còn đúng không? Đối chiếu với hiểu biết hiện nay: nói phần nào còn đứng vững, phần nào đã thay đổi, và bạn chắc tới đâu. Việc này phần lớn nằm ngoài văn bản, nên hãy đánh dấu như vậy. 3 đến 5 câu.",
+  connect:
+    "Đoạn này còn được triển khai, củng cố hay làm phức tạp thêm ở chỗ nào khác trong bài? Đưa 2 đến 4 chỉ dẫn dạng danh sách, mỗi dòng một ý, mở đầu bằng trích dẫn như [¶12].",
+  counter:
+    "Nêu phản đối mạnh nhất hoặc cách đọc khác mà một người phê bình sắc sảo sẽ đưa ra, trong 2 hoặc 3 câu. Rồi thêm một dòng về cách tác giả có thể đáp lại.",
+};
+
 /** The first user turn of a thread. Follow-ups are appended as plain turns. */
-export function firstTurn(t: ThreadPayload): string {
+export function firstTurn(t: ThreadPayload, lang: Lang = "en"): string {
+  // The scaffolding in the language of the answer: an English wrapper around a
+  // Vietnamese task makes a model drift back into English.
+  const vi = lang === "vi";
   if (t.quote) {
     const loc = where(t);
-    const head = `The reader selected this${loc ? ` in ${loc}` : ""}:\n«${t.quote.trim()}»`;
-    if (t.action === "ask") return `${head}\n\nTheir question: ${t.question?.trim() || "What should I understand here?"}`;
-    return `${head}\n\nTask: ${TASKS[t.action]}`;
+    const head = vi
+      ? `Người đọc đã chọn đoạn này${loc ? ` ở ${loc}` : ""}:\n«${t.quote.trim()}»`
+      : `The reader selected this${loc ? ` in ${loc}` : ""}:\n«${t.quote.trim()}»`;
+    if (t.action === "ask") {
+      const q = t.question?.trim() || (vi ? "Tôi nên hiểu gì ở đây?" : "What should I understand here?");
+      return vi ? `${head}\n\nCâu hỏi của họ: ${q}` : `${head}\n\nTheir question: ${q}`;
+    }
+    return vi ? `${head}\n\nViệc cần làm: ${TASKS_VI[t.action]}` : `${head}\n\nTask: ${TASKS[t.action]}`;
   }
   // Whole-text question, asked from a reading position.
+  const q = t.question?.trim() || (vi ? "Văn bản này nói về điều gì?" : "What is this text about?");
+  if (vi) {
+    const at = t.at ? `Người đọc đang ở khoảng [¶${t.at}].\n\n` : "";
+    return `${at}Câu hỏi của họ về toàn bộ văn bản: ${q}`;
+  }
   const at = t.at ? `The reader is currently around [¶${t.at}].\n\n` : "";
-  return `${at}Their question about the whole text: ${t.question?.trim() || "What is this text about?"}`;
+  return `${at}Their question about the whole text: ${q}`;
+}
+
+/**
+ * The language instruction, kept out of the system message on purpose: the text
+ * and the house style are the cached prefix, and this changes per reader.
+ */
+export function langNote(lang: Lang): string {
+  return lang === "vi"
+    ? "Ngôn ngữ: trả lời bằng tiếng Việt. Giữ nguyên các trích dẫn dạng [¶n] và các thuật ngữ tiếng Anh mà bản dịch sẽ làm mờ nghĩa (ghi chú ngắn trong ngoặc nếu cần). Vẫn đánh dấu ==câu trả lời chính== đúng một lần."
+    : "Language: answer in English.";
 }
 
 const LENGTHS = {
   short: "Length: very short. One to three sentences, under 50 words, unless a list of pointers is asked for.",
   normal: "Length: concise. Under 90 words unless the task asks for more.",
   long: "Length: thorough. Up to about 180 words, still with no filler.",
+} as const;
+
+const LENGTHS_VI = {
+  short: "Độ dài: rất ngắn. Một đến ba câu, dưới 50 từ, trừ khi cần một danh sách chỉ dẫn.",
+  normal: "Độ dài: gọn. Dưới 90 từ, trừ khi việc cần làm đòi dài hơn.",
+  long: "Độ dài: kỹ. Khoảng 180 từ, vẫn không có câu thừa.",
 } as const;
 
 export type LengthKey = keyof typeof LENGTHS;
@@ -100,15 +149,19 @@ export function buildMessages(
   history: { role: "user" | "assistant"; content: string }[] = [],
   length: LengthKey = "normal",
   web?: string,
-  tool = false
+  tool = false,
+  lang: Lang = "en"
 ): ChatMessage[] {
-  // The length note and any web results come after the document, so the cached prefix is unchanged.
+  // Everything that varies per reader (length, language, web results) comes after
+  // the document, so the cached prefix is unchanged.
+  const lengths = lang === "vi" ? LENGTHS_VI : LENGTHS;
   return [
     { role: "system", content: systemFor(doc) },
-    { role: "system", content: LENGTHS[length] },
+    { role: "system", content: langNote(lang) },
+    { role: "system", content: lengths[length] },
     ...(web ? [{ role: "system" as const, content: web }] : []),
     ...(tool ? [{ role: "system" as const, content: TOOL_NOTE }] : []),
-    { role: "user", content: firstTurn(thread) },
+    { role: "user", content: firstTurn(thread, lang) },
     ...history.map((m) => ({ role: m.role, content: m.content })),
   ];
 }
@@ -128,6 +181,24 @@ How to use them: they are outside the text, so say so. Cite a web result inline 
  * the evidence shows rather than the text's own headline: a paper's abstract
  * can round its results one way and its tables another.
  */
+const BRIEF_TASK_VI = `Đọc toàn bộ văn bản và chỉ trả về JSON, đúng dạng này:
+{
+  "gist": "hai câu: văn bản lập luận điều gì và vì sao nó quan trọng",
+  "claims": [{ "text": "một câu", "cite": 12 }],
+  "caveats": [{ "text": "một câu", "cite": 40 }],
+  "sections": [{ "title": "2 đến 5 từ", "start": 1 }]
+}
+Quy tắc:
+- 3 đến 5 luận điểm, mỗi luận điểm trích đúng một đoạn là chỗ chống đỡ nó tốt nhất. Gộp lại phải mang được các ý chịu lực của văn bản, theo đúng thứ tự của nó: nó lập luận điều gì, đi tới đó bằng cách nào, rồi bằng chứng của nó cho thấy gì. Không quá hai luận điểm là kết quả nghiên cứu.
+- Con số lấy từ bằng chứng của văn bản (các bảng và dữ liệu), không bao giờ lấy từ một câu tóm tắt chúng (tóm tắt, mở bài, kết luận, hay câu văn kể lại một bảng), và trích đoạn giữ con số. Kiểm tra mọi con số tóm tắt với đúng bảng mà nó tóm tắt trước khi lặp lại: khi hai bên lệch nhau, dùng điều bảng cho thấy và thêm một lưu ý rằng phần tóm tắt nói khác. Ưu tiên con số bảng nêu thẳng, như "89,8% so với 92,3%", hơn là số trung bình hay khoảng phải tự tính.
+- Mọi so sánh phải mạnh đúng như bằng chứng. Đưa con số thay cho những từ như "tương đương", "xấp xỉ" hay "vượt trội", và nói rõ chỗ nào còn kém hoặc thua.
+- Phần tóm tắt không được khẳng định quá điều các luận điểm đã nói.
+- 1 đến 3 lưu ý: điều người đọc cẩn thận nên nhớ trước khi dựa vào văn bản này. Tìm giới hạn phạm vi (dữ liệu, mô hình, thiết lập, người hay trường hợp nào được tính, và điều gì nó không hề kiểm tới), vị thế của nó (bản thảo chưa bình duyệt, bài quan điểm, một nghiên cứu đơn lẻ), điều tác giả tự nhận, và chỗ nào tiêu đề đi quá bằng chứng của chính nó. Mỗi lưu ý phải đúng với văn bản này và trích đoạn cho thấy điều đó, hoặc 0 khi nó nói về điều văn bản bỏ qua. Chỉ để danh sách trống khi không có gì áp dụng.
+- 4 đến 8 phần bao trùm văn bản theo thứ tự: "start" là số đoạn đầu của mỗi phần, tăng dần, và phần đầu bắt đầu ở đoạn đầu tiên. Tiêu đề phần viết hoa câu đầu và gắn với đúng văn bản này.
+- Không bao giờ dùng gạch ngang dài.`;
+
+export const briefTask = (lang: Lang = "en") => (lang === "vi" ? BRIEF_TASK_VI : BRIEF_TASK);
+
 export const BRIEF_TASK = `Read the whole text and return JSON only, with this shape:
 {
   "gist": "two sentences: what this text argues and why it matters",

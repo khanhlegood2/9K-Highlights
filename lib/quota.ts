@@ -105,17 +105,32 @@ export async function peekFree(req: Request): Promise<{ left: number; signedIn: 
   return { left: s.all >= FREE_USD_ALL ? 0 : Math.max(0, 1 - s.mine / w.limit), signedIn: w.signedIn };
 }
 
+/** The limit in the reader's own language. The caller has already worked out which. */
+export type NeedKeyWords = { burst: string; noKey: string; resting: string; signedIn: string; signedOut: string };
+
+/** The English, also the fallback for a caller that has no words to hand. */
+export const NEED_KEY_EN: NeedKeyWords = {
+  burst: "That's a lot at once. Wait a moment, then try again.",
+  noKey: "Add your API key to start. It stays in this browser.",
+  resting: "Free answers are resting for today. Add your API key to keep going.",
+  signedIn: "That's today's free reading. Add your API key to keep going, or come back tomorrow.",
+  signedOut: "That's today's free reading. Sign in for more, or add your API key to keep going.",
+};
+
+/** The same, in the reader's language. */
+export const NEED_KEY_VI: NeedKeyWords = {
+  burst: "Hơi nhiều một lúc. Chờ một chút rồi thử lại.",
+  noKey: "Thêm khoá API để bắt đầu. Khoá chỉ nằm trong trình duyệt này.",
+  resting: "Câu trả lời miễn phí đang nghỉ cho hôm nay. Thêm khoá API để đọc tiếp.",
+  signedIn: "Hết lượt đọc miễn phí hôm nay. Thêm khoá API để đi tiếp, hoặc mai quay lại.",
+  signedOut: "Hết lượt đọc miễn phí hôm nay. Đăng nhập để có thêm, hoặc thêm khoá API để đi tiếp.",
+};
+
 /** The JSON a route answers with when a reader needs their own key. */
-export function needKey(state: FreeState | null, message?: string): Response {
-  if (state?.reason === "burst") return Response.json({ error: "That's a lot at once. Wait a moment, then try again." }, { status: 429 });
+export function needKey(state: FreeState | null, message?: string, w: NeedKeyWords = NEED_KEY_EN): Response {
+  if (state?.reason === "burst") return Response.json({ error: w.burst }, { status: 429 });
   const error =
     message ??
-    (!state
-      ? "Add your API key to start. It stays in this browser."
-      : state.reason === "everyone"
-        ? "Free answers are resting for today. Add your API key to keep going."
-        : state.signedIn
-          ? "That's today's free reading. Add your API key to keep going, or come back tomorrow."
-          : "That's today's free reading. Sign in for more, or add your API key to keep going.");
+    (!state ? w.noKey : state.reason === "everyone" ? w.resting : state.signedIn ? w.signedIn : w.signedOut);
   return Response.json({ error, code: "need_key", signIn: Boolean(state && !state.signedIn && state.reason === "reader") }, { status: state ? 429 : 401, headers: { "X-Free-Left": "0" } });
 }

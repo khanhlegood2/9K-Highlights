@@ -1,4 +1,5 @@
 import { DEFAULT_MODEL, type ModelKey } from "./models";
+import type { LangPref } from "./lang";
 
 /** Highlighter colours. */
 export type Marker = "yellow" | "green" | "blue" | "pink";
@@ -31,6 +32,11 @@ export type Settings = {
   length: "short" | "normal" | "long";
   model: ModelKey;
   /**
+   * What language the reader answers in, and what language this reader speaks.
+   * "auto" follows the question: Vietnamese in, Vietnamese out.
+   */
+  lang: LangPref;
+  /**
    * Let answers look things up on the web: the model gets a search tool and decides when to use it.
    * On by default. (It replaced "web", an opt-in toggle, so older saved settings start on.)
    */
@@ -53,6 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   marker: "yellow",
   length: "normal",
   model: DEFAULT_MODEL,
+  lang: "auto",
   search: true,
   numbers: false,
   rail: true,

@@ -3,9 +3,10 @@
 import { Show, SignInButton } from "@clerk/nextjs";
 import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUp, Check, ChevronsDownUp, Copy, CornerDownRight, RotateCcw, Square, Trash2 } from "lucide-react";
-import { ACTIONS } from "@/lib/actions";
+import { actionLabel } from "@/lib/actions";
 import { followUp, openKeyMenu, retry, stopGloss } from "@/lib/ask";
-import { useStore, type Gloss, type Turn } from "@/lib/store";
+import { useLang, useStore, type Gloss, type Turn } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { undash } from "@/lib/article";
 import { Answer, keyLine, Sources, unmark } from "./Answer";
 import { Writing } from "./Writing";
@@ -44,6 +45,7 @@ function Receipt({ t }: { t: Turn }) {
 
 /** Free answers are spent: the way to keep going is the reader's own key, or, signed out, signing in for more. */
 function KeyButton() {
+  const lang = useLang();
   return (
     <span className="mt-2.5 flex flex-wrap items-center gap-2">
       <button
@@ -51,12 +53,12 @@ function KeyButton() {
         onClick={openKeyMenu}
         className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-[12.5px] font-medium text-bg transition-transform active:scale-[0.97]"
       >
-        Add your own key
+        {t(lang, "addYourOwnKey")}
       </button>
       <Show when="signed-out">
         <SignInButton mode="modal">
           <button type="button" className="inline-flex h-8 items-center rounded-full border border-rule px-3.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-rule-strong hover:text-ink">
-            Sign in
+            {t(lang, "signIn")}
           </button>
         </SignInButton>
       </Show>
@@ -76,26 +78,27 @@ export function marginStyle(top: number | undefined, fresh: boolean): CSSPropert
   };
 }
 
-function TurnBody({ t }: { t: Turn }) {
-  if (t.error && !t.content)
+function TurnBody({ t: turn }: { t: Turn }) {
+  const lang = useLang();
+  if (turn.error && !turn.content)
     return (
       <>
-        <p className="text-[13.5px] text-rubric-text">{t.error}</p>
-        {t.needKey && <KeyButton />}
+        <p className="text-[13.5px] text-rubric-text">{turn.error}</p>
+        {turn.needKey && <KeyButton />}
       </>
     );
-  if (t.streaming && !t.content)
+  if (turn.streaming && !turn.content)
     return (
       <>
-        {t.searching && <p className="mb-2 text-[12.5px] text-ink-3">Searching the web</p>}
+        {turn.searching && <p className="mb-2 text-[12.5px] text-ink-3">{t(lang, "searching")}</p>}
         <Writing />
       </>
     );
   return (
     <>
-      <Answer text={t.content} streaming={t.streaming} sources={t.sources} />
-      {t.error && <p className="mt-2 text-[12.5px] text-rubric-text">{t.error}</p>}
-      {!t.streaming && t.sources?.length ? <Sources sources={t.sources} /> : null}
+      <Answer text={turn.content} streaming={turn.streaming} sources={turn.sources} />
+      {turn.error && <p className="mt-2 text-[12.5px] text-rubric-text">{turn.error}</p>}
+      {!turn.streaming && turn.sources?.length ? <Sources sources={turn.sources} /> : null}
     </>
   );
 }
@@ -115,7 +118,8 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
   const blockId = gloss.anchor?.start.b ?? gloss.at;
   const n = blockId ? ix.numbers.get(blockId) : undefined;
   const nEnd = gloss.anchor ? ix.numbers.get(gloss.anchor.end.b) : undefined;
-  const label = gloss.anchor ? ACTIONS[gloss.action].label : "Whole text";
+  const lang = useLang();
+  const label = gloss.anchor ? actionLabel(lang, gloss.action) : t(lang, "wholeText");
 
   useEffect(() => {
     if (entering) {
@@ -153,7 +157,7 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
       <article
         ref={ref}
         data-gloss={gloss.id}
-        aria-label={`${gloss.question ?? label}${n ? `, paragraph ${n}` : ""}. Open note.`}
+        aria-label={`${gloss.question ?? label}${n ? `, ${t(lang, "jumpTo")} ${n}` : ""}`}
         role="button"
         tabIndex={0}
         className={["gloss is-collapsed", mini ? "is-mini" : "", hover ? "is-hover" : "", entering ? "is-entering" : ""].join(" ")}
@@ -178,7 +182,7 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
             )}
           </p>
           {follow > 0 && (
-            <span className="shrink-0 text-[11px] tabular-nums text-ink-4" data-tip={`${follow} follow-up${follow > 1 ? "s" : ""}`}>
+            <span className="shrink-0 text-[11px] tabular-nums text-ink-4" data-tip={`${follow} ${t(lang, "askFollowUp")}`}>
               +{follow}
             </span>
           )}
@@ -193,7 +197,7 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
     <article
       ref={ref}
       data-gloss={gloss.id}
-      aria-label={`${label} note${n ? ` on paragraph ${n}` : ""}`}
+      aria-label={`${label}${n ? `, ${t(lang, "jumpTo")} ${n}` : ""}`}
       className={[
         variant === "margin" ? "gloss" : "gloss !relative !transform-none",
         active ? "is-active" : "",
@@ -214,8 +218,8 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
               e.stopPropagation();
               if (blockId) jumpToBlock(blockId);
             }}
-            aria-label={`Go to paragraph ${n}`}
-            data-tip="Show in the text"
+            aria-label={`${t(lang, "jumpTo")} ${n}`}
+            data-tip={t(lang, "jumpTo")}
           >
             {where}
           </button>
@@ -224,8 +228,8 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
         {variant === "margin" && (
           <button
             type="button"
-            aria-label="Collapse note"
-            data-tip="Collapse"
+            aria-label={t(lang, "collapse")}
+            data-tip={t(lang, "collapse")}
             data-tip-kbd="Esc"
             onClick={(e) => {
               e.stopPropagation();
@@ -267,19 +271,19 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
               <Receipt t={last.role === "assistant" ? last : first} />
             </span>
             {busy ? (
-              <IconBtn label="Stop" onClick={() => stopGloss(gloss.id)}>
+              <IconBtn label={t(lang, "stop")} onClick={() => stopGloss(gloss.id)}>
                 <Square size={12} fill="currentColor" />
               </IconBtn>
             ) : (
               <>
-                <IconBtn label="Try again" onClick={() => retry(ix, gloss.id)}>
+                <IconBtn label={t(lang, "tryAgain")} onClick={() => retry(ix, gloss.id)}>
                   <RotateCcw size={14} />
                 </IconBtn>
-                <IconBtn label={copied ? "Copied" : "Copy"} onClick={copy}>
+                <IconBtn label={copied ? t(lang, "copied") : t(lang, "copy")} onClick={copy}>
                   {copied ? <Check size={14} className="text-good" /> : <Copy size={14} />}
                 </IconBtn>
                 <IconBtn
-                  label="Delete"
+                  label={t(lang, "delete")}
                   onClick={() => {
                     stopGloss(gloss.id);
                     removeGloss(gloss.articleId, gloss.id);
@@ -308,15 +312,15 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
                   inputRef.current?.blur();
                 }
               }}
-              placeholder="Ask a follow-up"
-              aria-label="Ask a follow-up"
+              placeholder={t(lang, "askFollowUp")}
+              aria-label={t(lang, "followUpLabel")}
               className="h-9 min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none focus-visible:outline-none placeholder:text-ink-4"
             />
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              aria-label="Send follow-up"
-              data-tip="Send"
+              aria-label={t(lang, "send")}
+              data-tip={t(lang, "send")}
               data-tip-kbd={"\u21b5"}
               className="grid size-6 place-items-center rounded-md bg-ink text-bg transition-opacity disabled:opacity-20"
             >
@@ -330,10 +334,11 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
 });
 
 /** The closed note's second line: the key answer, or the pen still writing. */
-function Gist({ t }: { t: Turn }) {
-  if (t.error && !t.content) return <p className="mt-1 line-clamp-1 text-[13px] leading-[1.45] text-rubric-text">{t.error}</p>;
-  if (t.streaming && !t.content) return <span className="writing-line mt-2 block" aria-label="Writing" role="status" />;
-  const line = keyLine(t.content);
+function Gist({ t: turn }: { t: Turn }) {
+  const lang = useLang();
+  if (turn.error && !turn.content) return <p className="mt-1 line-clamp-1 text-[13px] leading-[1.45] text-rubric-text">{turn.error}</p>;
+  if (turn.streaming && !turn.content) return <span className="writing-line mt-2 block" aria-label={t(lang, "writing")} role="status" />;
+  const line = keyLine(turn.content);
   return line ? <p className="mt-1 line-clamp-2 text-[13px] leading-[1.45] text-ink-3">{line}</p> : null;
 }
 

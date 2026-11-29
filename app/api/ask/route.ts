@@ -1,10 +1,11 @@
 import { buildMessages, isLengthKey, webBlock, type DocPayload, type ThreadPayload } from "@/lib/prompts";
 import { DEFAULT_MODEL, hasHouseKey, isModelKey, streamChat, type ChatMessage, type StreamEvent } from "@/lib/ai";
 import { ACTIONS } from "@/lib/actions";
-import { chargeFree, checkFree, estimateUsd, needKey } from "@/lib/quota";
+import { chargeFree, checkFree, estimateUsd, NEED_KEY_EN, NEED_KEY_VI, needKey } from "@/lib/quota";
 import { MODELS, type Usage } from "@/lib/models";
 import { allow, clientId } from "@/lib/ratelimit";
 import { searchEnabled, searchQuery, WEB_TOOL, webSearch } from "@/lib/search";
+import type { Lang } from "@/lib/lang";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -21,6 +22,8 @@ type Body = {
   history?: { role: "user" | "assistant"; content: string }[];
   /** Let the model search the web (on unless the reader turned it off). Fact-check always searches. */
   search?: boolean;
+  /** The language the answer should be in. Resolved by the reader, which knows the question and the browser. */
+  lang?: string;
 };
 
 export async function POST(req: Request) {
@@ -43,14 +46,18 @@ export async function POST(req: Request) {
   const history = (body.history ?? []).slice(-12).filter((m) => m && (m.role === "user" || m.role === "assistant"));
 
   const model = isModelKey(body.model) ? body.model : DEFAULT_MODEL;
+  // "auto" is resolved before it leaves the browser: a Vietnamese question is a
+  // fact the page knows and a route cannot, since the question may be a quote.
+  const lang: Lang = body.lang === "vi" ? "vi" : "en";
+  const words = lang === "vi" ? NEED_KEY_VI : NEED_KEY_EN;
   const headerKey = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "").trim();
   const apiKey = body.apiKey?.trim() || headerKey || undefined;
   // No key of their own: a few cents of answers a day on the shared key, then they bring one.
   let free: Awaited<ReturnType<typeof checkFree>> | null = null;
   if (!apiKey) {
-    if (!hasHouseKey()) return needKey(null);
+    if (!hasHouseKey()) return needKey(null, undefined, words);
     free = await checkFree(req);
-    if (!free.ok) return needKey(free);
+    if (!free.ok) return needKey(free, undefined, words);
   }
 
   // Fact-check looks things up first, always. Any other question offers the model a web_search tool,
@@ -101,7 +108,7 @@ export async function POST(req: Request) {
           const found = await search(searchQuery(thread, latest));
           if (found) web = webBlock(found.sources, found.excerpts);
         }
-        const messages = buildMessages(doc, thread, history, length, web, offerTool);
+        const messages = buildMessages(doc, thread, history, length, web, offerTool, lang);
         const call = await relay(messages, offerTool ? "offer" : "none");
         if (call) {
           // Anything written before the call ("Let me look that up") gives way to the real answer.
@@ -123,7 +130,8 @@ export async function POST(req: Request) {
         if (usage) controller.enqueue(send({ type: "usage", usage }));
         controller.enqueue(send({ type: "done" }));
       } catch (e) {
-        if (!req.signal.aborted) controller.enqueue(send({ type: "error", text: `Stream failed: ${String(e)}` }));
+        if (!req.signal.aborted)
+          controller.enqueue(send({ type: "error", text: lang === "vi" ? `Luồng bị lỗi: ${String(e)}` : `Stream failed: ${String(e)}` }));
       } finally {
         controller.close();
         if (free) await chargeFree(free.subject, ((usage as Usage | null)?.costUsd ?? estimateUsd(docChars, MODELS[model].inPerM)) + searchUsd);

@@ -1,5 +1,5 @@
 import { streamChat } from "@/lib/ai";
-import { systemFor, type DocPayload } from "@/lib/prompts";
+import { buildMessages, type DocPayload } from "@/lib/prompts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +12,7 @@ export const maxDuration = 60;
  * reply and a receipt, which looks like a bug in the reader rather than the model.
  *
  * `/api/diag` renders this as a page; `/api/diag?json=1` returns JSON.
+ * `?lang=vi` runs the same turn in Vietnamese, so the toggle is checkable too.
  * It never touches the database or a reader's key, and shows no secret.
  */
 const DOC: DocPayload = {
@@ -27,7 +28,9 @@ const DOC: DocPayload = {
 };
 
 export async function GET(req: Request) {
-  const asked = new URL(req.url).searchParams.get("model") ?? "free";
+  const params = new URL(req.url).searchParams;
+  const asked = params.get("model") ?? "free";
+  const lang = params.get("lang") === "vi" ? "vi" : "en";
   const started = Date.now();
 
   let content = "";
@@ -38,10 +41,7 @@ export async function GET(req: Request) {
   let events = 0;
 
   for await (const ev of streamChat({
-    messages: [
-      { role: "system", content: systemFor(DOC) },
-      { role: "user", content: `Explain [¶1], the phrase "deliberation". 2 to 4 sentences.` },
-    ],
+    messages: buildMessages(DOC, { action: "explain", quote: "With a little more deliberation in the choice of their pursuits", from: 1, to: 1 }, [], "short", undefined, false, lang),
     model: (asked as "free") ?? "free",
     maxTokens: 900,
   })) {
@@ -57,6 +57,7 @@ export async function GET(req: Request) {
   const result = {
     ok: content.trim().length > 0,
     asked,
+    lang,
     model,
     ms: Date.now() - started,
     chars: content.length,
@@ -76,7 +77,7 @@ export async function GET(req: Request) {
 <h1 style="font-size:1.1rem">Ask path</h1>
 <p style="font-size:1.05rem;color:${result.ok ? "#1a7f37" : "#cf222e"}">${result.ok ? "✓ wrote an answer" : "✗ wrote nothing"}</p>
 <pre style="white-space:pre-wrap;background:#f6f3ec;padding:1rem;border-radius:8px">${esc(JSON.stringify(result, null, 2))}</pre>
-<p><a href="/api/diag?model=${asked}&json=1">JSON</a></p>
+<p><a href="/api/diag?model=${asked}&lang=${lang}&json=1">JSON</a> · <a href="/api/diag?lang=${lang === "vi" ? "en" : "vi"}">${lang === "vi" ? "same turn in English" : "cùng lượt đó bằng tiếng Việt"}</a></p>
 </body>`,
     { status: 200, headers: { "content-type": "text/html; charset=utf-8" } }
   );
