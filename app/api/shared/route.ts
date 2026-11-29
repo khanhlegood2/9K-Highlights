@@ -42,6 +42,17 @@ export async function GET(req: Request) {
  * no name to carry: the request is refused here rather than publishing a note
  * credited to nobody.
  */
+/** The account's display name, as Clerk knows it. */
+async function accountName(userId: string): Promise<string> {
+  try {
+    const { clerkClient } = await import("@clerk/nextjs/server");
+    const user = await (await clerkClient()).users.getUser(userId);
+    return (user.fullName || user.firstName || user.username || "A Game9K reader").slice(0, 60);
+  } catch {
+    return "A Game9K reader";
+  }
+}
+
 export async function POST(req: Request) {
   const reader = await claimedReader(req);
   if (!reader) return Response.json({ error: "No reader identified." }, { status: 401 });
@@ -56,7 +67,6 @@ export async function POST(req: Request) {
     sourceId?: string;
     articleId?: string;
     title?: string;
-    author?: string;
     note?: Note;
     unpublish?: string;
   };
@@ -101,7 +111,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "The note is empty." }, { status: 400 });
   }
 
-  const author = cap(body.author, 60).trim() || "A Game9K reader";
+  // The name on a public note is the account's, not the request's: a client must
+  // not be able to publish under someone else's name. Clerk is the only source,
+  // and a lookup that fails leaves the note under a neutral byline, never under
+  // whatever the body asked for.
+  const author = await accountName(reader.userId);
   const slug = await publishNote({
     readerId: reader.readerId,
     userId: reader.userId,

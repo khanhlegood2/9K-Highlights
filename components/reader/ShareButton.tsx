@@ -12,7 +12,7 @@
  * name attached, and an anonymous shelf has no name to attach.
  */
 
-import { Show } from "@clerk/nextjs";
+import { Show, useUser } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
 import { Globe, Lock } from "lucide-react";
 import { t } from "@/lib/strings";
@@ -56,11 +56,27 @@ export function useShared(articleId: string) {
  * note is simply private, which needs no explanation in the margin. The reader
  * meets the sign-in nudge where sharing would be, in the note's footer.
  */
-export function ShareSwitch({ gloss, slug, onShared }: { gloss: Gloss; slug: string | null; onShared: (slug: string | null) => void }) {
+export function ShareSwitch({
+  gloss,
+  title,
+  slug,
+  onShared,
+}: {
+  gloss: Gloss;
+  /** The text's title: the public page names the text it came from, so it needs the real one. */
+  title: string;
+  slug: string | null;
+  onShared: (slug: string | null) => void;
+}) {
   const lang = useLang();
+  const { user } = useUser();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isPublic = Boolean(slug);
+  // The name the note is published under: the account's own, as Clerk knows it.
+  const author =
+    [user?.fullName, user?.firstName, user?.username].find((v) => v && v.trim())?.trim().slice(0, 60) ||
+    "A Game9K reader";
 
   const toggle = useCallback(async () => {
     if (busy) return;
@@ -77,11 +93,8 @@ export function ShareSwitch({ gloss, slug, onShared }: { gloss: Gloss; slug: str
                 kind: "gloss",
                 sourceId: gloss.id,
                 articleId: gloss.articleId,
-                // The text's title is not on the gloss; the reader's own question
-                // stands in for it until the reader names the note, and the page
-                // links back to the text either way.
-                title: gloss.anchor?.quote?.slice(0, 90) || gloss.question?.slice(0, 90) || "A note",
-                author: authorName(),
+                title,
+                author,
                 note: {
                   quote: gloss.anchor?.quote,
                   question: gloss.question,
@@ -100,7 +113,7 @@ export function ShareSwitch({ gloss, slug, onShared }: { gloss: Gloss; slug: str
     } finally {
       setBusy(false);
     }
-  }, [busy, gloss, isPublic, onShared, slug]);
+  }, [author, busy, gloss, isPublic, onShared, slug, title]);
 
   return (
     <Show when="signed-in">
@@ -128,9 +141,4 @@ export function ShareSwitch({ gloss, slug, onShared }: { gloss: Gloss; slug: str
       )}
     </Show>
   );
-}
-
-/** The name to credit. Clerk puts it on the session; the header data attribute is set by Clerk's UserButton. */
-function authorName(): string {
-  return document?.querySelector?.("[data-clerk-user-name]")?.textContent?.trim() || "A Game9K reader";
 }

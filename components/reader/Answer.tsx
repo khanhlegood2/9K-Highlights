@@ -3,7 +3,7 @@
 import { Fragment, memo, type ReactNode } from "react";
 import { undash } from "@/lib/article";
 import type { Source } from "@/lib/models";
-import { useReader } from "./context";
+import { useReaderMaybe } from "./context";
 
 /**
  * A deliberately small Markdown subset for glosses: paragraphs, lists, bold,
@@ -79,7 +79,11 @@ function WebCite({ s }: { s: Source }) {
 }
 
 function Cite({ n, label }: { n: number; label: string }) {
-  const { jumpTo, peek, ix } = useReader();
+  const reader = useReaderMaybe();
+  // Off the reader (a shared note), a paragraph citation is a footnote number:
+  // there is no paragraph behind this page to jump to, so it does not pretend.
+  if (!reader) return <span className="cite">¶{label}</span>;
+  const { jumpTo, peek, ix } = reader;
   const exists = ix.byNumber.has(n);
   return (
     <button

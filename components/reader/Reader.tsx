@@ -196,6 +196,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
   const api = useMemo<ReaderApi>(
     () => ({
       ix,
+      title: article.title,
       jumpToBlock,
       jumpTo: (n, opts) => {
         const id = ix.byNumber.get(n);
@@ -217,7 +218,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
             : list.filter((x) => !(x.kind === kind && x.sourceId === sourceId))
         ),
     }),
-    [ix, jumpToBlock, shared]
+    [ix, article.title, jumpToBlock, shared]
   );
 
   /* ---------------- marks per block ---------------- */
