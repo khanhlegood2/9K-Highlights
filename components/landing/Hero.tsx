@@ -17,7 +17,7 @@ export function Hero({ children }: { children: ReactNode }) {
           <span className="hero-mark">{vi ? "mọi dòng" : "any line"}</span>
           {vi ? "." : "."}
         </span>
-        <span className="block">{vi ? "Hỏi nó bất cứ điều gì." : "Ask it anything."}</span>
+        <span className="block">{vi ? "Hỏi chúng tôi bất cứ điều gì." : "Ask us anything."}</span>
       </h1>
       {children}
     </section>

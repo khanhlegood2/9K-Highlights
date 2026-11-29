@@ -56,7 +56,7 @@ const viSans = Be_Vietnam_Pro({
   preload: false,
 });
 
-const DESCRIPTION = "Highlight any line and ask it anything. An open model writes the answer in the margin, beside the words, citing the paragraphs it used.";
+const DESCRIPTION = "Highlight any line and ask us anything. An open model writes the answer in the margin, beside the words, citing the paragraphs it used.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

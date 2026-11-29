@@ -9,7 +9,7 @@ import type { ScriptureToc } from "@/lib/scripture";
 export const metadata: Metadata = {
   title: "Scripture, glossed",
   description:
-    "The 66 books of the Bible, a chapter at a time, in Bản Truyền Thống 1926, Biblica’s Contemporary Vietnamese 2015 and the World English Bible. Highlight a verse and ask it anything.",
+    "The 66 books of the Bible, a chapter at a time, in Bản Truyền Thống 1926, Biblica’s Contemporary Vietnamese 2015 and the World English Bible. Highlight a verse and ask us anything.",
   alternates: { canonical: "/bible" },
 };
 

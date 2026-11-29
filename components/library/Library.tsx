@@ -8,7 +8,7 @@ import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
 import { SAMPLE_SHELF } from "@/lib/classics";
-import { isScripture, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
+import { isScripture, SORTS, sortBooks, sortTopics, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideBook, hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
 import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
@@ -245,11 +245,13 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
 
   const topics = useMemo(
     () =>
-      TOPICS.map((t) => ({
-        topic: t,
-        // The canon keeps its order here too, not the order books were added.
-        books: books.filter((b) => b.topic === t.key).sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0) || b.added - a.added),
-      })).filter((x) => x.books.length),
+      sortTopics(
+        TOPICS.map((t) => ({
+          topic: t,
+          // The canon keeps its order here too, not the order books were added.
+          books: books.filter((b) => b.topic === t.key).sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0) || b.added - a.added),
+        })).filter((x) => x.books.length)
+      ),
     [books]
   );
 

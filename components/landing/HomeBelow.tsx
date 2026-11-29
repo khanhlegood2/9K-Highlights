@@ -17,12 +17,12 @@ const STEPS = {
   en: [
     { title: "Paste a link", body: "An article, a chapter or a PDF." },
     { title: "Select any line", body: "A word, a sentence, a passage." },
-    { title: "Ask it anything", body: "The answer lands in the margin, citing the text." },
+    { title: "Ask us anything", body: "The answer lands in the margin, citing the text." },
   ],
   vi: [
     { title: "Dán một đường link", body: "Một bài báo, một chương sách hay một PDF." },
     { title: "Chọn một dòng", body: "Một từ, một câu, một đoạn." },
-    { title: "Hỏi nó bất cứ điều gì", body: "Câu trả lời nằm ở lề, có dẫn lại đúng chữ trong bài." },
+    { title: "Hỏi chúng tôi bất cứ điều gì", body: "Câu trả lời nằm ở lề, có dẫn lại đúng chữ trong bài." },
   ],
 };
 
