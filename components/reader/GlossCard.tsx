@@ -105,7 +105,7 @@ function TurnBody({ t: turn }: { t: Turn }) {
 }
 
 export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ gloss, active, hover, entering, mini = false, variant, top, fresh = false, onActivate }, ref) {
-  const { ix, jumpToBlock, sharedOf, setShared } = useReader();
+  const { ix, title, jumpToBlock, sharedOf, setShared } = useReader();
   const slug = sharedOf("gloss", gloss.id);
   const onShared = (next: string | null) => setShared("gloss", gloss.id, next);
   const removeGloss = useStore((s) => s.removeGloss);
@@ -285,7 +285,7 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
                 <IconBtn label={copied ? t(lang, "copied") : t(lang, "copy")} onClick={copy}>
                   {copied ? <Check size={14} className="text-good" /> : <Copy size={14} />}
                 </IconBtn>
-                <ShareSwitch gloss={gloss} slug={slug} onShared={onShared} />
+                <ShareSwitch gloss={gloss} title={title} slug={slug} onShared={onShared} />
                 <IconBtn
                   label={t(lang, "delete")}
                   onClick={() => {

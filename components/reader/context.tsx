@@ -5,6 +5,8 @@ import type { DocIndex } from "@/lib/doc";
 
 export type ReaderApi = {
   ix: DocIndex;
+  /** The text's title, for the things made public out of it. */
+  title: string;
   /** Scroll a paragraph into view and flash it. */
   jumpTo: (n: number, opts?: { flash?: boolean }) => void;
   jumpToBlock: (blockId: string, opts?: { flash?: boolean }) => void;
@@ -25,6 +27,18 @@ export function useReader(): ReaderApi {
   const v = useContext(ReaderContext);
   if (!v) throw new Error("useReader outside ReaderContext");
   return v;
+}
+
+/**
+ * The reader above this component, if there is one.
+ *
+ * A published note is rendered on a page of its own, where there is no text
+ * behind it: no paragraphs to jump to, no shelf, no reader. The answer body's
+ * pieces ask for whatever is there and fall back, so a note reads the same on
+ * a stranger's screen as it does in the margin.
+ */
+export function useReaderMaybe(): ReaderApi | null {
+  return useContext(ReaderContext);
 }
 
 export function useMedia(query: string, fallback = false): boolean {
