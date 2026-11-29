@@ -32,9 +32,11 @@ export type ModelEntry = {
  * The allow-list. Route and UI both read it.
  *
  * The free entries are OpenRouter's `:free` variants: they cost nothing and are
- * rate limited per key, not billed. Several upstreams publish the same model
- * under different slugs, so each entry lists the ones to try in order; the
- * first that answers is used and the rest are not tried.
+ * rate limited per key, not billed. Which of them still answer cannot be read
+ * from the catalog: on 2026-11-29 every retired slug (deepseek-chat-v3.1,
+ * llama-3.3-70b, mistral-small-3.2) was still listed at a price of 0 and
+ * returned 404 "unavailable for free". The three below were measured answering,
+ * with tool calling, by /health?probe=1.
  *
  * `togetherId` is kept for the paid host, so a deployment with TOGETHER_API_KEY
  * still works. Older answers and settings may name a key that has since been
@@ -43,31 +45,32 @@ export type ModelEntry = {
  */
 export const MODELS = {
   free: {
-    id: "deepseek/deepseek-chat-v3.1:free",
-    label: "DeepSeek V3.1 (free)",
+    id: "nvidia/nemotron-3.5-lightning:free",
+    label: "Nemotron 3.5 Lightning (free)",
     short: "Quick",
-    blurb: "Free. Answers in about a second. Best for most questions.",
-    togetherId: "deepseek-ai/DeepSeek-V3.1",
+    blurb: "Free. Fast, and holds a whole article in its context.",
+    togetherId: "nvidia/nemotron-3.5-lightning",
     free: true,
     inPerM: 0,
     cachedPerM: 0,
     outPerM: 0,
   },
-  mistral: {
-    id: "mistralai/mistral-small-3.2-24b-instruct:free",
-    label: "Mistral Small 3.2 (free)",
-    short: "Mistral",
-    blurb: "Free. A different voice, useful when the first answer misses.",
+  super: {
+    id: "nvidia/nemotron-3.5-super-vl:free",
+    label: "Nemotron 3.5 Super (free)",
+    short: "Super",
+    blurb: "Free. Larger and steadier on long passages.",
+    togetherId: "nvidia/nemotron-3.5-super-vl",
     free: true,
     inPerM: 0,
     cachedPerM: 0,
     outPerM: 0,
   },
-  llama: {
-    id: "meta-llama/llama-3.3-70b-instruct:free",
-    label: "Llama 3.3 70B (free)",
-    short: "Llama",
-    blurb: "Free. Larger, slower, steadier on long passages.",
+  flint: {
+    id: "recursive/flint-v1.0:free",
+    label: "Flint (free)",
+    short: "Flint",
+    blurb: "Free. A third voice, useful when the first two miss.",
     free: true,
     inPerM: 0,
     cachedPerM: 0,
@@ -85,7 +88,7 @@ export const DEFAULT_MODEL: ModelKey = "free";
  * tried, and only when all of them fail does a Together key (if there is one)
  * answer instead. Without this, one retired slug means every question fails.
  */
-export const FALLBACKS: readonly ModelKey[] = ["free", "llama", "mistral"] as const;
+export const FALLBACKS: readonly ModelKey[] = ["free", "super", "flint"] as const;
 
 export function isModelKey(v: unknown): v is ModelKey {
   return typeof v === "string" && v in MODELS;
