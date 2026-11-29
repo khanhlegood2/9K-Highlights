@@ -9,6 +9,7 @@ import { importFromFile, importFromText, importFromUrl, keep, looksLikeUrl } fro
 import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { normalizeUrl } from "@/lib/links";
 import { SAMPLES } from "@/lib/samples";
+import type { ScriptureToc } from "@/lib/scripture";
 import { applySettings } from "@/lib/settings";
 import { useStore } from "@/lib/store";
 import { Hero } from "./Hero";
@@ -17,9 +18,23 @@ import { ImportBar, type Busy } from "./ImportBar";
 import { PasteSheet } from "./PasteSheet";
 import { LibraryLine, type Saved } from "./LibraryLine";
 import { ShelfSheet, type ShelfItem } from "./ShelfSheet";
+import { ScriptureBand } from "./ScriptureBand";
 
 /** One screen: a headline that shows what it does, a place to paste, and your shelf. */
-export function Landing({ signedIn: signedInAtLoad = false }: { signedIn?: boolean }) {
+export function Landing({
+  signedIn: signedInAtLoad = false,
+  toc = null,
+  verse = null,
+  defaultLang = "en",
+}: {
+  signedIn?: boolean;
+  /** The canon's table of contents, for the scripture line. Null if this copy has no corpus. */
+  toc?: ScriptureToc | null;
+  /** The three readings of the verse the line opens with, read at build time. */
+  verse?: { vi1926: string; viovcb: string; enweb: string } | null;
+  /** What the request asked for, so a Vietnamese reader's first paint is Vietnamese. */
+  defaultLang?: "vi" | "en";
+}) {
   const router = useRouter();
   // Known on the server at load, so a signed-in reader never sees the demo flash; then live, for a sign-in from this page.
   const { isLoaded, isSignedIn } = useAuth();
@@ -240,6 +255,7 @@ export function Landing({ signedIn: signedInAtLoad = false }: { signedIn?: boole
       <main className="relative flex flex-1 flex-col pb-[clamp(20px,4vh,44px)]">
         <div className="flex flex-1 flex-col justify-center pb-[clamp(16px,3vh,36px)] pt-[clamp(28px,8vh,96px)]">
           <Hero>
+            <ScriptureBand toc={toc} text={verse} defaultLang={defaultLang} />
             <ImportBar
               ref={inputRef}
               url={url}

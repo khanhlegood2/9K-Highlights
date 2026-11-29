@@ -51,6 +51,13 @@ runs it before `next build`, so a deploy always has them.
   `Reader` as `attribution` and shown in the footer. Do not move it to `sr-only`.
 - `/read/[id]` serves both the three bundled samples and any chapter; dynamic on
   purpose, so 1,189 chapters are not pre-rendered into the build.
+- **The landing page carries a verse**: `app/page.tsx` reads `toc.json` and `JOH/3.json`
+  at build time and hands one verse (John 3:16 in all three editions) to
+  `components/landing/ScriptureBand.tsx`, which sits between the headline and the link
+  bar. It is server-read on purpose: the verse is in the HTML, so it costs no request
+  and does not shift the page. The band adds only what the browser knows: "continue
+  where you were" from `LAST_KEY`, and the reader's own language. A copy built without
+  `npm run scripture` renders no band at all.
 - An agent reads a chapter through the existing MCP server (`read_scripture`, in
   `lib/scripture-read.ts`), so there is one scripture source, not two. That reader is
   server-only and reads from `public/`, which is why the path has a leading slash
