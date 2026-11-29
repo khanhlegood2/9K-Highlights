@@ -1,5 +1,5 @@
 import { needKey } from "@/lib/quota";
-import { APP_UA } from "@/lib/together";
+import { APP_UA } from "@/lib/ai";
 import { TTS_MAX_CHARS, TTS_MODEL, TTS_URL, TTS_VOICE } from "@/lib/voice";
 
 export const runtime = "nodejs";
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const headerKey = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "").trim();
   // Reading aloud is never on the shared key: a minute of voice costs more than a day of free answers.
   const apiKey = body.apiKey?.trim() || headerKey || undefined;
-  if (!apiKey) return needKey(null, "Reading aloud uses your own Together API key. Add it to listen.");
+  if (!apiKey) return needKey(null, "Reading aloud uses your own Together key (the free host has no voices).");
 
   let res: Response;
   try {

@@ -5,7 +5,6 @@ import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "rea
 import { ArrowUp, Check, ChevronsDownUp, Copy, CornerDownRight, RotateCcw, Square, Trash2 } from "lucide-react";
 import { ACTIONS } from "@/lib/actions";
 import { followUp, openKeyMenu, retry, stopGloss } from "@/lib/ask";
-import { MODELS } from "@/lib/models";
 import { useStore, type Gloss, type Turn } from "@/lib/store";
 import { undash } from "@/lib/article";
 import { Answer, keyLine, Sources, unmark } from "./Answer";
@@ -52,7 +51,7 @@ function KeyButton() {
         onClick={openKeyMenu}
         className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-[12.5px] font-medium text-bg transition-transform active:scale-[0.97]"
       >
-        Add your Together key
+        Add your own key
       </button>
       <Show when="signed-out">
         <SignInButton mode="modal">
@@ -101,7 +100,7 @@ function TurnBody({ t }: { t: Turn }) {
   );
 }
 
-export const GlossCard = forwardRef<HTMLElement, Props>(function GlossCard({ gloss, active, hover, entering, mini = false, variant, top, fresh = false, onActivate }, ref) {
+export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ gloss, active, hover, entering, mini = false, variant, top, fresh = false, onActivate }, ref) {
   const { ix, jumpToBlock } = useReader();
   const removeGloss = useStore((s) => s.removeGloss);
   const setUI = useStore((s) => s.setUI);

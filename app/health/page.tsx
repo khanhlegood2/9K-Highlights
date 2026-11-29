@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { hasHouseKey, houseKey, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,15 +21,17 @@ export default async function Health() {
   const checks: [string, Check][] = [
     ["database", await checkDatabase()],
     ["clerk", env("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") && env("CLERK_SECRET_KEY") ? { ok: true } : { ok: false, detail: "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY." }],
-    ["together", env("TOGETHER_API_KEY") ? { ok: true, detail: "Shared key present." } : { ok: false, detail: "Not set: readers can still answer with their own key." }],
+    ["answers", hasHouseKey() ? { ok: true, detail: `Free answers on ${PROVIDERS[houseKey()!.provider].label}.` } : { ok: false, detail: "Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY." }],
+    ["together", env("TOGETHER_API_KEY") ? { ok: true, detail: "Covers, read-aloud and careful PDFs available." } : { ok: false, detail: "Not set: covers and read-aloud are off. Answers are unaffected." }],
     ["search", env("EXA_API_KEY") ? { ok: true } : { ok: false, detail: "Optional." }],
   ];
   // Everything but web search is needed for the app to work for a visitor with no key of their own.
+  // database, clerk, answers: everything a visitor needs. Together only adds covers and read-aloud.
   const ready = checks.slice(0, 3).every(([, c]) => c.ok);
 
   return (
     <main style={{ font: "15px/1.6 ui-monospace, monospace", maxWidth: "52rem", margin: "3rem auto", padding: "0 1rem" }}>
-      <h1 style={{ fontSize: "1.2rem" }}>Gloss health</h1>
+      <h1 style={{ fontSize: "1.2rem" }}>Game9K health</h1>
       <p style={{ fontSize: "1.1rem", color: ready ? "#1a7f37" : "#cf222e" }}>{ready ? "✓ ready" : "✗ not ready"}</p>
       <table cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
         <tbody>

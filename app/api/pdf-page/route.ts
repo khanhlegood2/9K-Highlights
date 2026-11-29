@@ -1,5 +1,8 @@
 import { chargeFree, checkFree, needKey } from "@/lib/quota";
-import { APP_UA, TOGETHER_URL } from "@/lib/together";
+import { APP_UA, PROVIDERS, providerFor } from "@/lib/ai";
+
+/** Vision for scanned pages is Together-only: OpenRouter’s free models do not take images. */
+const TOGETHER_URL = PROVIDERS.together.url;
 
 export const runtime = "nodejs";
 export const maxDuration = 120;

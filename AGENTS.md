@@ -24,8 +24,12 @@ reach `api.neon.tech` (this sandbox cannot).
   everything except account sync works signed out.
 - `ClerkProvider` wraps every page and every API route calls `auth()`, so
   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` are required for
-  the app to render at all. Together AI (`TOGETHER_API_KEY`) is only needed for
-  answers; readers can paste their own key instead.
+  the app to render at all.
+- Answers run on OpenRouter's free models (`OPENROUTER_API_KEY`), with a
+  fallback chain in `lib/ai.ts` so a retired or rate-limited slug does not fail
+  the question. `TOGETHER_API_KEY` is optional and only adds covers, read-aloud
+  and scanned-PDF vision, which have no free equivalent. Readers can paste their
+  own key instead of either.
 - `db.ts` uses the HTTP driver (`@neondatabase/serverless`), which speaks only
   to Neon's endpoints. Pointing `DATABASE_URL` at some other Postgres
   (Supabase, plain RDS) means switching to `pg` first.

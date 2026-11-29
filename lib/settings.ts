@@ -1,4 +1,4 @@
-import type { ModelKey } from "./models";
+import { DEFAULT_MODEL, type ModelKey } from "./models";
 
 /** Highlighter colours. */
 export type Marker = "yellow" | "green" | "blue" | "pink";
@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   paras: "spaced",
   marker: "yellow",
   length: "normal",
-  model: "flash",
+  model: DEFAULT_MODEL,
   search: true,
   numbers: false,
   rail: true,

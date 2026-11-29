@@ -1,0 +1,321 @@
+/**
+ * The chat client, server-side only. One OpenAI-compatible code path serves
+ * two hosts, chosen by which key is in the environment:
+ *
+ *   OPENROUTER_API_KEY  free models (`:free`), the default
+ *   TOGETHER_API_KEY    paid models, the original host
+ *
+ * OpenRouter wins when both are set: it is the free one, and the point of this
+ * build is that answers cost nothing.
+ *
+ * Things learned the hard way, kept on purpose:
+ * 1. A named User-Agent. Together's WAF has 403'd the default undici agent.
+ * 2. stream_options.include_usage, so the cost receipt is real, not a guess.
+ * 3. Errors come back as JSON: surface error.message, not the raw body.
+ * 4. enable_thinking:false keeps reasoners from spending the budget thinking.
+ *    Only sent to Together: OpenRouter rejects unknown top-level fields.
+ * 5. A free model is rate limited per key. 429 means wait, not retry forever.
+ */
+
+import { FALLBACKS, MODELS, costFor, type ModelEntry, type ModelKey, type Provider, type StreamEvent, type Usage } from "./models";
+
+export { MODELS, DEFAULT_MODEL, isModelKey, costFor, modelOf } from "./models";
+export type { ModelKey, Provider, StreamEvent, Usage } from "./models";
+
+export const APP_UA = "Game9K/0.1";
+
+export const PROVIDERS: Record<Provider, { url: string; url_models: string; env: string; label: string }> = {
+  openrouter: {
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    url_models: "https://openrouter.ai/api/v1/models",
+    env: "OPENROUTER_API_KEY",
+    label: "OpenRouter",
+  },
+  together: {
+    url: "https://api.together.xyz/v1/chat/completions",
+    url_models: "https://api.together.xyz/v1/models",
+    env: "TOGETHER_API_KEY",
+    label: "Together",
+  },
+};
+
+/** The shared key to answer with, and the host it belongs to. Null when neither is set. */
+export function houseKey(): { key: string; provider: Provider } | null {
+  const openrouter = process.env.OPENROUTER_API_KEY?.trim();
+  if (openrouter) return { key: openrouter, provider: "openrouter" };
+  const together = process.env.TOGETHER_API_KEY?.trim();
+  if (together) return { key: together, provider: "together" };
+  return null;
+}
+
+/** Is there a key to answer free readers with? The health check and the "add your key" nudge both ask. */
+export const hasHouseKey = () => houseKey() !== null;
+
+/**
+ * A pasted key belongs to whichever provider is configured. A reader bring their
+ * own key to the host the deployment answers from, so one field on the gate covers both.
+ */
+export function providerFor(key?: string | null): Provider {
+  if (key?.trim().startsWith("sk-or-")) return "openrouter";
+  return houseKey()?.provider ?? "openrouter";
+}
+
+/** The id to send to a host: OpenRouter's slug, or Together's. Null when the host cannot serve this model. */
+function idFor(model: ModelEntry, provider: Provider): string | null {
+  if (provider === "openrouter") return model.id;
+  return model.togetherId ?? null;
+}
+
+/**
+ * What to try, in order, for a question asked with `requested`. The asked-for
+ * model first, then the other free models, so a retired or rate-limited slug
+ * still produces an answer. A reader who pasted their own key gets only that key.
+ */
+export function planFor(requested: ModelKey, provider: Provider): ModelKey[] {
+  const order = [requested, ...FALLBACKS.filter((k) => k !== requested)];
+  // Together can only serve the models it has an id for.
+  return provider === "together" ? order.filter((k) => Boolean((MODELS[k] as ModelEntry).togetherId)) : order;
+}
+
+export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
+export type ChatMessage =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
+  | { role: "tool"; content: string; tool_call_id: string };
+
+type Chunk = {
+  choices?: { delta?: { content?: string; reasoning_content?: string; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[];
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    prompt_tokens_details?: { cached_tokens?: number };
+  };
+};
+
+function errorMessage(status: number, body: string, provider: Provider): string {
+  const name = PROVIDERS[provider].label;
+  let msg = body.slice(0, 280);
+  try {
+    const j = JSON.parse(body) as { error?: { message?: string } | string; message?: string };
+    if (typeof j.error === "string") msg = j.error;
+    else if (j.error?.message) msg = j.error.message;
+    else if (j.message) msg = j.message;
+  } catch {
+    /* not JSON */
+  }
+  if (status === 401 || status === 403) return `${name} rejected that API key. Check it and try again.`;
+  if (status === 429) return `${name} is rate limiting this key. Wait a moment, or pick another free model.`;
+  if (status === 402) return `${name} says this key is out of credit. Free models should not be.`;
+  return `${name} API ${status}: ${msg}`;
+}
+
+/** A failure worth trying the next model for: the slug is gone, the key is rate limited, or the host is down. */
+const retriable = (status: number) => status === 429 || status === 404 || status === 403 || status >= 500;
+
+export async function* streamChat(req: {
+  messages: ChatMessage[];
+  model: ModelKey;
+  apiKey?: string;
+  maxTokens?: number;
+  temperature?: number;
+  signal?: AbortSignal;
+  /** Tools the model may call; a call ends the stream with a "tool" event instead of an answer. */
+  tools?: readonly unknown[];
+  /** "none" sends the tools (a conversation that already used one needs them) but asks for an answer. */
+  toolChoice?: "auto" | "none";
+}): AsyncGenerator<StreamEvent> {
+  const own = req.apiKey?.trim();
+  const house = houseKey();
+  const provider: Provider = own ? providerFor(own) : house?.provider ?? "openrouter";
+  const apiKey = own || house?.key;
+  if (!apiKey) {
+    yield { type: "error", text: "No API key. Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY, or add your own key." };
+    return;
+  }
+
+  // A reader's own key is used exactly as asked. On the house key, a free model
+  // that will not answer steps down to the next one instead of failing the answer.
+  const plan = own ? [req.model] : planFor(req.model, provider);
+  let lastError: StreamEvent | null = null;
+
+  for (const key of plan) {
+    const model: ModelEntry = MODELS[key];
+    const id = idFor(model, provider);
+    if (!id) {
+      lastError = { type: "error", text: `${model.label} is only on OpenRouter. Set OPENROUTER_API_KEY to use it.` };
+      continue;
+    }
+
+    let res: Response;
+    try {
+      res = await fetch(PROVIDERS[provider].url, {
+        method: "POST",
+        signal: req.signal,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "User-Agent": APP_UA,
+          // OpenRouter attributes traffic with these; harmless elsewhere.
+          ...(provider === "openrouter" ? { "HTTP-Referer": "https://game9k.vercel.app", "X-Title": "Game9K" } : {}),
+        },
+        body: JSON.stringify({
+          model: id,
+          stream: true,
+          stream_options: { include_usage: true },
+          temperature: req.temperature ?? 0.4,
+          max_tokens: req.maxTokens ?? 900,
+          ...(provider === "together" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+          messages: req.messages,
+          ...(req.tools ? { tools: req.tools, tool_choice: req.toolChoice ?? "auto" } : {}),
+        }),
+      });
+    } catch (e) {
+      if (req.signal?.aborted) return;
+      lastError = { type: "error", text: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}` };
+      continue;
+    }
+
+    if (!res.ok || !res.body) {
+      lastError = { type: "error", text: errorMessage(res.status, await res.text().catch(() => ""), provider) };
+      if (retriable(res.status) && key !== plan[plan.length - 1]) continue;
+      yield lastError;
+      return;
+    }
+
+    // The model answered: announce which one, since a fallback may differ from what was asked for.
+    yield { type: "meta", model: model.label };
+    yield* readStream(res, key, model, req.signal);
+    return;
+  }
+
+  yield lastError ?? { type: "error", text: "No model answered." };
+}
+
+/** Parse one OpenAI-compatible SSE stream into events. */
+async function* readStream(res: Response, key: ModelKey, model: ModelEntry, signal?: AbortSignal): AsyncGenerator<StreamEvent> {
+  if (!res.body) {
+    yield { type: "error", text: "The model sent no body." };
+    return;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let sawContent = false;
+  let sawReasoning = false;
+  // A tool call arrives in pieces, by index: its id and name once, its arguments in fragments.
+  const calls: { id: string; name: string; args: string }[] = [];
+
+  const finish = (): StreamEvent => {
+    if (calls[0]?.name) return { type: "tool", id: calls[0].id || "call_0", name: calls[0].name, args: calls[0].args };
+    return !sawContent && sawReasoning ? { type: "error", text: `${model.label} answered only in its reasoning. Try again.` } : { type: "done" };
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? "";
+
+    for (const frame of frames) {
+      const line = frame.trim();
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (payload === "[DONE]") {
+        yield finish();
+        return;
+      }
+      let chunk: Chunk;
+      try {
+        chunk = JSON.parse(payload);
+      } catch {
+        continue;
+      }
+      const delta = chunk.choices?.[0]?.delta;
+      if (delta?.reasoning_content) sawReasoning = true;
+      for (const tc of delta?.tool_calls ?? []) {
+        const c = (calls[tc.index] ??= { id: "", name: "", args: "" });
+        if (tc.id) c.id = tc.id;
+        if (tc.function?.name) c.name += tc.function.name;
+        if (tc.function?.arguments) c.args += tc.function.arguments;
+      }
+      if (delta?.content) {
+        sawContent = true;
+        yield { type: "content", text: delta.content };
+      }
+      if (chunk.usage && typeof chunk.usage.completion_tokens === "number") {
+        const pt = chunk.usage.prompt_tokens ?? 0;
+        const cached = chunk.usage.prompt_tokens_details?.cached_tokens ?? 0;
+        const ct = chunk.usage.completion_tokens ?? 0;
+        yield {
+          type: "usage",
+          usage: { promptTokens: pt, cachedTokens: cached, completionTokens: ct, costUsd: costFor(key, pt, cached, ct) },
+        };
+      }
+    }
+  }
+  yield finish();
+}
+
+/** Non-streaming JSON completion, for structured output like the brief. */
+export async function completeJSON<T>(req: {
+  messages: ChatMessage[];
+  model: ModelKey;
+  apiKey?: string;
+  maxTokens?: number;
+  signal?: AbortSignal;
+  /** Let the model reason before it answers, for checking a text against itself. Its thinking spends from maxTokens. */
+  thinking?: boolean;
+}): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string }> {
+  const model: ModelEntry = MODELS[req.model];
+  const own = req.apiKey?.trim();
+  const house = houseKey();
+  const provider: Provider = own ? providerFor(own) : house?.provider ?? "openrouter";
+  const apiKey = own || house?.key;
+  if (!apiKey) return { ok: false, error: "No API key. Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY, or add your own key." };
+
+  const id = idFor(model, provider);
+  if (!id) return { ok: false, error: `${model.label} is only on OpenRouter. Set OPENROUTER_API_KEY to use it.` };
+
+  let res: Response;
+  try {
+    res = await fetch(PROVIDERS[provider].url, {
+      method: "POST",
+      signal: req.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        "User-Agent": APP_UA,
+        ...(provider === "openrouter" ? { "HTTP-Referer": "https://game9k.vercel.app", "X-Title": "Game9K" } : {}),
+      },
+      body: JSON.stringify({
+        model: id,
+        temperature: 0.3,
+        max_tokens: req.maxTokens ?? 1400,
+        ...(provider === "together" ? { chat_template_kwargs: { enable_thinking: Boolean(req.thinking) } } : {}),
+        response_format: { type: "json_object" },
+        messages: req.messages,
+      }),
+    });
+  } catch (e) {
+    return { ok: false, error: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}` };
+  }
+  const body = await res.text();
+  if (!res.ok) return { ok: false, error: errorMessage(res.status, body, provider) };
+
+  try {
+    const j = JSON.parse(body) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } };
+    };
+    const raw = j.choices?.[0]?.message?.content ?? "";
+    const jsonText = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
+    const data = JSON.parse(jsonText) as T;
+    const pt = j.usage?.prompt_tokens ?? 0;
+    const cached = j.usage?.prompt_tokens_details?.cached_tokens ?? 0;
+    const ct = j.usage?.completion_tokens ?? 0;
+    return { ok: true, data, usage: { promptTokens: pt, cachedTokens: cached, completionTokens: ct, costUsd: costFor(req.model, pt, cached, ct) } };
+  } catch {
+    return { ok: false, error: "The model returned something that was not valid JSON. Try again." };
+  }
+}
