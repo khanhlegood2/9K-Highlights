@@ -19,7 +19,7 @@ export function Game9KWordmark() {
   return (
     <span className="flex h-9 items-center gap-[7px] text-ink">
       <Game9KMark className="size-[21px] shrink-0" />
-      <span className="block translate-y-[2px] font-serif text-[21px] font-[440] leading-[21px] tracking-[-0.018em] [font-variation-settings:'opsz'_36]">
+      <span className="block translate-y-[2px] font-display text-[21px] font-semibold leading-[21px] tracking-[-0.018em]">
         Game9K
       </span>
     </span>

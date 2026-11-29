@@ -50,7 +50,7 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
       <section role="dialog" aria-modal aria-label={t(lang, "addToLibrary")} className="add-panel is-wide">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[22px] leading-tight text-ink">{t(lang, "addToLibrary")}</p>
+            <p className="font-display text-[22px] leading-tight text-ink">{t(lang, "addToLibrary")}</p>
             <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label={t(lang, "addArticles")}>
               <button type="button" role="tab" aria-selected={tab === "classics"} onClick={() => onTab("classics")}>
                 {t(lang, "tabClassics")}
@@ -278,7 +278,7 @@ function Links() {
 
   return (
     <div className="mt-5">
-      <p className="text-[19px] font-serif leading-tight text-ink">Save links to your library</p>
+      <p className="text-[19px] font-display leading-tight text-ink">Save links to your library</p>
       <p className="mt-1 text-[13px] text-ink-3">
         One or many, a line each. Game9K reads each page in and sorts it onto a topic. PDFs work too. Leaving Pocket, Instapaper or Raindrop?{" "}
         <button type="button" onClick={() => fileRef.current?.click()} className="text-ink-2 underline decoration-rule-strong underline-offset-2 hover:text-ink">
@@ -500,7 +500,7 @@ function AgentIntro() {
     <div className="flex items-start gap-3.5">
       <Glyph k="agent" size={46} className="shrink-0" />
       <div>
-        <p className="font-serif text-[19px] leading-tight text-ink">Let your agent shelve for you</p>
+        <p className="font-display text-[19px] leading-tight text-ink">Let your agent shelve for you</p>
         <p className="mt-1 text-[13px] leading-[1.5] text-ink-3">
           Game9K has an MCP server. Give it to Grok Bot, Claude or ChatGPT, then ask: &ldquo;go through my X bookmarks from this month and save the articles to my Game9K library.&rdquo; Each one is read in, sorted onto a topic, and on your shelves the next time you open Game9K.
         </p>

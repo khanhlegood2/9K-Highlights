@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Check } from "lucide-react";
 import { THEMES, type ThemeKey } from "@/lib/settings";
+import { PRESETS } from "@/lib/theme-presets";
+import { CLASS_FACE, DEAD_CLASSES, type DisplayClass } from "@/lib/theme-display";
 import { useLang, useStore } from "@/lib/store";
 import { t } from "@/lib/strings";
 
@@ -19,6 +21,13 @@ const GENRE_LABEL: Record<Genre, { en: string; vi: string }> = {
 };
 
 const OTHERS = THEMES.filter((x) => x.group === "game9k");
+
+/** A preset's heads, as the generated stylesheet sets them — for the swatch only. */
+function displayFaceOf(key: ThemeKey): string | undefined {
+  const cls = PRESETS.find((p) => p.key === key)?.displayClass as DisplayClass | undefined;
+  const face = cls ? CLASS_FACE[cls]?.face : null;
+  return face ? `var(--nf-${face})` : undefined;
+}
 const OWN = THEMES.filter((x) => x.group === "own");
 
 /**
@@ -26,7 +35,7 @@ const OWN = THEMES.filter((x) => x.group === "own");
  * pen rule under the first. At 33 themes a grid of swatches is unreadable, so
  * each one has to show the thing that makes it different.
  */
-function Page({ bg, fg, pen, on }: { bg: string; fg: string; pen: string; on: boolean }) {
+function Page({ bg, fg, pen, on, face }: { bg: string; fg: string; pen: string; on: boolean; face?: string }) {
   return (
     <span
       className={`relative flex h-[46px] w-full flex-col justify-center gap-[5px] overflow-hidden rounded-[9px] px-2 shadow-[inset_0_0_0_1px_rgb(128_128_128/0.26)] outline-offset-2 transition-[outline-color] ${
@@ -35,7 +44,11 @@ function Page({ bg, fg, pen, on }: { bg: string; fg: string; pen: string; on: bo
       style={{ background: bg, color: fg }}
       aria-hidden
     >
-      <span className="font-serif text-[11px] leading-none">Aa</span>
+      {/* The "Aa" is the preset's own letter: a slab theme should look slab,
+          even at 11px, or the grid is fifty shades of the same page. */}
+      <span className="text-[11px] leading-none" style={face ? { fontFamily: face } : undefined}>
+        Aa
+      </span>
       <span className="h-px w-full opacity-25" style={{ background: fg }} />
       <span className="relative block h-[2px] w-[62%]" style={{ background: pen }}>
         <span className="absolute -bottom-[4px] left-0 h-[3px] w-full opacity-25" style={{ background: fg }} />
@@ -97,19 +110,19 @@ export function ThemeGrid({
               {x.key === "auto" ? (
                 <>
                   <span className="flex flex-1 items-center justify-end" style={{ background: "#f6f3ec", color: "#1d1b18" }}>
-                    <span className="relative font-serif text-[15px] leading-none">
+                    <span className="relative font-display text-[15px] leading-none">
                       A<span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: "var(--pen-l)" }} />
                     </span>
                   </span>
                   <span className="flex flex-1 items-center justify-start" style={{ background: "#151412", color: "#e9e3d6" }}>
-                    <span className="relative font-serif text-[15px] leading-none">
+                    <span className="relative font-display text-[15px] leading-none">
                       a<span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: "var(--pen-d)" }} />
                     </span>
                   </span>
                 </>
               ) : (
                 <span className="flex flex-1 items-center justify-center" style={{ background: x.bg, color: x.fg }}>
-                  <span className="relative font-serif text-[15px] leading-none">
+                  <span className="relative font-display text-[15px] leading-none">
                     Aa
                     <span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: x.dark ? "var(--pen-d)" : "var(--pen-l)" }} />
                   </span>
@@ -155,6 +168,16 @@ export function ThemeGrid({
                 </button>
               ))}
             </div>
+            {/* Hallmark's rule: what a seed cannot get, it says. Three presets
+                ask for a kind of letter no free face carries in Vietnamese, so
+                their heads stay in this page's own — and the page says so rather
+                than passing a face off as something it is not. */}
+            {(() => {
+              const note = t(lang, "presetFaceNote");
+              return DEAD_CLASSES.has((PRESETS.find((x) => x.key === value)?.displayClass ?? "") as DisplayClass) ? (
+                <p className="mt-1.5 rounded-[8px] bg-sunk px-2 py-1.5 text-[11.5px] leading-snug text-ink-3">{note}</p>
+              ) : null;
+            })()}
             <div className="scroll-thin mt-1.5 grid max-h-[248px] grid-cols-5 gap-1.5 overflow-y-auto pr-1">
               {list.map((x) => (
                 <button
@@ -167,7 +190,13 @@ export function ThemeGrid({
                   aria-label={x.label}
                   className="group relative rounded-[10px] focus-visible:outline-offset-2"
                 >
-                  <Page bg={x.bg} fg={x.fg} pen={x.pen ?? "var(--rubric)"} on={value === x.key} />
+                  <Page
+                    bg={x.bg}
+                    fg={x.fg}
+                    pen={x.pen ?? "var(--rubric)"}
+                    on={value === x.key}
+                    face={displayFaceOf(x.key)}
+                  />
                   {value === x.key && (
                     <span className="absolute right-1 top-1 grid size-3.5 place-items-center rounded-full bg-[var(--ink)] text-[var(--bg)]">
                       <Check size={9} strokeWidth={3.2} aria-hidden />

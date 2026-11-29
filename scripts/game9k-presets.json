@@ -16,7 +16,11 @@
     "fontBody": "\"Newsreader\", ui-serif, Georgia, serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Hanken Grotesk"
+    }
   },
   {
     "slug": "arcade",
@@ -35,7 +39,11 @@
     "fontBody": "\"Chivo\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "pixel",
+      "face": "Silkscreen and Bungee"
+    }
   },
   {
     "slug": "atelier",
@@ -55,7 +63,11 @@
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap",
       "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Sentient"
+    }
   },
   {
     "slug": "bloom",
@@ -75,7 +87,11 @@
       "https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&display=swap",
       "https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Ranade"
+    }
   },
   {
     "slug": "blueprint",
@@ -94,7 +110,11 @@
     "fontBody": "\"IBM Plex Sans\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "geometric-sans",
+      "face": "Chakra Petch"
+    }
   },
   {
     "slug": "broadside",
@@ -113,7 +133,11 @@
     "fontBody": "\"Archivo Narrow\", \"Arial Narrow\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Six Caps"
+    }
   },
   {
     "slug": "brutal",
@@ -131,7 +155,11 @@
     "fontDisplay": "\"Libre Franklin\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700;900&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-heavy",
+      "face": "Libre Franklin"
+    }
   },
   {
     "slug": "carnival",
@@ -150,7 +178,11 @@
     "fontBody": "\"Golos Text\", system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Golos+Text:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-heavy",
+      "face": "Big Shoulders Display"
+    }
   },
   {
     "slug": "cobalt",
@@ -169,7 +201,11 @@
     "fontBody": "\"IBM Plex Sans\", system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Familjen Grotesk"
+    }
   },
   {
     "slug": "console",
@@ -187,7 +223,11 @@
     "fontDisplay": "\"Host Grotesk\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Host Grotesk"
+    }
   },
   {
     "slug": "coral",
@@ -206,7 +246,11 @@
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "General Sans"
+    }
   },
   {
     "slug": "darkroom",
@@ -225,7 +269,11 @@
     "fontBody": "\"Barlow\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Sofia Sans Extra Condensed"
+    }
   },
   {
     "slug": "dose",
@@ -244,7 +292,11 @@
     "fontBody": "\"Instrument Sans\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Schibsted Grotesk"
+    }
   },
   {
     "slug": "dusk",
@@ -263,7 +315,11 @@
     "fontBody": "\"Wix Madefor Text\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Wix Madefor Display"
+    }
   },
   {
     "slug": "editorial",
@@ -282,7 +338,11 @@
     "fontBody": "\"Source Serif 4\", ui-serif, Georgia, serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Bricolage Grotesque"
+    }
   },
   {
     "slug": "formwork",
@@ -301,7 +361,11 @@
     "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Oswald"
+    }
   },
   {
     "slug": "furrow",
@@ -320,7 +384,11 @@
     "fontBody": "\"Red Hat Text\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Red Hat Display"
+    }
   },
   {
     "slug": "garden",
@@ -339,7 +407,11 @@
     "fontBody": "\"Hanken Grotesk\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Vollkorn"
+    }
   },
   {
     "slug": "grid",
@@ -358,7 +430,11 @@
     "fontBody": "\"Radio Canada\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;700&family=Radio+Canada:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Radio Canada Big"
+    }
   },
   {
     "slug": "halftone",
@@ -377,7 +453,11 @@
     "fontBody": "\"Chivo\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Ultra&family=Chivo:wght@400;500;700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "slab-serif",
+      "face": "Ultra"
+    }
   },
   {
     "slug": "hedgerow",
@@ -396,7 +476,11 @@
     "fontBody": "\"Manrope\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "high-contrast-serif",
+      "face": "Prata"
+    }
   },
   {
     "slug": "hum",
@@ -414,7 +498,11 @@
     "fontDisplay": "\"Chillax\", ui-rounded, ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "rounded-sans",
+      "face": "Chillax"
+    }
   },
   {
     "slug": "ink",
@@ -432,7 +520,11 @@
     "fontDisplay": "\"Epilogue\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Epilogue"
+    }
   },
   {
     "slug": "kiln",
@@ -452,7 +544,11 @@
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=boska@500&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "high-contrast-serif",
+      "face": "Boska"
+    }
   },
   {
     "slug": "loom",
@@ -471,7 +567,11 @@
     "fontBody": "\"Hanken Grotesk\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Libre Caslon Display"
+    }
   },
   {
     "slug": "lumen",
@@ -490,7 +590,11 @@
     "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Instrument Serif"
+    }
   },
   {
     "slug": "manifesto",
@@ -509,7 +613,11 @@
     "fontBody": "\"Public Sans\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:wght@400;500;600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Anton"
+    }
   },
   {
     "slug": "midnight",
@@ -527,7 +635,11 @@
     "fontDisplay": "\"Mona Sans\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100,400;100,500;125,300&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Mona Sans"
+    }
   },
   {
     "slug": "newsprint",
@@ -546,7 +658,11 @@
     "fontBody": "\"Spectral\", ui-serif, Georgia, serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Libre+Franklin:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "slab-serif",
+      "face": "Zilla Slab"
+    }
   },
   {
     "slug": "overprint",
@@ -565,7 +681,11 @@
     "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,900&family=Archivo:wght@400;600&family=Archivo+Narrow:wght@600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-heavy",
+      "face": "Anybody"
+    }
   },
   {
     "slug": "pasteup",
@@ -584,7 +704,11 @@
     "fontBody": "\"Newsreader\", Georgia, serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "League Gothic"
+    }
   },
   {
     "slug": "piste",
@@ -603,7 +727,11 @@
     "fontBody": "\"Barlow\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Barlow Condensed"
+    }
   },
   {
     "slug": "refract",
@@ -622,7 +750,11 @@
     "fontBody": "\"Funnel Sans\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Funnel Display"
+    }
   },
   {
     "slug": "ribbon",
@@ -641,7 +773,11 @@
     "fontBody": "\"Figtree\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Figtree:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Instrument Sans"
+    }
   },
   {
     "slug": "rim",
@@ -660,7 +796,11 @@
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Switzer"
+    }
   },
   {
     "slug": "riso",
@@ -680,7 +820,11 @@
     "fontUrls": [
       "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap",
       "https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-heavy",
+      "face": "Cabinet Grotesk"
+    }
   },
   {
     "slug": "solstice",
@@ -699,7 +843,11 @@
     "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Yeseva+One&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "high-contrast-serif",
+      "face": "Yeseva One"
+    }
   },
   {
     "slug": "specimen",
@@ -718,7 +866,11 @@
     "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "high-contrast-serif",
+      "face": "Bodoni Moda"
+    }
   },
   {
     "slug": "spore",
@@ -737,7 +889,11 @@
     "fontBody": "\"Instrument Sans\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Young Serif"
+    }
   },
   {
     "slug": "sport",
@@ -756,7 +912,11 @@
     "fontBody": "\"Albert Sans\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-condensed",
+      "face": "Saira Condensed"
+    }
   },
   {
     "slug": "squeeze",
@@ -775,7 +935,11 @@
     "fontBody": "\"Manrope\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Manrope:wght@500;700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "geometric-sans",
+      "face": "Gabarito"
+    }
   },
   {
     "slug": "sticker",
@@ -794,7 +958,11 @@
     "fontBody": "\"Sofia Sans\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Sofia+Sans:wght@400;600;700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "display-heavy",
+      "face": "Bowlby One SC"
+    }
   },
   {
     "slug": "studio",
@@ -813,7 +981,11 @@
     "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "roman-serif",
+      "face": "Hedvig Letters Serif"
+    }
   },
   {
     "slug": "terminal",
@@ -831,7 +1003,11 @@
     "fontDisplay": "\"Martian Mono\", ui-monospace, monospace",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "mono",
+      "face": "Martian Mono"
+    }
   },
   {
     "slug": "terrazzo",
@@ -850,7 +1026,11 @@
     "fontBody": "\"Onest\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Onest:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "geometric-sans",
+      "face": "Syne"
+    }
   },
   {
     "slug": "ultraviolet",
@@ -869,7 +1049,11 @@
     "fontBody": "\"Onest\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Onest:wght@400&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "geometric-sans",
+      "face": "Outfit"
+    }
   },
   {
     "slug": "vantage",
@@ -888,7 +1072,11 @@
     "fontBody": "\"Geologica\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "grotesk-sans",
+      "face": "Geologica"
+    }
   },
   {
     "slug": "vellum",
@@ -907,7 +1095,11 @@
     "fontBody": "\"Hanken Grotesk\", ui-sans-serif, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@400&family=Hanken+Grotesk:wght@400;500;600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "blackletter",
+      "face": "Grenze Gotisch"
+    }
   },
   {
     "slug": "wayfind",
@@ -925,7 +1117,11 @@
     "fontDisplay": "\"Chivo Mono\", ui-monospace, monospace",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "mono",
+      "face": "Chivo Mono"
+    }
   },
   {
     "slug": "werkstatt",
@@ -944,6 +1140,10 @@
     "fontBody": "\"Karla\", ui-sans-serif, system-ui, sans-serif",
     "fontUrls": [
       "https://fonts.googleapis.com/css2?family=Jost:wght@700&family=Karla:wght@400;600&display=swap"
-    ]
+    ],
+    "display": {
+      "class": "geometric-sans",
+      "face": "Jost"
+    }
   }
 ]

@@ -3,6 +3,22 @@
    the built-in grounds below are not: see the note on @layer base. */
 @import "./game9k-themes.css";
 
+/* The preset's hand, applied to every head.
+   Unlayered on purpose, for the same reason the presets are: a preset sets
+   --disp-weight and --disp-tracking from its own display class, and a layered
+   rule would lose to the per-component `font-semibold` / `tracking-[…]`
+   utilities Tailwind emits. So one rule, outside every layer, decides how a
+   head is set — and the page's own Hanken 600 is only the default it falls back
+   to when a ground is one of the five built-ins. The hero keeps its own
+   tracking: Almanac tightens a hero head further than a section head, and the
+   landing's proportions were tuned against that. */
+.font-display {
+  font-weight: var(--disp-weight);
+}
+.font-display:not(.hero-title) {
+  letter-spacing: var(--disp-tracking);
+}
+
 /* ==========================================================================
    Gloss. A critical edition for anything you read.
    Paper, ink, a yellow highlighter for you and a vermilion pen for the model.
@@ -179,11 +195,23 @@
   --rubric-wash-strong: color-mix(in oklab, var(--rubric) 17%, transparent);
   --rubric-key: color-mix(in oklab, var(--rubric) var(--key-a, 13%), transparent);
   --selection: color-mix(in oklab, var(--rubric) 18%, transparent);
-  /* Schibsted Grotesk has no Vietnamese subset: --nf-vi-sans catches those words. */
-  --font-serif: var(--nf-serif), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--nf-sans), var(--nf-vi-sans), ui-sans-serif, system-ui, sans-serif;
+  /* The two voices, named as Game9K names them (references/fonts.md: one display
+     face and one body face). Hanken Grotesk heads; Newsreader reads. Both carry
+     Vietnamese, so neither needs a fallback behind it for words with a diacritic.
+     --font-serif and --font-sans stay as the reader-facing aliases: "Serif" and
+     "Sans" in Settings are still the faces those names promise. */
+  --font-display: var(--nf-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--nf-serif), "Iowan Old Style", Georgia, serif;
+  --font-serif: var(--font-body);
+  --font-sans: var(--nf-sans), ui-sans-serif, system-ui, sans-serif;
   --font-book: var(--nf-book), "Iowan Old Style", Georgia, serif;
   --font-legible: var(--nf-legible), ui-sans-serif, system-ui, sans-serif;
+  /* How a head is set. A Game9K preset overwrites both from its own display
+     class (app/game9k-themes.css); the page's own value is Hanken 600, tightened
+     the way Almanac sets its heads. Every head reads these two, so switching a
+     ground switches the hand that sets the heads with it. */
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
   /* highlighter inks; alpha per ground */
   --mk-yellow: #f2c438;
   --mk-green: #7cc66f;
@@ -221,6 +249,8 @@
   --color-good: var(--good);
   --font-serif: var(--font-serif);
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
   --shadow-pop: var(--shadow-pop);
   --shadow-card: var(--shadow-card);
 }
@@ -362,7 +392,7 @@ kbd,
 
 .prose-read {
   animation: fade 0.7s 0.22s var(--ease-out) both;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: var(--read-size);
   line-height: var(--leading);
   font-optical-sizing: auto;
@@ -372,10 +402,15 @@ kbd,
   font-kerning: normal;
 }
 
+/* "Sans" is a face the reader may pick, and it is now also the display face. It
+   therefore reads one step away from Hanken's own texture rather than at it: the
+   same family, lighter and wider-set, so a page read in Sans still looks read
+   and not designed. */
 [data-face="sans"] .prose-read {
   font-family: var(--font-sans);
   font-size: calc(var(--read-size) * 0.9);
   letter-spacing: -0.003em;
+  font-weight: 380;
 }
 
 [data-face="book"] .prose-read {
@@ -389,11 +424,14 @@ kbd,
   letter-spacing: 0.004em;
 }
 
-[data-face="sans"] .prose-read .blk[data-type="h2"],
-[data-face="sans"] .prose-read .blk[data-type="h3"],
-[data-face="legible"] .prose-read .blk[data-type="h2"],
-[data-face="legible"] .prose-read .blk[data-type="h3"] {
-  font-family: var(--font-serif);
+/* A head inside the text is a head, whatever the reading face: it takes the
+   display face at the display weight, so the page keeps its two voices even for
+   a reader who chose Sans or Legible. */
+.prose-read .blk[data-type="h2"],
+.prose-read .blk[data-type="h3"] {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 /* Justified like a printed page, with hyphens so the spacing stays even. */
@@ -545,7 +583,7 @@ kbd,
   justify-content: flex-end;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.3;
   font-variant-numeric: lining-nums tabular-nums;
@@ -1249,10 +1287,9 @@ mark.key .cite {
 .hero-title {
   /* By the width, and by the height too, so the whole landing fits one screen on a short laptop. */
   font-size: clamp(2.9rem, min(7vw, 10.5vh), 6.8rem);
-  line-height: 0.98;
-  font-weight: 350;
-  letter-spacing: -0.038em;
-  font-variation-settings: "opsz" 72;
+  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -1542,7 +1579,7 @@ a.desk-tile:focus-visible {
   background: color-mix(in oklab, var(--bg-raised) 55%, transparent);
 }
 .desk-step-n {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1;
   color: var(--rubric-text);
@@ -1921,7 +1958,7 @@ html[style*="color-scheme: dark"] .prose-read .fig-img,
   border-left: 2px solid color-mix(in oklab, var(--note-c) 80%, transparent);
   border-radius: 0 9px 9px 0;
   text-align: left;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink-2);
@@ -2026,7 +2063,7 @@ html[style*="color-scheme: dark"] .prose-read .fig-img,
 .sql-verse {
   min-width: 0;
   flex: 1;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 15.5px;
   line-height: 1.62;
   color: var(--ink);
@@ -2039,13 +2076,14 @@ html[style*="color-scheme: dark"] .prose-read .fig-img,
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+/* A scripture reference is a label, not a plaque: sentence case, untracked, one
+   step down from the verse it names. It is set in the reading face so it sits
+   with the text it points at rather than shouting over it. */
 .sql-ref {
   white-space: nowrap;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--ink-3);
   transition: color 0.2s ease;
 }

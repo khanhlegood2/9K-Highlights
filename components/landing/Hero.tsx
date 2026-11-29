@@ -11,7 +11,7 @@ export function Hero({ children }: { children: ReactNode }) {
   const vi = useLang() === "vi";
   return (
     <section className="mx-auto flex w-full max-w-[980px] flex-col items-center px-6 text-center sm:px-10">
-      <h1 className="hero-title font-serif text-ink">
+      <h1 className="hero-title font-display text-ink">
         <span className="block">
           {vi ? "Tô sáng " : "Highlight "}
           <span className="hero-mark">{vi ? "mọi dòng" : "any line"}</span>

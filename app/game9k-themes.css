@@ -3,7 +3,8 @@
    with a built-in (ink) is written as inkshed instead, so the reader's own ink
    keeps its name. */
 
-/* Almanac: editorial, mid paper. */
+/* Almanac: editorial, mid paper.
+   Heads: grotesk-sans (Hanken Grotesk in the catalog) -> hanken. */
 [data-theme="almanac"] {
   --bg: #c4cbd2;
   --bg-raised: #e5e8eb;
@@ -28,6 +29,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -38,7 +42,8 @@
   --pen-d-text: #c06ea1;
 }
 
-/* Arcade: playful, dark paper. */
+/* Arcade: playful, dark paper.
+   Heads: pixel (Silkscreen and Bungee in the catalog) -> the page's own display face. */
 [data-theme="arcade"] {
   --bg: #0f0415;
   --bg-raised: #1b1121;
@@ -66,6 +71,8 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -76,7 +83,8 @@
   --pen-d-text: #f8631a;
 }
 
-/* Atelier: editorial, light paper. */
+/* Atelier: editorial, light paper.
+   Heads: roman-serif (Sentient in the catalog) -> vollkorn. */
 [data-theme="atelier"] {
   --bg: #f1ece6;
   --bg-raised: #f9f6f4;
@@ -101,6 +109,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -111,7 +122,8 @@
   --pen-d-text: #748da4;
 }
 
-/* Bloom: atmospheric, light paper. */
+/* Bloom: atmospheric, light paper.
+   Heads: grotesk-sans (Ranade in the catalog) -> hanken. */
 [data-theme="bloom"] {
   --bg: #f9f4ee;
   --bg-raised: #fcfaf7;
@@ -136,6 +148,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -146,7 +161,8 @@
   --pen-d-text: #c3745e;
 }
 
-/* Blueprint: modern-minimal, mid paper. */
+/* Blueprint: modern-minimal, mid paper.
+   Heads: geometric-sans (Chakra Petch in the catalog) -> manrope. */
 [data-theme="blueprint"] {
   --bg: #0d3970;
   --bg-raised: #194477;
@@ -174,6 +190,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 700;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-manrope);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -184,7 +203,8 @@
   --pen-d-text: #f0f7fd;
 }
 
-/* Broadside: editorial, light paper. */
+/* Broadside: editorial, light paper.
+   Heads: display-condensed (Six Caps in the catalog) -> oswald. */
 [data-theme="broadside"] {
   --bg: #ece4d0;
   --bg-raised: #f7f3ea;
@@ -209,6 +229,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -219,7 +242,8 @@
   --pen-d-text: #d36951;
 }
 
-/* Brutal: editorial, light paper. */
+/* Brutal: editorial, light paper.
+   Heads: grotesk-heavy (Libre Franklin in the catalog) -> archivo. */
 [data-theme="brutal"] {
   --bg: #f8f7f2;
   --bg-raised: #fcfbf9;
@@ -244,6 +268,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.03em;
+  --font-display: var(--nf-archivo);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -254,7 +281,8 @@
   --pen-d-text: #f3e621;
 }
 
-/* Carnival: editorial, light paper. */
+/* Carnival: editorial, light paper.
+   Heads: display-heavy (Big Shoulders Display in the catalog) -> archivo. */
 [data-theme="carnival"] {
   --bg: #ffddca;
   --bg-raised: #fff0e7;
@@ -279,6 +307,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 800;
+  --disp-tracking: -0.03em;
+  --font-display: var(--nf-archivo);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -289,7 +320,8 @@
   --pen-d-text: #f7d31a;
 }
 
-/* Cobalt: modern-minimal, light paper. */
+/* Cobalt: modern-minimal, light paper.
+   Heads: grotesk-sans (Familjen Grotesk in the catalog) -> hanken. */
 [data-theme="cobalt"] {
   --bg: #f8fbfe;
   --bg-raised: #fcfdfe;
@@ -314,6 +346,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -324,7 +359,8 @@
   --pen-d-text: #448bde;
 }
 
-/* Console: modern-minimal, dark paper. */
+/* Console: modern-minimal, dark paper.
+   Heads: grotesk-sans (Host Grotesk in the catalog) -> hanken. */
 [data-theme="console"] {
   --bg: #0d1013;
   --bg-raised: #191c1f;
@@ -352,6 +388,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -362,7 +401,8 @@
   --pen-d-text: #f7bf51;
 }
 
-/* Coral: modern-minimal, light paper. */
+/* Coral: modern-minimal, light paper.
+   Heads: grotesk-sans (General Sans in the catalog) -> hanken. */
 [data-theme="coral"] {
   --bg: #f8f4f1;
   --bg-raised: #fcfaf9;
@@ -387,6 +427,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -397,7 +440,8 @@
   --pen-d-text: #f19788;
 }
 
-/* Darkroom: atmospheric, dark paper. */
+/* Darkroom: atmospheric, dark paper.
+   Heads: display-condensed (Sofia Sans Extra Condensed in the catalog) -> oswald. */
 [data-theme="darkroom"] {
   --bg: #090604;
   --bg-raised: #151210;
@@ -425,6 +469,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -435,7 +482,8 @@
   --pen-d-text: #ee984c;
 }
 
-/* Dose: modern-minimal, light paper. */
+/* Dose: modern-minimal, light paper.
+   Heads: grotesk-sans (Schibsted Grotesk in the catalog) -> hanken. */
 [data-theme="dose"] {
   --bg: #faf7ef;
   --bg-raised: #fdfbf8;
@@ -460,6 +508,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -470,7 +521,8 @@
   --pen-d-text: #3d9974;
 }
 
-/* Dusk: modern-minimal, dark paper. */
+/* Dusk: modern-minimal, dark paper.
+   Heads: grotesk-sans (Wix Madefor Display in the catalog) -> hanken. */
 [data-theme="dusk"] {
   --bg: #0e1017;
   --bg-raised: #1a1d23;
@@ -498,6 +550,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -508,7 +563,8 @@
   --pen-d-text: #aab8f5;
 }
 
-/* Editorial: editorial, light paper. */
+/* Editorial: editorial, light paper.
+   Heads: display-condensed (Bricolage Grotesque in the catalog) -> oswald. */
 [data-theme="editorial"] {
   --bg: #f7f5f0;
   --bg-raised: #fbfaf8;
@@ -533,6 +589,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -543,7 +602,8 @@
   --pen-d-text: #43996d;
 }
 
-/* Formwork: editorial, mid paper. */
+/* Formwork: editorial, mid paper.
+   Heads: display-condensed (Oswald in the catalog) -> oswald. */
 [data-theme="formwork"] {
   --bg: #adaaa5;
   --bg-raised: #dad9d7;
@@ -568,6 +628,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -578,7 +641,8 @@
   --pen-d-text: #f76429;
 }
 
-/* Furrow: modern-minimal, light paper. */
+/* Furrow: modern-minimal, light paper.
+   Heads: grotesk-sans (Red Hat Display in the catalog) -> hanken. */
 [data-theme="furrow"] {
   --bg: #f5f1ea;
   --bg-raised: #fbf9f5;
@@ -603,6 +667,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -613,7 +680,8 @@
   --pen-d-text: #fc7a47;
 }
 
-/* Garden: editorial, light paper. */
+/* Garden: editorial, light paper.
+   Heads: roman-serif (Vollkorn in the catalog) -> vollkorn. */
 [data-theme="garden"] {
   --bg: #f7f1df;
   --bg-raised: #fcf9f1;
@@ -638,6 +706,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -648,7 +719,8 @@
   --pen-d-text: #62965d;
 }
 
-/* Grid: editorial, light paper. */
+/* Grid: editorial, light paper.
+   Heads: grotesk-sans (Radio Canada Big in the catalog) -> hanken. */
 [data-theme="grid"] {
   --bg: #f8f7f3;
   --bg-raised: #fcfbfa;
@@ -673,6 +745,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -683,7 +758,8 @@
   --pen-d-text: #7085d6;
 }
 
-/* Halftone: playful, light paper. */
+/* Halftone: playful, light paper.
+   Heads: slab-serif (Ultra in the catalog) -> bitter. */
 [data-theme="halftone"] {
   --bg: #f9f3db;
   --bg-raised: #fcf9ef;
@@ -708,6 +784,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.02em;
+  --font-display: var(--nf-bitter);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -718,7 +797,8 @@
   --pen-d-text: #de5f4d;
 }
 
-/* Hedgerow: editorial, dark paper. */
+/* Hedgerow: editorial, dark paper.
+   Heads: high-contrast-serif (Prata in the catalog) -> prata. */
 [data-theme="hedgerow"] {
   --bg: #032615;
   --bg-raised: #103120;
@@ -746,6 +826,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 400;
+  --disp-tracking: -0.012em;
+  --font-display: var(--nf-prata);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -756,7 +839,8 @@
   --pen-d-text: #cfe745;
 }
 
-/* Hum: playful, light paper. */
+/* Hum: playful, light paper.
+   Heads: rounded-sans (Chillax in the catalog) -> the page's own display face. */
 [data-theme="hum"] {
   --bg: #f7f5ec;
   --bg-raised: #fcfbf7;
@@ -781,6 +865,8 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -791,7 +877,8 @@
   --pen-d-text: #f8d731;
 }
 
-/* Inkshed: editorial, light paper. */
+/* Inkshed: editorial, light paper.
+   Heads: grotesk-sans (Epilogue in the catalog) -> hanken. */
 [data-theme="inkshed"] {
   --bg: #fefdfb;
   --bg-raised: #fefefd;
@@ -816,6 +903,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -826,7 +916,8 @@
   --pen-d-text: #3f9691;
 }
 
-/* Kiln: atmospheric, dark paper. */
+/* Kiln: atmospheric, dark paper.
+   Heads: high-contrast-serif (Boska in the catalog) -> prata. */
 [data-theme="kiln"] {
   --bg: #0b0605;
   --bg-raised: #181310;
@@ -854,6 +945,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 400;
+  --disp-tracking: -0.012em;
+  --font-display: var(--nf-prata);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -864,7 +958,8 @@
   --pen-d-text: #fe791a;
 }
 
-/* Loom: editorial, light paper. */
+/* Loom: editorial, light paper.
+   Heads: roman-serif (Libre Caslon Display in the catalog) -> vollkorn. */
 [data-theme="loom"] {
   --bg: #f4f0e6;
   --bg-raised: #faf8f4;
@@ -889,6 +984,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -899,7 +997,8 @@
   --pen-d-text: #7d89ae;
 }
 
-/* Lumen: atmospheric, dark paper. */
+/* Lumen: atmospheric, dark paper.
+   Heads: roman-serif (Instrument Serif in the catalog) -> vollkorn. */
 [data-theme="lumen"] {
   --bg: #060510;
   --bg-raised: #13121d;
@@ -927,6 +1026,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -937,7 +1039,8 @@
   --pen-d-text: #ffae5d;
 }
 
-/* Manifesto: editorial, dark paper. */
+/* Manifesto: editorial, dark paper.
+   Heads: display-condensed (Anton in the catalog) -> oswald. */
 [data-theme="manifesto"] {
   --bg: #0a0704;
   --bg-raised: #171311;
@@ -965,6 +1068,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -975,7 +1081,8 @@
   --pen-d-text: #e6535c;
 }
 
-/* Midnight: atmospheric, dark paper. */
+/* Midnight: atmospheric, dark paper.
+   Heads: grotesk-sans (Mona Sans in the catalog) -> hanken. */
 [data-theme="midnight"] {
   --bg: #02071d;
   --bg-raised: #0f1429;
@@ -1003,6 +1110,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1013,7 +1123,8 @@
   --pen-d-text: #7ad0f8;
 }
 
-/* Newsprint: editorial, light paper. */
+/* Newsprint: editorial, light paper.
+   Heads: slab-serif (Zilla Slab in the catalog) -> bitter. */
 [data-theme="newsprint"] {
   --bg: #eeebe3;
   --bg-raised: #f7f6f2;
@@ -1038,6 +1149,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.02em;
+  --font-display: var(--nf-bitter);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1048,7 +1162,8 @@
   --pen-d-text: #b67b71;
 }
 
-/* Overprint: playful, light paper. */
+/* Overprint: playful, light paper.
+   Heads: grotesk-heavy (Anybody in the catalog) -> archivo. */
 [data-theme="overprint"] {
   --bg: #e6e3d9;
   --bg-raised: #f4f2ee;
@@ -1073,6 +1188,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.03em;
+  --font-display: var(--nf-archivo);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1083,7 +1201,8 @@
   --pen-d-text: #1aabc0;
 }
 
-/* Paste-up: playful, mid paper. */
+/* Paste-up: playful, mid paper.
+   Heads: display-condensed (League Gothic in the catalog) -> oswald. */
 [data-theme="pasteup"] {
   --bg: #c4a179;
   --bg-raised: #e4d5c3;
@@ -1108,6 +1227,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1118,7 +1240,8 @@
   --pen-d-text: #eef539;
 }
 
-/* Piste: playful, light paper. */
+/* Piste: playful, light paper.
+   Heads: display-condensed (Barlow Condensed in the catalog) -> oswald. */
 [data-theme="piste"] {
   --bg: #f8fafe;
   --bg-raised: #fcfdfe;
@@ -1143,6 +1266,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1153,7 +1279,8 @@
   --pen-d-text: #5e81f8;
 }
 
-/* Refract: atmospheric, light paper. */
+/* Refract: atmospheric, light paper.
+   Heads: grotesk-sans (Funnel Display in the catalog) -> hanken. */
 [data-theme="refract"] {
   --bg: #faf9f5;
   --bg-raised: #fdfcfa;
@@ -1178,6 +1305,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1188,7 +1318,8 @@
   --pen-d-text: #4192b6;
 }
 
-/* Ribbon: atmospheric, light paper. */
+/* Ribbon: atmospheric, light paper.
+   Heads: grotesk-sans (Instrument Sans in the catalog) -> hanken. */
 [data-theme="ribbon"] {
   --bg: #fcf9f3;
   --bg-raised: #fefcfa;
@@ -1213,6 +1344,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1223,7 +1357,8 @@
   --pen-d-text: #569491;
 }
 
-/* Rim: modern-minimal, dark paper. */
+/* Rim: modern-minimal, dark paper.
+   Heads: grotesk-sans (Switzer in the catalog) -> hanken. */
 [data-theme="rim"] {
   --bg: #030201;
   --bg-raised: #100f0e;
@@ -1251,6 +1386,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1261,7 +1399,8 @@
   --pen-d-text: #f98951;
 }
 
-/* Riso: editorial, light paper. */
+/* Riso: editorial, light paper.
+   Heads: grotesk-heavy (Cabinet Grotesk in the catalog) -> archivo. */
 [data-theme="riso"] {
   --bg: #f8f5ed;
   --bg-raised: #fcfaf7;
@@ -1286,6 +1425,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.03em;
+  --font-display: var(--nf-archivo);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1296,7 +1438,8 @@
   --pen-d-text: #fe54a7;
 }
 
-/* Solstice: editorial, light paper. */
+/* Solstice: editorial, light paper.
+   Heads: high-contrast-serif (Yeseva One in the catalog) -> prata. */
 [data-theme="solstice"] {
   --bg: #f6e9d5;
   --bg-raised: #fbf5ec;
@@ -1321,6 +1464,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 400;
+  --disp-tracking: -0.012em;
+  --font-display: var(--nf-prata);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1331,7 +1477,8 @@
   --pen-d-text: #d9626b;
 }
 
-/* Specimen: editorial, light paper. */
+/* Specimen: editorial, light paper.
+   Heads: high-contrast-serif (Bodoni Moda in the catalog) -> prata. */
 [data-theme="specimen"] {
   --bg: #f9f3e8;
   --bg-raised: #fcf9f5;
@@ -1356,6 +1503,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 400;
+  --disp-tracking: -0.012em;
+  --font-display: var(--nf-prata);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1366,7 +1516,8 @@
   --pen-d-text: #6589d0;
 }
 
-/* Spore: atmospheric, dark paper. */
+/* Spore: atmospheric, dark paper.
+   Heads: roman-serif (Young Serif in the catalog) -> vollkorn. */
 [data-theme="spore"] {
   --bg: #0f0a06;
   --bg-raised: #1b1612;
@@ -1394,6 +1545,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1404,7 +1558,8 @@
   --pen-d-text: #eaa89d;
 }
 
-/* Sport: editorial, light paper. */
+/* Sport: editorial, light paper.
+   Heads: display-condensed (Saira Condensed in the catalog) -> oswald. */
 [data-theme="sport"] {
   --bg: #f6f9fc;
   --bg-raised: #fbfcfe;
@@ -1429,6 +1584,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.01em;
+  --font-display: var(--nf-oswald);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1439,7 +1597,8 @@
   --pen-d-text: #cdeb3e;
 }
 
-/* Squeeze: playful, mid paper. */
+/* Squeeze: playful, mid paper.
+   Heads: geometric-sans (Gabarito in the catalog) -> manrope. */
 [data-theme="squeeze"] {
   --bg: #075930;
   --bg-raised: #15623b;
@@ -1467,6 +1626,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 700;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-manrope);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1477,7 +1639,8 @@
   --pen-d-text: #ffbb89;
 }
 
-/* Sticker: playful, light paper. */
+/* Sticker: playful, light paper.
+   Heads: display-heavy (Bowlby One SC in the catalog) -> archivo. */
 [data-theme="sticker"] {
   --bg: #f5f0e7;
   --bg-raised: #fbf8f4;
@@ -1502,6 +1665,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 800;
+  --disp-tracking: -0.03em;
+  --font-display: var(--nf-archivo);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1512,7 +1678,8 @@
   --pen-d-text: #e05098;
 }
 
-/* Studio: editorial, light paper. */
+/* Studio: editorial, light paper.
+   Heads: roman-serif (Hedvig Letters Serif in the catalog) -> vollkorn. */
 [data-theme="studio"] {
   --bg: #f1f7f8;
   --bg-raised: #f9fbfc;
@@ -1537,6 +1704,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: -0.015em;
+  --font-display: var(--nf-vollkorn);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1547,7 +1717,8 @@
   --pen-d-text: #eb8030;
 }
 
-/* Terminal: atmospheric, dark paper. */
+/* Terminal: atmospheric, dark paper.
+   Heads: mono (Martian Mono in the catalog) -> plexmono. */
 [data-theme="terminal"] {
   --bg: #040805;
   --bg-raised: #101411;
@@ -1575,6 +1746,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 500;
+  --disp-tracking: -0.02em;
+  --font-display: var(--nf-plexmono);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1585,7 +1759,8 @@
   --pen-d-text: #8bf581;
 }
 
-/* Terrazzo: modern-minimal, light paper. */
+/* Terrazzo: modern-minimal, light paper.
+   Heads: geometric-sans (Syne in the catalog) -> manrope. */
 [data-theme="terrazzo"] {
   --bg: #f5f1eb;
   --bg-raised: #faf9f6;
@@ -1610,6 +1785,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-manrope);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1620,7 +1798,8 @@
   --pen-d-text: #c57458;
 }
 
-/* Ultraviolet: modern-minimal, light paper. */
+/* Ultraviolet: modern-minimal, light paper.
+   Heads: geometric-sans (Outfit in the catalog) -> manrope. */
 [data-theme="ultraviolet"] {
   --bg: #f0ecfa;
   --bg-raised: #f8f6fd;
@@ -1645,6 +1824,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-manrope);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1655,7 +1837,8 @@
   --pen-d-text: #9c71ec;
 }
 
-/* Vantage: modern-minimal, dark paper. */
+/* Vantage: modern-minimal, dark paper.
+   Heads: grotesk-sans (Geologica in the catalog) -> hanken. */
 [data-theme="vantage"] {
   --bg: #04090c;
   --bg-raised: #111619;
@@ -1683,6 +1866,9 @@
   --rubric: var(--pen-d);
   --rubric-text: var(--pen-d-text);
   color-scheme: dark;
+  --disp-weight: 600;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-hanken);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1693,7 +1879,8 @@
   --pen-d-text: #c2f265;
 }
 
-/* Vellum: editorial, light paper. */
+/* Vellum: editorial, light paper.
+   Heads: blackletter (Grenze Gotisch in the catalog) -> grenze. */
 [data-theme="vellum"] {
   --bg: #f3eada;
   --bg-raised: #faf6ee;
@@ -1718,6 +1905,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 600;
+  --disp-tracking: 0em;
+  --font-display: var(--nf-grenze);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1728,7 +1918,8 @@
   --pen-d-text: #7686c9;
 }
 
-/* Wayfind: modern-minimal, light paper. */
+/* Wayfind: modern-minimal, light paper.
+   Heads: mono (Chivo Mono in the catalog) -> plexmono. */
 [data-theme="wayfind"] {
   --bg: #edf0f4;
   --bg-raised: #f7f8fa;
@@ -1753,6 +1944,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 500;
+  --disp-tracking: -0.02em;
+  --font-display: var(--nf-plexmono);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */
@@ -1763,7 +1957,8 @@
   --pen-d-text: #5e85e9;
 }
 
-/* Werkstatt: playful, mid paper. */
+/* Werkstatt: playful, mid paper.
+   Heads: geometric-sans (Jost in the catalog) -> manrope. */
 [data-theme="werkstatt"] {
   --bg: #d2c9b9;
   --bg-raised: #ebe7e0;
@@ -1788,6 +1983,9 @@
   --rubric: var(--pen-l);
   --rubric-text: var(--pen-l-text);
   color-scheme: light;
+  --disp-weight: 700;
+  --disp-tracking: -0.025em;
+  --font-display: var(--nf-manrope);
 }
 
 /* Its accent as the default pen. The other three pens are the reader's, untouched. */

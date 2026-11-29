@@ -31,7 +31,7 @@ export function TopicGrid({ topics, onPick }: { topics: { topic: Topic; books: B
           <div className="relative flex items-end justify-between gap-4 px-5 pb-1 pt-4">
             <div className="min-w-0">
               <ViewTransition name={`topic-name-${t.key}`} share="lib-morph" default="none">
-                <h3 className="w-fit font-serif text-[27px] leading-[1.05] tracking-[-0.015em] text-ink">
+                <h3 className="w-fit font-display text-[27px] leading-[1.05] tracking-[-0.015em] text-ink">
                   <Glyph k={t.key} size={30} className="mr-2 -mt-1" />
                   {topicName(t, lang)}
                 </h3>
@@ -71,7 +71,7 @@ export function TopicPage({ topic: t, books, tools, onOpen }: { topic: Topic; bo
         </ViewTransition>
         <div className="relative max-w-[640px]">
           <ViewTransition name={`topic-name-${t.key}`} share="lib-morph" default="none">
-            <h2 className="w-fit font-serif text-[clamp(40px,6vw,64px)] leading-[0.98] tracking-[-0.025em] text-ink">
+            <h2 className="w-fit font-display text-[clamp(40px,6vw,64px)] leading-[0.98] tracking-[-0.025em] text-ink">
               <Glyph k={t.key} size={64} className="mr-3 !align-[-0.12em] max-sm:!size-[44px]" />
               {topicName(t, lang)}
             </h2>

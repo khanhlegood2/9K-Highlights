@@ -164,7 +164,7 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
       triggerClass={`${barBtn} gap-1.5`}
       trigger={
         <>
-          <span className="block translate-y-[0.5px] font-serif text-[17px] leading-none">Aa</span>
+          <span className="block translate-y-[0.5px] font-display text-[17px] leading-none">Aa</span>
           {/* The panel is where themes live; a bar full of icons hid that. */}
           <span className="text-[12.5px] max-sm:hidden">{t(lang, "theme")}</span>
         </>

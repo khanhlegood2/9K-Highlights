@@ -74,7 +74,7 @@ export function Notebook() {
       <header className={`shrink-0 border-b px-5 pb-3.5 pt-4 transition-colors duration-200 ${scrolled ? "border-rule" : "border-transparent"}`}>
         <div className="flex items-center gap-1">
           <div className="min-w-0 flex-1">
-            <h2 className="font-serif text-[23px] font-[420] leading-none tracking-[-0.015em] text-ink [font-variation-settings:'opsz'_36]">{t(lang, "notebook")}</h2>
+            <h2 className="font-display text-[23px] font-semibold leading-none tracking-[-0.015em] text-ink">{t(lang, "notebook")}</h2>
             <p className="mt-1.5 text-[12.5px] leading-none text-ink-3">{summary || t(lang, "emptyForNow")}</p>
           </div>
           <HeadBtn
@@ -140,7 +140,7 @@ export function Notebook() {
       {!entries.length ? (
         <div className="flex flex-1 flex-col items-center justify-center px-10 pb-16 text-center">
           <Game9KMark className="size-11 text-ink-4" />
-          <p className="mt-5 font-serif text-[20px] leading-tight text-ink">{t(lang, "emptyTitle")}</p>
+          <p className="mt-5 font-display text-[20px] leading-tight text-ink">{t(lang, "emptyTitle")}</p>
           <p className="mt-2 max-w-[270px] text-[13.5px] leading-relaxed text-ink-3">{t(lang, "emptyBody")}</p>
         </div>
       ) : (

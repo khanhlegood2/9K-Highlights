@@ -32,7 +32,7 @@ export function Brief() {
         className="group mt-6 flex w-full items-center gap-5 rounded-[16px] border border-rule bg-raised/60 py-4 pl-5 pr-4 text-left transition-[border-color,background-color,transform,box-shadow] duration-200 hover:border-rule-strong hover:bg-raised hover:shadow-card active:scale-[0.995]"
       >
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 font-serif text-[19px] leading-none tracking-[-0.01em] text-ink [font-variation-settings:'opsz'_24]">
+          <span className="flex items-center gap-1.5 font-display text-[19px] font-medium leading-none tracking-[-0.01em] text-ink">
             Game9K this text
             <ArrowRight size={15} strokeWidth={2} className="translate-y-px text-ink-4 transition-[transform,color] duration-300 ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-rubric-text" aria-hidden />
           </span>
@@ -99,7 +99,7 @@ export function Brief() {
               <ol className="space-y-2.5">
                 {data.claims.map((c, i) => (
                   <li key={i} className="rise grid grid-cols-[1.4rem_minmax(0,1fr)] text-[14.5px] leading-[1.5] text-ink" style={{ animationDuration: "0.5s", animationDelay: `${120 + i * 60}ms` }}>
-                    <span className="font-serif text-[14px] leading-[1.55] tabular-nums text-ink-4">{i + 1}</span>
+                    <span className="font-display text-[14px] leading-[1.55] tabular-nums text-ink-4">{i + 1}</span>
                     <span className="gloss-body !text-[14.5px]">
                       <Answer text={c.cite ? `${c.text} [¶${c.cite}]` : c.text} />
                     </span>
@@ -139,7 +139,7 @@ export function Brief() {
                         onClick={() => jumpTo(s.start)}
                         className="group flex w-full items-baseline gap-3 border-b border-rule py-2 text-left text-[14px] text-ink transition-colors hover:text-rubric-text"
                       >
-                        <span className="w-4 shrink-0 font-serif text-[14px] tabular-nums text-ink-4">{i + 1}</span>
+                        <span className="w-4 shrink-0 font-display text-[14px] tabular-nums text-ink-4">{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate">{s.title}</span>
                         <span className="shrink-0 text-[12px] tabular-nums text-ink-4 group-hover:text-rubric-text">
                           ¶{s.start}
