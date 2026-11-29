@@ -151,43 +151,43 @@ create index if not exists readers_user on readers (user_id);
 alter table articles add column if not exists reader_id text;
 update articles set reader_id = user_id where reader_id is null;
 alter table articles alter column reader_id set not null;
-alter table articles alter column user_id drop not null;
 alter table articles drop constraint if exists articles_pkey;
+alter table articles alter column user_id drop not null;
 create unique index if not exists articles_reader_id on articles (reader_id, id);
 
 alter table highlights add column if not exists reader_id text;
 update highlights set reader_id = user_id where reader_id is null;
 alter table highlights alter column reader_id set not null;
-alter table highlights alter column user_id drop not null;
 alter table highlights drop constraint if exists highlights_pkey;
+alter table highlights alter column user_id drop not null;
 create unique index if not exists highlights_reader_id on highlights (reader_id, id);
 
 alter table glosses add column if not exists reader_id text;
 update glosses set reader_id = user_id where reader_id is null;
 alter table glosses alter column reader_id set not null;
-alter table glosses alter column user_id drop not null;
 alter table glosses drop constraint if exists glosses_pkey;
+alter table glosses alter column user_id drop not null;
 create unique index if not exists glosses_reader_id on glosses (reader_id, id);
 
 alter table briefs add column if not exists reader_id text;
 update briefs set reader_id = user_id where reader_id is null;
 alter table briefs alter column reader_id set not null;
-alter table briefs alter column user_id drop not null;
 alter table briefs drop constraint if exists briefs_pkey;
+alter table briefs alter column user_id drop not null;
 create unique index if not exists briefs_reader_id on briefs (reader_id, id);
 
 alter table progress add column if not exists reader_id text;
 update progress set reader_id = user_id where reader_id is null;
 alter table progress alter column reader_id set not null;
-alter table progress alter column user_id drop not null;
 alter table progress drop constraint if exists progress_pkey;
+alter table progress alter column user_id drop not null;
 create unique index if not exists progress_reader_id on progress (reader_id, id);
 
 alter table settings add column if not exists reader_id text;
 update settings set reader_id = user_id where reader_id is null;
 alter table settings alter column reader_id set not null;
-alter table settings alter column user_id drop not null;
 alter table settings drop constraint if exists settings_pkey;
+alter table settings alter column user_id drop not null;
 create unique index if not exists settings_reader_id on settings (reader_id, id);
 
 create index if not exists articles_reader on articles (reader_id);
@@ -203,7 +203,7 @@ create index if not exists settings_reader on settings (reader_id);
 alter table covers add column if not exists reader_id text;
 update covers set reader_id = user_id where reader_id is null;
 alter table covers alter column reader_id set not null;
-alter table covers alter column user_id drop not null;
 alter table covers drop constraint if exists covers_pkey;
+alter table covers alter column user_id drop not null;
 create unique index if not exists covers_reader_id on covers (reader_id, id);
 create index if not exists covers_reader on covers (reader_id);
