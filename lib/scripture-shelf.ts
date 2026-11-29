@@ -54,5 +54,8 @@ export function scriptureSpine(book: ScriptureBook, lang: Lang): Book {
     sample: true,
     spine: book.num,
     stable: scriptureKey(book.usfm),
+    // "Sáng-thế Ký" cut to its last word would be "Ký" on every book of the
+    // Pentateuch; the tradition's own short name fits a spine.
+    short: book.abbr,
   };
 }
