@@ -13,7 +13,10 @@ import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
 import { applySettings } from "@/lib/settings";
 import { backfill } from "@/lib/shelving";
-import { useStore } from "@/lib/store";
+import { fill, t } from "@/lib/strings";
+import { tagName, topicName } from "@/lib/library-words";
+import type { Lang } from "@/lib/lang";
+import { useLang, useStore } from "@/lib/store";
 import { watchShelf } from "@/lib/sync";
 import { AddButton, AddPanel, type AddTab } from "./AddPanel";
 import { Arrivals, type Wave } from "./Arrivals";
@@ -24,6 +27,14 @@ import { Starter } from "./Starter";
 import { TopicGrid, TopicPage } from "./Topics";
 
 type View = "shelf" | "topics";
+
+/** Sort names, in the reader's language. */
+const SORT_LABEL: Record<Sort, (lang: Lang) => string> = {
+  topic: (lang) => t(lang, "sortTopic"),
+  recent: (lang) => t(lang, "sortRecent"),
+  color: (lang) => t(lang, "sortColour"),
+  length: (lang) => t(lang, "sortLength"),
+};
 
 const SEEN_KEY = "gloss:library-seen";
 /** Samples stay on the shelf until it has this many texts of your own, or for good once opened, unless taken off. */
@@ -39,6 +50,7 @@ const SAMPLES_UNTIL = 6;
 export function Library() {
   const router = useRouter();
   const { user, isSignedIn } = useUser();
+  const lang = useLang();
   const hydrate = useStore((s) => s.hydrate);
   const hydrated = useStore((s) => s.hydrated);
   const library = useStore((s) => s.library);
@@ -250,9 +262,15 @@ export function Library() {
   const searchBox = (
     <label className="lib-search">
       <Search size={15} className="shrink-0 text-ink-4" aria-hidden />
-      <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={T ? `Search ${T.name}` : "Search the library"} aria-label="Search the library" />
+      <input
+        ref={searchRef}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={T ? fill(t(lang, "searchTopic"), { topic: topicName(T, lang) }) : t(lang, "searchLibrary")}
+        aria-label={t(lang, "searchLibrary")}
+      />
       {q ? (
-        <button type="button" aria-label="Clear search" onClick={() => setQ("")} className="grid size-5 place-items-center rounded-full text-ink-3 hover:bg-sunk">
+        <button type="button" aria-label={t(lang, "clearSearch")} onClick={() => setQ("")} className="grid size-5 place-items-center rounded-full text-ink-3 hover:bg-sunk">
           <X size={13} />
         </button>
       ) : (
@@ -267,7 +285,7 @@ export function Library() {
       if (!n) return null;
       return (
         <Chip key={t.key} on={tag === t.key} onClick={() => setTag(tag === t.key ? null : t.key)}>
-          <Glyph k={t.key} size={18} /> {t.label} <span className="lib-n">{n}</span>
+          <Glyph k={t.key} size={18} /> {tagName(t.key, lang)} <span className="lib-n">{n}</span>
         </Chip>
       );
     });
@@ -283,30 +301,30 @@ export function Library() {
           <section className="lib-hero">
             <div className="lib-hero-row">
               <div className="min-w-0">
-                <h1 className="lib-title">{first ? `${first}'s library` : "Your library"}</h1>
+                <h1 className="lib-title">{first ? fill(t(lang, "libraryOf"), { name: first }) : t(lang, "yourLibrary")}</h1>
                 {/* Its height is kept while the shelf is read, so the tools below never jump. */}
                 <p className="lib-stats">
                   {hydrated && (
                     <>
                       <span>
-                        <b>{stats.count}</b> {stats.count === 1 ? "text" : "texts"}
+                        <b>{stats.count}</b> {t(lang, stats.count === 1 ? "statsText" : "statsTexts")}
                       </span>
                       {stats.topics > 0 && (
                         <span>
-                          <b>{stats.topics}</b> {stats.topics === 1 ? "topic" : "topics"}
+                          <b>{stats.topics}</b> {t(lang, stats.topics === 1 ? "statsTopic" : "statsTopics")}
                         </span>
                       )}
                       <span>
-                        <b>{stats.hours}</b> {stats.hours === 1 ? "hour" : "hours"} of reading
+                        <b>{stats.hours}</b> {t(lang, stats.hours === 1 ? "statsHour" : "statsHours")} {t(lang, "statsOfReading")}
                       </span>
                       {stats.reading > 0 && (
                         <span>
-                          <b>{stats.reading}</b> in progress
+                          <b>{stats.reading}</b> {t(lang, "statsReading")}
                         </span>
                       )}
                       {stats.read > 0 && (
                         <span>
-                          <b>{stats.read}</b> read
+                          <b>{stats.read}</b> {t(lang, "statsRead")}
                         </span>
                       )}
                     </>
@@ -318,7 +336,7 @@ export function Library() {
             {fromAgent.length > 0 && (
               <button type="button" className="lib-news" onClick={() => (setTag("agent"), setOnly(null), go({ view: "shelf" }))}>
                 <Glyph k="agent" size={22} />
-                {fromAgent.length} new from your agent since you last looked
+                {fill(t(lang, "fromAgent"), { n: fromAgent.length })}
               </button>
             )}
           </section>
@@ -327,7 +345,7 @@ export function Library() {
         {T ? (
           <div className="lib-tools is-topic">
             <button type="button" onClick={() => go({ view: "topics" })} className="lib-back">
-              <ChevronLeft size={16} /> All topics
+              <ChevronLeft size={16} /> {t(lang, "allTopics")}
             </button>
             <AddButton compact onClick={() => setAdding("agent")} />
           </div>
@@ -336,11 +354,11 @@ export function Library() {
             <ViewSwitch view={view} onChange={(v) => go({ view: v })} />
             {searchBox}
             {view === "shelf" && (
-              <div className="lib-sort" role="radiogroup" aria-label="Arrange by">
-                <span className="px-2 text-[12.5px] text-ink-4 max-md:hidden">Arrange by</span>
+              <div className="lib-sort" role="radiogroup" aria-label={t(lang, "arrangeBy")}>
+                <span className="px-2 text-[12.5px] text-ink-4 max-md:hidden">{t(lang, "arrangeBy")}</span>
                 {SORTS.map((s) => (
                   <button key={s.key} type="button" role="radio" aria-checked={sort === s.key} onClick={() => setSort(s.key)}>
-                    {s.label}
+                    {SORT_LABEL[s.key](lang)}
                   </button>
                 ))}
               </div>
@@ -349,13 +367,13 @@ export function Library() {
         )}
 
         {view === "shelf" && !T && (
-          <ChipRow label="Filter">
+          <ChipRow label={t(lang, "filter")}>
             <Chip on={!only && !tag} onClick={() => (setOnly(null), setTag(null))}>
-              All <span className="lib-n">{books.length}</span>
+              {t(lang, "allTexts")} <span className="lib-n">{books.length}</span>
             </Chip>
             {topics.map(({ topic: t, books: bs }) => (
               <Chip key={t.key} on={only === t.key} color={t.shades[0]} onClick={() => setOnly(only === t.key ? null : t.key)}>
-                <Glyph k={t.key} size={18} /> {t.name} <span className="lib-n">{bs.length}</span>
+                <Glyph k={t.key} size={18} /> {topicName(t, lang)} <span className="lib-n">{bs.length}</span>
               </Chip>
             ))}
             {TAGS.some((t) => books.some(t.test)) && <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 self-center bg-rule-strong" />}
@@ -391,12 +409,12 @@ export function Library() {
                   />
                 )}
                 {hydrated && shown.size === 0 && books.length > 0 && (
-                  <p className="py-6 text-center text-[14px] text-ink-3">Nothing on the shelves matches{q ? <> &ldquo;{q}&rdquo;</> : ""}.</p>
+                  <p className="py-6 text-center text-[14px] text-ink-3">{q ? fill(t(lang, "nothingMatches"), { q }) : t(lang, "nothingMatches").replace("“{q}”", "").trim()}</p>
                 )}
                 {/* Always here, not only while the shelf is nearly empty: a reader who
                     shelves the classics still needs a way back to the other two doors. */}
                 {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
-                {hydrated && <p className="lib-hint">Click a spine to take it down. Arrow keys walk the shelf.</p>}
+                {hydrated && <p className="lib-hint">{t(lang, "shelfHint")}</p>}
               </>
             ) : (
               <>
@@ -501,10 +519,10 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
       <div ref={ref} className="lib-chips no-scrollbar" role="group" aria-label={label}>
         {children}
       </div>
-      <button type="button" className="lib-chip-page is-l" aria-label="Scroll filters left" tabIndex={-1} onClick={() => page(-1)}>
+      <button type="button" className="lib-chip-page is-l" aria-label={`${label} ←`} tabIndex={-1} onClick={() => page(-1)}>
         <ChevronLeft size={15} />
       </button>
-      <button type="button" className="lib-chip-page is-r" aria-label="Scroll filters right" tabIndex={-1} onClick={() => page(1)}>
+      <button type="button" className="lib-chip-page is-r" aria-label={`${label} →`} tabIndex={-1} onClick={() => page(1)}>
         <ChevronRight size={15} />
       </button>
     </div>
@@ -520,14 +538,15 @@ function Chip({ on, color, onClick, children }: { on: boolean; color?: string; o
 }
 
 function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const lang = useLang();
   return (
-    <div className="lib-switch" role="radiogroup" aria-label="View" data-view={view}>
+    <div className="lib-switch" role="radiogroup" aria-label={t(lang, "viewShelf")} data-view={view}>
       <span className="lib-switch-pill" aria-hidden />
       <button type="button" role="radio" aria-checked={view === "shelf"} onClick={() => onChange("shelf")}>
-        <LibraryIcon size={15} /> Shelf
+        <LibraryIcon size={15} /> {t(lang, "viewShelf")}
       </button>
       <button type="button" role="radio" aria-checked={view === "topics"} onClick={() => onChange("topics")}>
-        <LayoutGrid size={15} /> Topics
+        <LayoutGrid size={15} /> {t(lang, "viewTopics")}
       </button>
     </div>
   );

@@ -468,8 +468,9 @@ if (typeof window !== "undefined") {
 const DOCS = "docs";
 /** The original files of imported PDFs, for reading them again more carefully. Local only; never synced. */
 const FILES = "files";
-// One database for the app, opened in lib/settings-db.ts at version 3: texts,
-// original files, and the reader's settings live in stores of the same DB.
+// One database for the app, opened in lib/settings-db.ts at version 4: texts,
+// original files, the reader's settings, and the reader's own UUID live in
+// stores of the same DB.
 
 async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>, store = DOCS): Promise<T> {
   const db = await idb();

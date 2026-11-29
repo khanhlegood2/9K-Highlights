@@ -23,6 +23,23 @@ import { forgetDoc, loadDoc, saveDoc, useStore, type RemoteChanges } from "./sto
 import { beginSettingsPull, pushSettings, SETTINGS_ROW, settingsPulled, settingsTouched, watchSettings } from "./settings-db";
 import type { Article } from "./article";
 import { forgetCover } from "./covers";
+import { ensureReaderId } from "./identity";
+import { readerIdNow } from "./reader-id";
+
+/**
+ * Every request about this reader's shelf carries its reader id.
+ *
+ * The id is the anonymous UUID the device made on its first visit (lib/identity.ts);
+ * the account, when there is one, is the claim on it. Sending it signed out as
+ * well as signed in is the point: the shelf is filed under the UUID from the
+ * first line highlighted, not from the first sign-in.
+ */
+const withReader = (headers: Record<string, string> = {}) => {
+  const id = readerIdNow();
+  return id ? { ...headers, "x-gloss-reader": id } : headers;
+};
+export const readerFetch = (url: string, init: RequestInit = {}) =>
+  fetch(url, { ...init, headers: withReader((init.headers as Record<string, string>) ?? {}) });
 
 const COLLECTIONS = ["articles", "highlights", "glosses", "briefs", "progress", "settings"] as const;
 type Collection = (typeof COLLECTIONS)[number];
@@ -91,7 +108,11 @@ export function watchShelf(): () => void {
 const emptyBaseline = (): Baseline => ({ since: null, seen: Object.fromEntries(COLLECTIONS.map((c) => [c, {}])) as Baseline["seen"] });
 
 export function startSync(userId: string) {
-  const storeKey = `gloss:sync:${userId}`;
+  // Before the first request: the device's reader id, made now if this is the first visit.
+  void ensureReaderId();
+  // The baseline is per account *and* per device id: the same UUID on two accounts
+  // must not make one account's push look like the other's.
+  const storeKey = `gloss:sync:${userId}:${readerIdNow() ?? "anon"}`;
   let base: Baseline = emptyBaseline();
   try {
     const raw = localStorage.getItem(storeKey);
@@ -145,7 +166,7 @@ export function startSync(userId: string) {
       if (!batch.length) return;
       const changes: Partial<Record<Collection, OutRow[]>> = {};
       for (const r of batch) (changes[r.c] ??= []).push(r.row);
-      const res = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ changes }) });
+      const res = await readerFetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ changes }) });
       if (!res.ok) throw new Error(`push ${res.status}`);
       for (const r of batch) {
         if (r.key === null) delete base.seen[r.c][r.row.id];
@@ -165,7 +186,7 @@ export function startSync(userId: string) {
 
   async function pull() {
     const q = base.since ? `?since=${encodeURIComponent(new Date(Date.parse(base.since) - OVERLAP_MS).toISOString())}` : "";
-    const res = await fetch(`/api/sync${q}`);
+    const res = await readerFetch(`/api/sync${q}`);
     if (!res.ok) throw new Error(`pull ${res.status}`);
     const { now, changes } = (await res.json()) as { now: string; changes: RemoteChanges };
 
@@ -250,7 +271,7 @@ export function startSync(userId: string) {
 /** Fetch one text from the account and keep it on this device. Null when signed out or not there. */
 export async function fetchText(id: string): Promise<Article | null> {
   try {
-    const res = await fetch(`/api/articles/${encodeURIComponent(id)}`);
+    const res = await readerFetch(`/api/articles/${encodeURIComponent(id)}`);
     if (!res.ok) return null;
     const { doc } = (await res.json()) as { doc: Article };
     await saveDoc(doc);

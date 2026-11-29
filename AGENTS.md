@@ -123,3 +123,53 @@ Times, line by line.
   and UI labels stay in a real sans instead of the system one.
 - Presets from the theme server may suggest other faces (`fontDisplay`/`fontBody`);
   check their subsets the same way before adopting one.
+
+## Every reader has a UUID before they have an account
+
+The rule, learned from `khanhlegood3/ai-doctor-admin` (`docs/UID_RULE_AUDIT.md`)
+and applied here: **the shelf is filed under a UUID the browser makes on its first
+visit, and signing in claims that UUID rather than replacing it.**
+
+- `lib/reader-id.ts` — the leaf: `newReaderId()` (crypto's v4 where it exists),
+  the `gloss:reader` localStorage mirror, and the `gloss_reader` cookie. No
+  imports, so nothing can cycle through it.
+- `lib/identity.ts` — `ensureReaderId()`: read and write in **one IndexedDB
+  transaction** (store `identity`, key `reader`), so two tabs opening at once agree
+  on one id. The app's database is at version 4 for this store. A browser that will
+  not store anything gets **no** id, never a fresh one per page: an id that changes
+  scatters one reader's work across shelves that can never be joined.
+- `lib/reader.ts` (server) — the id arrives as `x-gloss-reader`; a signed-in
+  request also carries Clerk's user. `claimedReader()` refuses a request whose
+  UUID another account already owns.
+- `lib/db.claimReader()` — first account wins, for good. A second account sending
+  the same UUID is refused, so a UUID that leaked (a shared link, a copied profile)
+  cannot read a stranger's shelf. The claim is made by the sync route itself, not by
+  a separate client step, so it cannot be skipped. The account also gets its own
+  reader row (`reader_id = user_id`), which is how a shelf kept before this change
+  is still found after signing in on a new browser.
+- Rows carry `reader_id` (primary ownership) and `user_id` (the claim, nullable).
+  `db/schema.sql` migrates the old rows with `update … set reader_id = user_id`, one
+  table at a time — **no `do $$ … $$` blocks**, because `scripts/vercel-build.mjs`
+  splits the file on semicolons.
+- `components/account/SyncAgent.tsx` starts sync **signed out** (as `"anon"`) and
+  restarts it when the account changes, so the settings push in
+  `lib/settings-db.ts` works before sign-in too.
+- An agent still reaches the shelf by the account's Clerk id (`shelfOf`,
+  `shelveForUser`), which reads every reader id the account has claimed.
+
+What is deliberately *not* done: no attempt to prove "the same phone" from a
+user-agent, screen size or IP, and no deletion of ids that cannot be proven to be
+one reader's. Both are ways to lose somebody's shelf.
+
+## The language switch is a switch
+
+`components/ui/LangSwitch.tsx` had two buttons with no `onClick`: pressing EN lit
+up and changed nothing. Both halves now write `settings.lang` (`"vi" | "en"`, a
+pinned choice, not `"auto"`), and `components/ui/SettingsEffect.tsx` — mounted once
+in `app/layout.tsx` — applies the settings to `<html>` whenever they change, so
+`documentElement.lang`, the theme and the type follow a switch made on any page,
+and a setting pulled from another device lands on the page already open.
+
+The library speaks Vietnamese too: its words are in `lib/strings.ts`, and topic and
+tag names go through `lib/library-words.ts` (`lib/library.ts` stays untranslated
+data, because the server-side classifier reads it).
