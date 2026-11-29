@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, PencilLine, Star, Trash2 } from "lucide-react";
 import { fmtMinutes, hash, hostOf, lookOf, tagsOf, TOPIC, TOPICS, type Book, type TopicKey } from "@/lib/library";
-import { t as tr } from "@/lib/strings";
+import { fill, t as tr } from "@/lib/strings";
 import { topicName } from "@/lib/library-words";
 import { useLang } from "@/lib/store";
 import { Cover, Glyph, Spine } from "./Book";
@@ -206,14 +206,14 @@ export function BookOpen({
               <div className="ob-page-in scroll-thin">
                 <div className="ob-kicker">
                   {/* The topic it is shelved under, and the way to move it: one chip. */}
-                  <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : "Move to another topic"}>
+                  <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : tr(lang, "moveTopic")}>
                     <Glyph k={t.key} size={15} />
                     <span>{topicName(t, lang)}</span>
                     <ChevronDown size={13} strokeWidth={2.2} className="ob-chip-caret" aria-hidden />
                     <select
                       value={book.topic}
                       onChange={(e) => onShelve(book, { topic: e.target.value as TopicKey })}
-                      aria-label="Topic"
+                      aria-label={tr(lang, "topicLabel")}
                       // The canon is one work in 66 volumes: a volume of it is not
                       // moved off the Scripture shelf, it is opened or put back.
                       disabled={canon}
@@ -230,22 +230,22 @@ export function BookOpen({
                       type="button"
                       className="ob-icon"
                       aria-pressed={book.favorite}
-                      aria-label={book.favorite ? "Remove from favourites" : "Add to favourites"}
-                      data-tip={book.favorite ? "Favourite" : "Add to favourites"}
+                      aria-label={book.favorite ? tr(lang, "removeFavourite") : tr(lang, "addFavourite")}
+                      data-tip={book.favorite ? tr(lang, "favourite") : tr(lang, "addFavourite")}
                       onClick={() => onShelve(book, { favorite: !book.favorite })}
                     >
                       <Star size={15} fill={book.favorite ? "currentColor" : "none"} />
                     </button>
                     {!book.sample && (
-                      <button type="button" className="ob-icon" aria-label="Rename" data-tip="Rename" onClick={() => setRenaming(true)}>
+                      <button type="button" className="ob-icon" aria-label={tr(lang, "renameBook")} data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
                         <PencilLine size={14} />
                       </button>
                     )}
                     <button
                       type="button"
                       className="ob-icon"
-                      aria-label={book.sample ? (canon ? "Take this book off the shelf" : "Remove this sample") : "Remove from the library"}
-                      data-tip={book.sample ? (canon ? "Take this book off the shelf" : "Remove this sample") : "Remove from the library"}
+                      aria-label={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
+                      data-tip={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
                       onClick={() => onRemove(book)}
                     >
                       <Trash2 size={14} />
@@ -264,7 +264,7 @@ export function BookOpen({
                   <h2 className="ob-title">{book.title}</h2>
                 ) : (
                   <h2 className="ob-title">
-                    <button type="button" className="ob-title-btn" data-tip="Rename" onClick={() => setRenaming(true)}>
+                    <button type="button" className="ob-title-btn" data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
                       {book.title}
                     </button>
                   </h2>
@@ -286,10 +286,10 @@ export function BookOpen({
                     ))}
                     {book.agent && (
                       <span>
-                        <Glyph k="agent" size={15} /> Shelved by your agent
+                        <Glyph k="agent" size={15} /> {tr(lang, "shelvedByAgent")}
                       </span>
                     )}
-                    {book.sample && <span className="is-word">{canon ? tr(lang, "scriptureExLibris") : "a sample from Game9K"}</span>}
+                    {book.sample && <span className="is-word">{tr(lang, canon ? "scriptureExLibris" : "sampleNote")}</span>}
                     {book.tags.map((x) => (
                       <span key={x} className="is-word">
                         {x}
@@ -303,7 +303,7 @@ export function BookOpen({
                   <div className="ob-progress">
                     <span>
                       {book.dek}
-                      {book.highlights > 0 && ` · ${book.highlights} highlight${book.highlights === 1 ? "" : "s"}`}
+                      {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
                     </span>
                   </div>
                 ) : (
@@ -312,14 +312,16 @@ export function BookOpen({
                       <span style={{ width: `${Math.round(book.pct * 100)}%` }} />
                     </span>
                     <span>
-                      {book.pct >= 1 ? "Read" : reading ? `${Math.round(book.pct * 100)}% read` : "Not started"}
-                      {book.highlights > 0 && ` · ${book.highlights} highlight${book.highlights === 1 ? "" : "s"}`}
+                      {book.pct >= 1 ? tr(lang, "readDone") : reading ? fill(tr(lang, "readPct"), { pct: Math.round(book.pct * 100) }) : tr(lang, "notStarted")}
+                      {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
                     </span>
                   </div>
                 )}
                 <div className="ob-actions">
                   <button ref={readRef} type="button" onClick={read} className="ob-read">
-                    {canon ? (book.pct > 0 ? "Continue reading" : "Open the book") : book.pct >= 1 ? "Read again" : reading ? "Continue reading" : "Start reading"}
+                    {canon
+                      ? tr(lang, book.pct > 0 ? "continueReading" : "openTheBook")
+                      : tr(lang, book.pct >= 1 ? "readAgain" : reading ? "continueReading" : "startReading")}
                     <ArrowRight size={16} />
                   </button>
                   <div className="ob-sub">
@@ -331,7 +333,7 @@ export function BookOpen({
                       <span />
                     )}
                     <button type="button" onClick={close} className="ob-link">
-                      Put it back <kbd>Esc</kbd>
+                      {tr(lang, "putItBack")} <kbd>Esc</kbd>
                     </button>
                   </div>
                 </div>
@@ -349,7 +351,7 @@ export function BookOpen({
                   <div className="ex-art">
                     <Glyph k={t.key} size={60} />
                   </div>
-                  <p className="ex-head">From the library of</p>
+                  <p className="ex-head">{tr(lang, "fromLibraryOf")}</p>
                   <p className="ex-name">{owner}</p>
                   <span className="ex-rule" aria-hidden />
                   <p className="ex-meta">

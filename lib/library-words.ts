@@ -10,7 +10,7 @@
 
 import type { Lang } from "./lang";
 import { t, type StrKey } from "./strings";
-import type { Topic, TopicKey } from "./library";
+import { isTopic, TOPIC, type Topic, type TopicKey } from "./library";
 
 /**
  * Topic names, by key. Only the topics that genuinely read differently in
@@ -53,4 +53,22 @@ const TAG_NAME: Record<string, StrKey> = {
 export function tagName(key: string, lang: Lang): string {
   const line = TAG_NAME[key];
   return line ? t(lang, line) : key;
+}
+
+/**
+ * The label under a run of books on the shelf: a topic, a month, or a length.
+ * The keys come from lib/library.ts (`groupOf`), the words from here, so the
+ * plank under the shelf is written in the same language as everything above it.
+ */
+export function runLabel(g: { key: string; icon?: string; month?: number }, lang: Lang): string {
+  if (g.month !== undefined) {
+    const at = new Date(Math.floor(g.month / 12), g.month % 12, 1);
+    return at.toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB", { month: "long", year: "numeric" });
+  }
+  if (g.key === "sitting") return t(lang, "runSitting");
+  if (g.key === "evening") return t(lang, "runEvening");
+  if (g.key === "weekend") return t(lang, "runWeekend");
+  if (isTopic(g.key)) return topicName(TOPIC[g.key], lang);
+  if (g.key === "quick" || g.key === "long") return tagName(g.key, lang);
+  return g.key;
 }

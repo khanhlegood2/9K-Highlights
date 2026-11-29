@@ -2,8 +2,8 @@
  * The Bible on the library's shelf.
  *
  * The 66 books are one work in 66 volumes, so they are not 66 separate things to
- * file under topics: they stand together in the order of the canon, in one run
- * of their own, as a shelf of Bibles does. Each volume's id is a chapter the
+ * file under topics: they stand together, first on the shelf, in the order of
+ * the canon, in one run of their own, as a shelf of Bibles does. Each volume's id is a chapter the
  * reader route already answers — `/read/jhn-3` — so taking one down opens the
  * book where the reader left it, and every mark made there is anchored to a
  * verse id like any other mark in the app.
