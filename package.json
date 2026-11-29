@@ -8,6 +8,7 @@
     "start": "next start --port 3100",
     "lint": "tsc --noEmit",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "themes": "node scripts/build-themes.mjs",
     "vercel:build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {

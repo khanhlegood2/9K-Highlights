@@ -1,0 +1,949 @@
+[
+  {
+    "slug": "almanac",
+    "name": "Almanac",
+    "genre": "editorial",
+    "band": "mid",
+    "paper": "oklch(84% 0.012 245)",
+    "paper2": "oklch(81% 0.012 245)",
+    "paper3": "oklch(77% 0.012 245)",
+    "ink": "oklch(16% 0.020 245)",
+    "ink2": "oklch(24% 0.018 245)",
+    "muted": "oklch(38% 0.016 245)",
+    "rule": "oklch(73% 0.013 240)",
+    "accent": "oklch(45% 0.180 350)",
+    "fontDisplay": "\"Hanken Grotesk\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Newsreader\", ui-serif, Georgia, serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "arcade",
+    "name": "Arcade",
+    "genre": "playful",
+    "band": "dark",
+    "paper": "oklch(14% 0.04 312)",
+    "paper2": "oklch(18.5% 0.042 312)",
+    "paper3": "oklch(23% 0.045 312)",
+    "ink": "oklch(95% 0.014 315)",
+    "ink2": "oklch(87% 0.018 315)",
+    "muted": "oklch(71% 0.024 315)",
+    "rule": "oklch(34% 0.05 312)",
+    "accent": "oklch(66% 0.215 40)",
+    "fontDisplay": "\"Bungee\", \"Impact\", sans-serif",
+    "fontBody": "\"Chivo\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap"
+    ]
+  },
+  {
+    "slug": "atelier",
+    "name": "Atelier",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(94.5% 0.010 76)",
+    "paper2": "oklch(91.8% 0.013 74)",
+    "paper3": "oklch(88% 0.015 72)",
+    "ink": "oklch(19% 0.024 52)",
+    "ink2": "oklch(31% 0.018 54)",
+    "muted": "oklch(47% 0.014 60)",
+    "rule": "oklch(81% 0.011 70)",
+    "accent": "oklch(41% 0.075 248)",
+    "fontDisplay": "\"Sentient\", Georgia, serif",
+    "fontBody": "\"Hanken Grotesk\", system-ui, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap",
+      "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "bloom",
+    "name": "Bloom",
+    "genre": "atmospheric",
+    "band": "light",
+    "paper": "oklch(97% 0.010 72)",
+    "paper2": "oklch(94.6% 0.013 70)",
+    "paper3": "oklch(91.5% 0.016 66)",
+    "ink": "oklch(21% 0.024 40)",
+    "ink2": "oklch(31% 0.022 46)",
+    "muted": "oklch(49% 0.02 56)",
+    "rule": "oklch(88% 0.014 64)",
+    "accent": "oklch(53% 0.145 36)",
+    "fontDisplay": "\"Ranade\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&display=swap",
+      "https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap",
+      "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "blueprint",
+    "name": "Blueprint",
+    "genre": "modern-minimal",
+    "band": "mid",
+    "paper": "oklch(35% 0.105 256)",
+    "paper2": "oklch(31% 0.10 257)",
+    "paper3": "oklch(26.5% 0.095 258)",
+    "ink": "oklch(97% 0.012 240)",
+    "ink2": "oklch(90% 0.025 242)",
+    "muted": "oklch(80% 0.045 244)",
+    "rule": "oklch(93% 0.02 240 / 0.85)",
+    "accent": "oklch(97% 0.012 240)",
+    "fontDisplay": "\"Chakra Petch\", ui-sans-serif, sans-serif",
+    "fontBody": "\"IBM Plex Sans\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "broadside",
+    "name": "Broadside",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(92% 0.028 88)",
+    "paper2": "oklch(88.5% 0.032 88)",
+    "paper3": "oklch(85% 0.036 86)",
+    "ink": "oklch(18% 0.01 50)",
+    "ink2": "oklch(30% 0.012 50)",
+    "muted": "oklch(43% 0.02 62)",
+    "rule": "oklch(75% 0.028 82)",
+    "accent": "oklch(53% 0.19 33)",
+    "fontDisplay": "\"Six Caps\", \"Impact\", sans-serif",
+    "fontBody": "\"Archivo Narrow\", \"Arial Narrow\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap"
+    ]
+  },
+  {
+    "slug": "brutal",
+    "name": "Brutal",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(97.5% 0.006 95)",
+    "paper2": "oklch(94% 0.007 95)",
+    "paper3": "oklch(89.5% 0.008 95)",
+    "ink": "oklch(10% 0.006 95)",
+    "ink2": "oklch(16% 0.006 95)",
+    "muted": "oklch(40% 0.008 95)",
+    "rule": "oklch(10% 0.006 95)",
+    "accent": "oklch(90% 0.19 105)",
+    "fontDisplay": "\"Libre Franklin\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700;900&display=swap"
+    ]
+  },
+  {
+    "slug": "carnival",
+    "name": "Carnival",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(92% 0.045 50)",
+    "paper2": "oklch(88% 0.050 45)",
+    "paper3": "oklch(82% 0.060 40)",
+    "ink": "oklch(18% 0.080 20)",
+    "ink2": "oklch(28% 0.060 25)",
+    "muted": "oklch(42% 0.050 30)",
+    "rule": "oklch(40% 0.21 25)",
+    "accent": "oklch(86% 0.18 95)",
+    "fontDisplay": "\"Big Shoulders Display\", Impact, sans-serif",
+    "fontBody": "\"Golos Text\", system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Golos+Text:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "cobalt",
+    "name": "Cobalt",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(98.6% 0.005 250)",
+    "paper2": "oklch(96.2% 0.008 252)",
+    "paper3": "oklch(93% 0.011 252)",
+    "ink": "oklch(21% 0.028 262)",
+    "ink2": "oklch(36% 0.022 260)",
+    "muted": "oklch(50% 0.018 258)",
+    "rule": "oklch(90% 0.009 252)",
+    "accent": "oklch(52% 0.19 258)",
+    "fontDisplay": "\"Familjen Grotesk\", system-ui, sans-serif",
+    "fontBody": "\"IBM Plex Sans\", system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "console",
+    "name": "Console",
+    "genre": "modern-minimal",
+    "band": "dark",
+    "paper": "oklch(17% 0.008 250)",
+    "paper2": "oklch(21% 0.009 250)",
+    "paper3": "oklch(13.5% 0.007 250)",
+    "ink": "oklch(95% 0.005 250)",
+    "ink2": "oklch(83% 0.008 250)",
+    "muted": "oklch(71% 0.01 250)",
+    "rule": "oklch(31% 0.01 250)",
+    "accent": "oklch(82% 0.15 80)",
+    "fontDisplay": "\"Host Grotesk\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "coral",
+    "name": "Coral",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(97% 0.006 55)",
+    "paper2": "oklch(94.5% 0.007 55)",
+    "paper3": "oklch(91.5% 0.009 55)",
+    "ink": "oklch(21% 0.012 38)",
+    "ink2": "oklch(29% 0.013 40)",
+    "muted": "oklch(47% 0.013 45)",
+    "rule": "oklch(87% 0.009 55)",
+    "accent": "oklch(74% 0.125 30)",
+    "fontDisplay": "\"General Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap",
+      "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "darkroom",
+    "name": "Darkroom",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(12.5% 0.008 55)",
+    "paper2": "oklch(16% 0.009 55)",
+    "paper3": "oklch(20.5% 0.01 55)",
+    "ink": "oklch(92% 0.012 78)",
+    "ink2": "oklch(80% 0.012 75)",
+    "muted": "oklch(64% 0.012 65)",
+    "rule": "oklch(29% 0.01 55)",
+    "accent": "oklch(73% 0.15 58)",
+    "fontDisplay": "\"Sofia Sans Extra Condensed\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Barlow\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap"
+    ]
+  },
+  {
+    "slug": "dose",
+    "name": "Dose",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(97.6% 0.011 88)",
+    "paper2": "oklch(96.5% 0.02 160)",
+    "paper3": "oklch(93% 0.036 160)",
+    "ink": "oklch(21% 0.025 170)",
+    "ink2": "oklch(31% 0.02 170)",
+    "muted": "oklch(49% 0.024 165)",
+    "rule": "oklch(86.5% 0.022 140)",
+    "accent": "oklch(50% 0.13 160)",
+    "fontDisplay": "\"Schibsted Grotesk\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Instrument Sans\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "dusk",
+    "name": "Dusk",
+    "genre": "modern-minimal",
+    "band": "dark",
+    "paper": "oklch(17.5% 0.014 268)",
+    "paper2": "oklch(21% 0.016 268)",
+    "paper3": "oklch(25% 0.017 268)",
+    "ink": "oklch(96% 0.006 75)",
+    "ink2": "oklch(85% 0.010 262)",
+    "muted": "oklch(70% 0.016 262)",
+    "rule": "oklch(30% 0.016 266)",
+    "accent": "oklch(77% 0.10 274)",
+    "fontDisplay": "\"Wix Madefor Display\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Wix Madefor Text\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap"
+    ]
+  },
+  {
+    "slug": "editorial",
+    "name": "Editorial",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(97% 0.007 86)",
+    "paper2": "oklch(94% 0.010 86)",
+    "paper3": "oklch(91% 0.012 84)",
+    "ink": "oklch(16% 0.012 280)",
+    "ink2": "oklch(29% 0.011 280)",
+    "muted": "oklch(48% 0.010 75)",
+    "rule": "oklch(85% 0.009 85)",
+    "accent": "oklch(49% 0.130 152)",
+    "fontDisplay": "\"Bricolage Grotesque\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Source Serif 4\", ui-serif, Georgia, serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"
+    ]
+  },
+  {
+    "slug": "formwork",
+    "name": "Formwork",
+    "genre": "editorial",
+    "band": "mid",
+    "paper": "oklch(74% 0.008 80)",
+    "paper2": "oklch(69% 0.009 80)",
+    "paper3": "oklch(64% 0.01 80)",
+    "ink": "oklch(18% 0.005 270)",
+    "ink2": "oklch(28% 0.006 80)",
+    "muted": "oklch(31.5% 0.008 80)",
+    "rule": "oklch(64% 0.01 80)",
+    "accent": "oklch(66% 0.21 38)",
+    "fontDisplay": "\"Oswald\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "furrow",
+    "name": "Furrow",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(96% 0.011 85)",
+    "paper2": "oklch(99.5% 0.005 85)",
+    "paper3": "oklch(92% 0.016 85)",
+    "ink": "oklch(18% 0.006 60)",
+    "ink2": "oklch(28% 0.008 60)",
+    "muted": "oklch(44% 0.012 60)",
+    "rule": "oklch(88% 0.013 85)",
+    "accent": "oklch(70% 0.19 40)",
+    "fontDisplay": "\"Red Hat Display\", \"Red Hat Text\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Red Hat Text\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "garden",
+    "name": "Garden",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(95.8% 0.024 90)",
+    "paper2": "oklch(92.6% 0.030 90)",
+    "paper3": "oklch(89% 0.034 90)",
+    "ink": "oklch(23% 0.050 152)",
+    "ink2": "oklch(33% 0.048 150)",
+    "muted": "oklch(46% 0.034 142)",
+    "rule": "oklch(83% 0.024 112)",
+    "accent": "oklch(46% 0.135 142)",
+    "fontDisplay": "\"Vollkorn\", ui-serif, Georgia, serif",
+    "fontBody": "\"Hanken Grotesk\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap"
+    ]
+  },
+  {
+    "slug": "grid",
+    "name": "Grid",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(97.5% 0.005 90)",
+    "paper2": "oklch(94.2% 0.006 90)",
+    "paper3": "oklch(90.5% 0.008 90)",
+    "ink": "oklch(19% 0.022 266)",
+    "ink2": "oklch(31% 0.02 266)",
+    "muted": "oklch(47% 0.016 266)",
+    "rule": "oklch(87.5% 0.008 90)",
+    "accent": "oklch(44% 0.2 266)",
+    "fontDisplay": "\"Radio Canada Big\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Radio Canada\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;700&family=Radio+Canada:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "halftone",
+    "name": "Halftone",
+    "genre": "playful",
+    "band": "light",
+    "paper": "oklch(96.2% 0.032 94)",
+    "paper2": "oklch(92.6% 0.046 92)",
+    "paper3": "oklch(87.5% 0.058 90)",
+    "ink": "oklch(23% 0.040 38)",
+    "ink2": "oklch(33% 0.045 40)",
+    "muted": "oklch(44% 0.048 44)",
+    "rule": "oklch(82% 0.042 82)",
+    "accent": "oklch(54.5% 0.215 33)",
+    "fontDisplay": "\"Ultra\", ui-serif, Georgia, serif",
+    "fontBody": "\"Chivo\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Ultra&family=Chivo:wght@400;500;700&display=swap"
+    ]
+  },
+  {
+    "slug": "hedgerow",
+    "name": "Hedgerow",
+    "genre": "editorial",
+    "band": "dark",
+    "paper": "oklch(24% 0.052 158)",
+    "paper2": "oklch(19.5% 0.045 158)",
+    "paper3": "oklch(29.5% 0.05 158)",
+    "ink": "oklch(93% 0.022 88)",
+    "ink2": "oklch(81% 0.035 150)",
+    "muted": "oklch(69% 0.045 150)",
+    "rule": "oklch(35% 0.05 158)",
+    "accent": "oklch(87% 0.19 118)",
+    "fontDisplay": "\"Prata\", Georgia, serif",
+    "fontBody": "\"Manrope\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;700&display=swap"
+    ]
+  },
+  {
+    "slug": "hum",
+    "name": "Hum",
+    "genre": "playful",
+    "band": "light",
+    "paper": "oklch(97% 0.012 95)",
+    "paper2": "oklch(94.5% 0.018 95)",
+    "paper3": "oklch(91% 0.022 95)",
+    "ink": "oklch(20% 0.014 255)",
+    "ink2": "oklch(29% 0.014 255)",
+    "muted": "oklch(47% 0.014 255)",
+    "rule": "oklch(87% 0.016 95)",
+    "accent": "oklch(87% 0.175 96)",
+    "fontDisplay": "\"Chillax\", ui-rounded, ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap"
+    ]
+  },
+  {
+    "slug": "ink",
+    "name": "Ink",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(99.5% 0.003 100)",
+    "paper2": "oklch(97% 0.004 100)",
+    "paper3": "oklch(94% 0.006 100)",
+    "ink": "oklch(16% 0 0)",
+    "ink2": "oklch(28% 0 0)",
+    "muted": "oklch(44% 0 0)",
+    "rule": "oklch(89% 0.004 100)",
+    "accent": "oklch(50% 0.095 188)",
+    "fontDisplay": "\"Epilogue\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "kiln",
+    "name": "Kiln",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(13% 0.012 40)",
+    "paper2": "oklch(17.5% 0.016 40)",
+    "paper3": "oklch(22% 0.018 40)",
+    "ink": "oklch(94% 0.02 80)",
+    "ink2": "oklch(84% 0.025 70)",
+    "muted": "oklch(72% 0.03 60)",
+    "rule": "oklch(96% 0.01 80 / 0.12)",
+    "accent": "oklch(70% 0.2 45)",
+    "fontDisplay": "\"Boska\", \"Iowan Old Style\", Georgia, serif",
+    "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=boska@500&display=swap",
+      "https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "loom",
+    "name": "Loom",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(95.5% 0.014 85)",
+    "paper2": "oklch(92% 0.022 84)",
+    "paper3": "oklch(85% 0.032 80)",
+    "ink": "oklch(21% 0.012 60)",
+    "ink2": "oklch(31% 0.012 60)",
+    "muted": "oklch(46% 0.014 62)",
+    "rule": "oklch(83% 0.022 84)",
+    "accent": "oklch(34% 0.115 267)",
+    "fontDisplay": "\"Libre Caslon Display\", \"Libre Caslon Text\", ui-serif, Georgia, serif",
+    "fontBody": "\"Hanken Grotesk\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "lumen",
+    "name": "Lumen",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(12.5% 0.027 290)",
+    "paper2": "oklch(16% 0.03 290)",
+    "paper3": "oklch(20% 0.032 290)",
+    "ink": "oklch(96% 0.01 300)",
+    "ink2": "oklch(85% 0.017 298)",
+    "muted": "oklch(69% 0.026 295)",
+    "rule": "oklch(27% 0.034 290)",
+    "accent": "oklch(80% 0.15 62)",
+    "fontDisplay": "\"Instrument Serif\", ui-serif, Georgia, serif",
+    "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "manifesto",
+    "name": "Manifesto",
+    "genre": "editorial",
+    "band": "dark",
+    "paper": "oklch(13% 0.01 60)",
+    "paper2": "oklch(17% 0.011 60)",
+    "paper3": "oklch(22% 0.012 60)",
+    "ink": "oklch(95% 0.014 85)",
+    "ink2": "oklch(84% 0.012 80)",
+    "muted": "oklch(64% 0.016 65)",
+    "rule": "oklch(31% 0.014 60)",
+    "accent": "oklch(56% 0.228 28)",
+    "fontDisplay": "\"Anton\", \"Impact\", sans-serif",
+    "fontBody": "\"Public Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:wght@400;500;600&display=swap"
+    ]
+  },
+  {
+    "slug": "midnight",
+    "name": "Midnight",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(14% 0.048 264)",
+    "paper2": "oklch(18.5% 0.052 264)",
+    "paper3": "oklch(23% 0.055 264)",
+    "ink": "oklch(95% 0.016 250)",
+    "ink2": "oklch(88% 0.05 245)",
+    "muted": "oklch(73% 0.04 256)",
+    "rule": "oklch(29% 0.058 264)",
+    "accent": "oklch(80% 0.11 230)",
+    "fontDisplay": "\"Mona Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100,400;100,500;125,300&display=swap"
+    ]
+  },
+  {
+    "slug": "newsprint",
+    "name": "Newsprint",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(94% 0.011 92)",
+    "paper2": "oklch(90.5% 0.015 88)",
+    "paper3": "oklch(87% 0.017 86)",
+    "ink": "oklch(17% 0.012 60)",
+    "ink2": "oklch(27% 0.012 58)",
+    "muted": "oklch(46% 0.014 60)",
+    "rule": "oklch(68% 0.016 75)",
+    "accent": "oklch(44% 0.13 32)",
+    "fontDisplay": "\"Zilla Slab\", ui-serif, Georgia, serif",
+    "fontBody": "\"Spectral\", ui-serif, Georgia, serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Libre+Franklin:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "overprint",
+    "name": "Overprint",
+    "genre": "playful",
+    "band": "light",
+    "paper": "oklch(91.5% 0.014 92)",
+    "paper2": "oklch(87.5% 0.018 90)",
+    "paper3": "oklch(83% 0.021 88)",
+    "ink": "oklch(17% 0.008 60)",
+    "ink2": "oklch(29% 0.01 60)",
+    "muted": "oklch(42% 0.012 70)",
+    "rule": "oklch(78% 0.02 85)",
+    "accent": "oklch(65% 0.12 212)",
+    "fontDisplay": "\"Anybody\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,900&family=Archivo:wght@400;600&family=Archivo+Narrow:wght@600&display=swap"
+    ]
+  },
+  {
+    "slug": "pasteup",
+    "name": "Paste-up",
+    "genre": "playful",
+    "band": "mid",
+    "paper": "oklch(73% 0.068 70)",
+    "paper2": "oklch(66% 0.072 68)",
+    "paper3": "oklch(97% 0.008 90)",
+    "ink": "oklch(17% 0.01 60)",
+    "ink2": "oklch(24% 0.014 60)",
+    "muted": "oklch(28% 0.026 62)",
+    "rule": "oklch(50% 0.055 68)",
+    "accent": "oklch(93% 0.2 112)",
+    "fontDisplay": "\"League Gothic\", Impact, sans-serif",
+    "fontBody": "\"Newsreader\", Georgia, serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    ]
+  },
+  {
+    "slug": "piste",
+    "name": "Piste",
+    "genre": "playful",
+    "band": "light",
+    "paper": "oklch(98.5% 0.005 260)",
+    "paper2": "oklch(95.5% 0.008 260)",
+    "paper3": "oklch(91% 0.01 260)",
+    "ink": "oklch(16% 0.012 260)",
+    "ink2": "oklch(30% 0.014 260)",
+    "muted": "oklch(48% 0.016 260)",
+    "rule": "oklch(88% 0.01 260)",
+    "accent": "oklch(52% 0.25 265)",
+    "fontDisplay": "\"Barlow Condensed\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Barlow\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "refract",
+    "name": "Refract",
+    "genre": "atmospheric",
+    "band": "light",
+    "paper": "oklch(98.2% 0.006 95)",
+    "paper2": "oklch(96.4% 0.006 95)",
+    "paper3": "oklch(93.6% 0.008 95)",
+    "ink": "oklch(23% 0.035 245)",
+    "ink2": "oklch(36% 0.035 245)",
+    "muted": "oklch(50% 0.025 240)",
+    "rule": "oklch(89.5% 0.008 230)",
+    "accent": "oklch(50% 0.12 234)",
+    "fontDisplay": "\"Funnel Display\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Funnel Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "ribbon",
+    "name": "Ribbon",
+    "genre": "atmospheric",
+    "band": "light",
+    "paper": "oklch(98.2% 0.008 82)",
+    "paper2": "oklch(95.8% 0.011 82)",
+    "paper3": "oklch(92.3% 0.014 82)",
+    "ink": "oklch(18% 0.006 80)",
+    "ink2": "oklch(30% 0.008 80)",
+    "muted": "oklch(47% 0.012 80)",
+    "rule": "oklch(89.5% 0.011 82)",
+    "accent": "oklch(44% 0.075 190)",
+    "fontDisplay": "\"Instrument Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Figtree\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Figtree:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    ]
+  },
+  {
+    "slug": "rim",
+    "name": "Rim",
+    "genre": "modern-minimal",
+    "band": "dark",
+    "paper": "oklch(9% 0.008 75)",
+    "paper2": "oklch(12.5% 0.009 75)",
+    "paper3": "oklch(6.5% 0.007 75)",
+    "ink": "oklch(94% 0.010 80)",
+    "ink2": "oklch(84% 0.011 80)",
+    "muted": "oklch(68% 0.012 80)",
+    "rule": "oklch(25% 0.010 78)",
+    "accent": "oklch(72% 0.17 45)",
+    "fontDisplay": "\"Switzer\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap",
+      "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "riso",
+    "name": "Riso",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(97% 0.011 90)",
+    "paper2": "oklch(93.5% 0.034 356)",
+    "paper3": "oklch(84% 0.11 356)",
+    "ink": "oklch(40% 0.165 265)",
+    "ink2": "oklch(45% 0.15 265)",
+    "muted": "oklch(50% 0.115 265)",
+    "rule": "oklch(85% 0.045 265)",
+    "accent": "oklch(68% 0.235 356)",
+    "fontDisplay": "\"Cabinet Grotesk\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Literata\", ui-serif, Georgia, serif",
+    "fontUrls": [
+      "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap",
+      "https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
+    ]
+  },
+  {
+    "slug": "solstice",
+    "name": "Solstice",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(94% 0.03 80)",
+    "paper2": "oklch(97% 0.02 85)",
+    "paper3": "oklch(89% 0.05 80)",
+    "ink": "oklch(27% 0.05 50)",
+    "ink2": "oklch(36% 0.05 50)",
+    "muted": "oklch(48% 0.06 55)",
+    "rule": "oklch(84% 0.06 78)",
+    "accent": "oklch(54% 0.20 24)",
+    "fontDisplay": "\"Yeseva One\", ui-serif, Georgia, serif",
+    "fontBody": "\"Archivo\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Yeseva+One&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@600&display=swap"
+    ]
+  },
+  {
+    "slug": "specimen",
+    "name": "Specimen",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(96.5% 0.016 82)",
+    "paper2": "oklch(93.5% 0.02 80)",
+    "paper3": "oklch(89% 0.024 78)",
+    "ink": "oklch(17% 0.012 60)",
+    "ink2": "oklch(28% 0.014 60)",
+    "muted": "oklch(49% 0.014 65)",
+    "rule": "oklch(80% 0.018 75)",
+    "accent": "oklch(45% 0.18 262)",
+    "fontDisplay": "\"Bodoni Moda\", ui-serif, Georgia, serif",
+    "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "spore",
+    "name": "Spore",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(15% 0.012 60)",
+    "paper2": "oklch(19% 0.014 58)",
+    "paper3": "oklch(24% 0.02 50)",
+    "ink": "oklch(93% 0.022 85)",
+    "ink2": "oklch(84% 0.022 78)",
+    "muted": "oklch(67% 0.02 70)",
+    "rule": "oklch(31% 0.016 60)",
+    "accent": "oklch(77% 0.09 30)",
+    "fontDisplay": "\"Young Serif\", Georgia, serif",
+    "fontBody": "\"Instrument Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    ]
+  },
+  {
+    "slug": "sport",
+    "name": "Sport",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(98% 0.005 250)",
+    "paper2": "oklch(95% 0.006 250)",
+    "paper3": "oklch(91.5% 0.007 250)",
+    "ink": "oklch(16% 0.080 260)",
+    "ink2": "oklch(22% 0.060 258)",
+    "muted": "oklch(50% 0.020 250)",
+    "rule": "oklch(78% 0.008 250)",
+    "accent": "oklch(88% 0.200 120)",
+    "fontDisplay": "\"Saira Condensed\", sans-serif",
+    "fontBody": "\"Albert Sans\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "squeeze",
+    "name": "Squeeze",
+    "genre": "playful",
+    "band": "mid",
+    "paper": "oklch(41% 0.100 154)",
+    "paper2": "oklch(47% 0.105 154)",
+    "paper3": "oklch(34% 0.090 156)",
+    "ink": "oklch(99% 0.005 90)",
+    "ink2": "oklch(94% 0.020 120)",
+    "muted": "oklch(90% 0.030 150)",
+    "rule": "oklch(55% 0.100 154)",
+    "accent": "oklch(83% 0.115 56)",
+    "fontDisplay": "\"Gabarito\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Manrope\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Manrope:wght@500;700&display=swap"
+    ]
+  },
+  {
+    "slug": "sticker",
+    "name": "Sticker",
+    "genre": "playful",
+    "band": "light",
+    "paper": "oklch(95.7% 0.013 82)",
+    "paper2": "oklch(92.8% 0.021 79)",
+    "paper3": "oklch(99.4% 0.007 89)",
+    "ink": "oklch(21% 0.011 81)",
+    "ink2": "oklch(30% 0.013 78)",
+    "muted": "oklch(50% 0.017 64)",
+    "rule": "oklch(89.7% 0.02 80)",
+    "accent": "oklch(56% 0.225 2)",
+    "fontDisplay": "\"Bowlby One SC\", \"Arial Black\", sans-serif",
+    "fontBody": "\"Sofia Sans\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Sofia+Sans:wght@400;600;700&display=swap"
+    ]
+  },
+  {
+    "slug": "studio",
+    "name": "Studio",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(97.2% 0.006 215)",
+    "paper2": "oklch(94% 0.009 215)",
+    "paper3": "oklch(90.5% 0.011 215)",
+    "ink": "oklch(16% 0.032 250)",
+    "ink2": "oklch(34% 0.022 245)",
+    "muted": "oklch(49% 0.018 240)",
+    "rule": "oklch(84% 0.010 225)",
+    "accent": "oklch(68% 0.172 50)",
+    "fontDisplay": "\"Hedvig Letters Serif\", ui-serif, Georgia, serif",
+    "fontBody": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "terminal",
+    "name": "Terminal",
+    "genre": "atmospheric",
+    "band": "dark",
+    "paper": "oklch(12.5% 0.012 150)",
+    "paper2": "oklch(16% 0.016 150)",
+    "paper3": "oklch(20.5% 0.022 150)",
+    "ink": "oklch(94% 0.03 140)",
+    "ink2": "oklch(82% 0.05 142)",
+    "muted": "oklch(64% 0.06 145)",
+    "rule": "oklch(27% 0.028 148)",
+    "accent": "oklch(87% 0.2 142)",
+    "fontDisplay": "\"Martian Mono\", ui-monospace, monospace",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap"
+    ]
+  },
+  {
+    "slug": "terrazzo",
+    "name": "Terrazzo",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(96% 0.009 82)",
+    "paper2": "oklch(92% 0.012 82)",
+    "paper3": "oklch(87.5% 0.014 80)",
+    "ink": "oklch(16% 0.006 60)",
+    "ink2": "oklch(27% 0.006 60)",
+    "muted": "oklch(46% 0.01 60)",
+    "rule": "oklch(81% 0.012 80)",
+    "accent": "oklch(53% 0.15 38)",
+    "fontDisplay": "\"Syne\", ui-sans-serif, sans-serif",
+    "fontBody": "\"Onest\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Onest:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
+    ]
+  },
+  {
+    "slug": "ultraviolet",
+    "name": "Ultraviolet",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(95% 0.02 300)",
+    "paper2": "oklch(92% 0.03 300)",
+    "paper3": "oklch(89% 0.035 300)",
+    "ink": "oklch(18% 0.02 300)",
+    "ink2": "oklch(28% 0.03 300)",
+    "muted": "oklch(46% 0.05 300)",
+    "rule": "oklch(84% 0.04 300)",
+    "accent": "oklch(50% 0.25 290)",
+    "fontDisplay": "\"Outfit\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Onest\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Onest:wght@400&display=swap"
+    ]
+  },
+  {
+    "slug": "vantage",
+    "name": "Vantage",
+    "genre": "modern-minimal",
+    "band": "dark",
+    "paper": "oklch(13.5% 0.012 235)",
+    "paper2": "oklch(17% 0.014 235)",
+    "paper3": "oklch(21% 0.016 235)",
+    "ink": "oklch(95% 0.006 230)",
+    "ink2": "oklch(82% 0.012 230)",
+    "muted": "oklch(66% 0.016 230)",
+    "rule": "oklch(27% 0.014 235)",
+    "accent": "oklch(89% 0.19 126)",
+    "fontDisplay": "\"Geologica\", ui-sans-serif, system-ui, sans-serif",
+    "fontBody": "\"Geologica\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&display=swap"
+    ]
+  },
+  {
+    "slug": "vellum",
+    "name": "Vellum",
+    "genre": "editorial",
+    "band": "light",
+    "paper": "oklch(94% 0.024 82)",
+    "paper2": "oklch(90% 0.032 80)",
+    "paper3": "oklch(86% 0.036 78)",
+    "ink": "oklch(23% 0.025 55)",
+    "ink2": "oklch(31% 0.024 58)",
+    "muted": "oklch(46% 0.024 64)",
+    "rule": "oklch(75% 0.035 72)",
+    "accent": "oklch(43% 0.17 268)",
+    "fontDisplay": "\"Grenze Gotisch\", ui-serif, Georgia, serif",
+    "fontBody": "\"Hanken Grotesk\", ui-sans-serif, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@400&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+    ]
+  },
+  {
+    "slug": "wayfind",
+    "name": "Wayfind",
+    "genre": "modern-minimal",
+    "band": "light",
+    "paper": "oklch(95.5% 0.006 250)",
+    "paper2": "oklch(91% 0.009 250)",
+    "paper3": "oklch(99.5% 0.005 250)",
+    "ink": "oklch(16% 0.014 262)",
+    "ink2": "oklch(29% 0.014 262)",
+    "muted": "oklch(47% 0.016 260)",
+    "rule": "oklch(80% 0.011 250)",
+    "accent": "oklch(51% 0.22 264)",
+    "fontDisplay": "\"Chivo Mono\", ui-monospace, monospace",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
+    ]
+  },
+  {
+    "slug": "werkstatt",
+    "name": "Werkstatt",
+    "genre": "playful",
+    "band": "mid",
+    "paper": "oklch(84% 0.024 82)",
+    "paper2": "oklch(79.5% 0.028 80)",
+    "paper3": "oklch(89.5% 0.018 84)",
+    "ink": "oklch(18% 0.008 60)",
+    "ink2": "oklch(27% 0.01 60)",
+    "muted": "oklch(39% 0.014 62)",
+    "rule": "oklch(58% 0.022 72)",
+    "accent": "oklch(46% 0.2 264)",
+    "fontDisplay": "\"Jost\", \"Futura\", sans-serif",
+    "fontBody": "\"Karla\", ui-sans-serif, system-ui, sans-serif",
+    "fontUrls": [
+      "https://fonts.googleapis.com/css2?family=Jost:wght@700&family=Karla:wght@400;600&display=swap"
+    ]
+  }
+]

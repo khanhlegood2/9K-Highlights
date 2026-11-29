@@ -126,3 +126,45 @@ curl -s 'https://9k-highlights.vercel.app/api/diag?lang=en&json=1' | jq '{ok,lan
 checking twice: an empty answer is a *silent* failure on a reasoning model (it
 spends the whole budget thinking), so `/api/diag` reports the error instead of a
 receipt with no words.
+
+## 6. The Game9K grounds
+
+The reader ships its own five grounds (Paper, Sepia, Snow, Night, Ink) and the
+fifty [Game9K themes](https://game9k-theme.vercel.app/themes), picked in
+Settings → Ground. The presets are folded into this reader's own variables, so
+spacing, rules, the lens and the pen still work; only the paper and the ink come
+from the preset.
+
+Where they come from:
+
+- the theme server: <https://game9k-theme.vercel.app/mcp>, tool
+  `export_9k_highlights_themes`, repo
+  <https://github.com/khanhlx6/hallmark-designai> (MIT)
+- `.mcp.json` in this repo points an agent at that server, so a coding agent can
+  deal and inspect themes directly.
+
+The build-time half is committed, not fetched: the app never calls the MCP
+server at runtime, so the reader renders in one request and keeps working if
+that server is down.
+
+```bash
+npm run themes     # scripts/game9k-presets.json -> app/game9k-themes.css + lib/theme-presets.ts
+```
+
+To take an update from upstream, replace `scripts/game9k-presets.json` with the
+`SITE_THEME_PRESETS` array from their `src/lib/theme/presets.generated.ts` and
+run the command. The script refuses to write a ground whose text does not read:
+every preset is asserted at 7:1 for body ink and 4.5:1 for quiet ink and for the
+pen, so a broken preset fails the build rather than shipping unreadable paper.
+
+Two deliberate departures from their converter:
+
+- **fonts** are not applied. Their export writes `--font-serif`, which this
+  reader uses for the reader's *chosen* typeface; a theme would silently
+  override that choice, and their font CDN is a different one. The preset's paper
+  and ink are the theme, and they are kept.
+- **`ink`** already names this reader's own dark ground, so the incoming preset of
+  that name ships as **Inkshed**. Theirs are renamed, never the reader's.
+
+Check it on production: Settings → Ground, open *Game9K presets*, pick one, and
+the page, the margin cards, the lens and the highlighter should all come with it.

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The fifty Game9K grounds, after the five in this file (see scripts/build-themes.mjs). */
+@import "./game9k-themes.css";
 
 /* ==========================================================================
    Gloss. A critical edition for anything you read.
@@ -1825,6 +1827,10 @@ a.desk-tile:focus-visible {
   opacity: 1;
 }
 
+/* Every dark ground dims a photograph the same way. A generated preset declares
+   its own color-scheme, which is a truer test than a list of names, so a new
+   dark preset needs no edit here. */
+html[style*="color-scheme: dark"] .prose-read .fig-img,
 [data-theme="night"] .prose-read .fig-img,
 [data-theme="ink"] .prose-read .fig-img {
   filter: brightness(0.9);
