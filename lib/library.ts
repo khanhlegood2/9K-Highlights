@@ -224,7 +224,7 @@ export const SORTS: { key: Sort; label: string }[] = [
 
 const TOPIC_ORDER = Object.fromEntries(TOPICS.map((t, i) => [t.key, i])) as Record<TopicKey, number>;
 
-/** Scripture last, in the order of the canon; everything else by the sort asked for. */
+/** Scripture first, in the order of the canon; everything else by the sort asked for. */
 export function sortBooks(books: Book[], sort: Sort): Book[] {
   const rest = books.filter((b) => !isScripture(b));
   const canon = books.filter(isScripture).sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0));
@@ -233,30 +233,36 @@ export function sortBooks(books: Book[], sort: Sort): Book[] {
   if (sort === "recent") by.sort((a, b) => b.added - a.added);
   if (sort === "color") by.sort((a, b) => lookOf(a).hue - lookOf(b).hue || lookOf(a).h - lookOf(b).h);
   if (sort === "length") by.sort((a, b) => a.minutes - b.minutes);
-  return [...by, ...canon];
+  return [...canon, ...by];
 }
 
 /**
  * Scripture is one work in many volumes, so it never takes part in the shelf's
- * sort: it stands in the order of the canon at the end of the shelf, in one run
- * under its own label, whatever the books beside it are arranged by. That also
- * keeps it out of the "Recent" and "Length" runs, where 66 volumes would bury
- * the reader's own texts.
+ * sort: it stands first, in the order of the canon, in one run under its own
+ * label, whatever the books beside it are arranged by. A Bible is put at the
+ * head of a shelf, not filed in among the paperbacks — and as the one text the
+ * app itself holds, it is also the first thing a new reader should see.
  */
 export const isScripture = (b: Pick<Book, "topic">) => b.topic === "scripture";
 
-/** The label on the shelf under the first book of each run: a topic, a month or a length. */
-export function groupOf(b: Book, sort: Sort): { key: string; label: string; icon?: TopicKey | TagKey } | null {
-  if (isScripture(b)) return { key: "scripture", label: TOPIC.scripture.name, icon: "scripture" };
-  if (sort === "topic") return { key: b.topic, label: TOPIC[b.topic].name, icon: b.topic };
+/**
+ * The label on the shelf under the first book of each run: a topic, a month or a
+ * length. The label itself is the caller's business (lib/library-words.ts), so a
+ * Vietnamese shelf is labelled in Vietnamese; this says which run a book is in.
+ */
+export function groupOf(b: Book, sort: Sort): { key: string; icon?: TopicKey | TagKey; month?: number } | null {
+  if (isScripture(b)) return { key: "scripture", icon: "scripture" };
+  if (sort === "topic") return { key: b.topic, icon: b.topic };
   if (sort === "recent") {
-    const label = new Date(b.added).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    return { key: label, label };
+    // By the month itself, so the same run is one run in any language.
+    const at = new Date(b.added);
+    const month = at.getFullYear() * 12 + at.getMonth();
+    return { key: String(month), month };
   }
   if (sort === "length") {
-    if (b.minutes < 10) return { key: "quick", label: "Under 10 min", icon: "quick" };
-    if (b.minutes < 30) return { key: "sitting", label: "One sitting" };
-    return { key: "long", label: b.minutes < 60 ? "An evening" : "A weekend", icon: "long" };
+    if (b.minutes < 10) return { key: "quick", icon: "quick" };
+    if (b.minutes < 30) return { key: "sitting" };
+    return { key: "long", icon: "long" };
   }
   return null;
 }

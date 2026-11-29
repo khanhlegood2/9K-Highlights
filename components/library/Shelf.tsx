@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { fmtMinutes, groupOf, lookOf, type Book, type Sort, type TagKey, type TopicKey } from "@/lib/library";
+import { runLabel } from "@/lib/library-words";
+import { useLang } from "@/lib/store";
 import { Glyph, Spine } from "./Book";
 
 const PAD = 28;
@@ -27,6 +29,9 @@ let ctx: CanvasRenderingContext2D | null = null;
 function textWidth(s: string) {
   const hit = widths.get(s);
   if (hit !== undefined) return hit;
+  // Only ever called in the browser (the shelf waits for its own mount), but a
+  // canvas is a browser thing: a rough width is better than a crash.
+  if (typeof document === "undefined") return s.length * 6.8;
   ctx ??= document.createElement("canvas").getContext("2d");
   if (!ctx) return s.length * 6.8;
   ctx.font = `500 12.5px ${getComputedStyle(document.body).fontFamily}`;
@@ -47,7 +52,7 @@ type Label = { key: string; label: string; icon?: TopicKey | TagKey; x: number; 
  * labels never to meet. The books are placed absolutely, so a new sort or
  * filter slides each one to its new spot instead of re-flowing.
  */
-function shelve(books: Book[], width: number, sort: Sort) {
+function shelve(books: Book[], width: number, sort: Sort, lang: "vi" | "en") {
   const pos = new Map<string, Pos>();
   const labels: Label[] = [];
   const ends: number[] = [];
@@ -78,7 +83,8 @@ function shelve(books: Book[], width: number, sort: Sort) {
   for (const run of runs) {
     const ws = run.books.map((b) => lookOf(b).w);
     const runW = ws.reduce((n, w) => n + w, 0) + GAP * (ws.length - 1);
-    const lw = run.g ? labelWidth({ label: run.g.label, icon: run.g.icon, count: run.books.length }) : 0;
+    const label = run.g ? runLabel(run.g, lang) : "";
+    const lw = run.g ? labelWidth({ label, icon: run.g.icon, count: run.books.length }) : 0;
     let x = PAD;
     if (used) {
       x = edge + GROUP_GAP;
@@ -109,7 +115,7 @@ function shelve(books: Book[], width: number, sort: Sort) {
       let left = (segStart + segEnd) / 2 - lw / 2;
       if (before) left = Math.max(left, before.x + labelWidth(before) + LABEL_GAP);
       left = Math.max(2, Math.min(inner - lw, left));
-      labels.push({ key: run.g.key, label: run.g.label, icon: run.g.icon, x: left, row: segRow, count: run.books.length });
+      labels.push({ key: run.g.key, label, icon: run.g.icon, x: left, row: segRow, count: run.books.length });
       if (row === segRow) labelEdge = left + lw;
     }
   }
@@ -155,8 +161,9 @@ export function Shelf({
     };
   }, []);
 
+  const lang = useLang();
   const visible = useMemo(() => books.filter((b) => shown.has(b.id)), [books, shown]);
-  const { pos, labels, rows, ends } = useMemo(() => shelve(visible, width, sort), [visible, width, sort]);
+  const { pos, labels, rows, ends } = useMemo(() => shelve(visible, width, sort, lang), [visible, width, sort, lang]);
 
   // A book taken off the shelf stays where it last stood while it fades; one
   // coming back appears at its new place without sliding across the room.

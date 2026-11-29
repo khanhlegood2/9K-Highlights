@@ -76,6 +76,10 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   const [leaving, setLeaving] = useState(false);
   const [bookmark, setBookmark] = useState<Bookmark | null>(null);
+  // The shelf is drawn from the first frame in the browser, not after the store
+  // has finished reading IndexedDB: the canon is here already, and it goes first.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const searchRef = useRef<HTMLInputElement>(null);
   const known = useRef<Set<string> | null>(null);
   const [lastSeen, setLastSeen] = useState(0);
@@ -221,7 +225,8 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
           highlights: hydrated ? (highlights[id] ?? []).length : 0,
         };
       });
-    return [...mine, ...samples, ...scripture];
+    // Canon, then the reader's own, then the samples: the order the shelf is read in.
+    return [...scripture, ...mine, ...samples];
     // `own.length` is derived from `library`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [library, progress, highlights, hydrated, prefs.hiddenSamples, prefs.hidden, toc, lang, bookmark]);
@@ -449,7 +454,10 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
               />
             ) : view === "shelf" ? (
               <>
-                {hydrated && (
+                {/* The canon comes with the page (the server read it), so the shelf is
+                    drawn on the first frame and the reader's own books slide in after
+                    it when IndexedDB answers. Nothing about the canon waits on the device. */}
+                {(hydrated || mounted) && (
                   <Shelf
                     books={sorted}
                     shown={shown}
@@ -460,13 +468,13 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
                     onLabel={sort === "topic" ? (k) => go({ view: "topics", topic: k as TopicKey }) : undefined}
                   />
                 )}
-                {hydrated && shown.size === 0 && books.length > 0 && (
+                {(hydrated || mounted) && shown.size === 0 && books.length > 0 && (
                   <p className="py-6 text-center text-[14px] text-ink-3">{q ? fill(t(lang, "nothingMatches"), { q }) : t(lang, "nothingMatches").replace("“{q}”", "").trim()}</p>
                 )}
                 {/* Always here, not only while the shelf is nearly empty: a reader who
                     shelves the classics still needs a way back to the other two doors. */}
                 {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
-                {hydrated && (
+                {(hydrated || mounted) && (
                   <p className="lib-hint">
                     {t(lang, "shelfHint")}
                     {toc && <> {t(lang, "scriptureShelfHint")}</>}

@@ -95,10 +95,20 @@ shelf, in the order of the canon, as one run under a **Scripture** label
   reader's bookmark (`gloss:scripture:last`, kept by `components/reader/Chapter.tsx`)
   sits in that book, else chapter 1. `/read/jhn-3` already answers, so a volume is
   one click from reading and the same page serves a shared link.
-- The canon **never takes part in the shelf's sort** (`isScripture` in
-  `lib/library.ts`): it is one work in 66 volumes, and under *Recent* or *Length*
-  66 volumes would bury the reader's own texts. `sortBooks` puts it last, in order,
-  whatever the sort, and `groupOf` gives it a label of its own.
+- The canon **stands first** and **never takes part in the shelf's sort**
+  (`isScripture` in `lib/library.ts`): it is one work in 66 volumes, and sorting it
+  in among the reader's own texts would bury them (or be buried by them). A Bible
+  goes at the head of a shelf; `sortBooks` puts it first, in order, whatever the
+  sort asks for, and `groupOf` gives it a run of its own.
+- The canon **does not wait for the device**: the shelf is drawn from the first
+  frame in the browser (`mounted` in `Library`), because the volumes come from the
+  server and only the reader's own books need IndexedDB. The shelf cannot be
+  server-rendered as it stands — its labels are measured with a canvas — so the
+  first frame is the client's first frame, not the HTML.
+- **Every label under the shelf is the reader's language.** `groupOf` only says
+  which run a book is in (`scripture`, a topic key, a month, `quick`/`sitting`/
+  `long`); the words come from `runLabel` in `lib/library-words.ts`, so the plank
+  under the shelf is written in Vietnamese when the page is.
 - Because the id moves with the bookmark, a volume's preferences are kept by
   `Book.stable` (`scripture:jhn`), not by its id: taking a book off the shelf
   (`library-prefs` `hidden`) must outlast the chapter it happened to be showing.
@@ -122,6 +132,11 @@ A setting is written in this order, and the order is the point:
 3. **The account**, immediately: `POST /api/sync` `{ changes: { settings: [...] } }`
    with one row, `id = "settings"`. No debounce, because a language is a choice,
    not a keystroke.
+
+The bar's own labels go through `t()` too (`headerLibrary`, `headerScripture` in
+`TopBar`): they were the one piece of chrome that stayed English on a Vietnamese
+page, which made the language switch look broken. Same for the panel that opens a
+book (`BookOpen`).
 
 `lib/sync.ts` guards the one dangerous case: settings are **only pushed after the
 account's copy has been read** (`settingsPulled()`), so a new device full of
