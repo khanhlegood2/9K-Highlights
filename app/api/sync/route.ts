@@ -1,4 +1,4 @@
-import { isCollection, pullRows, pushRows, touchReader, type Collection, type PushRow } from "@/lib/db";
+import { isCollection, pullRows, pushRows, schemaGaps, touchReader, type Collection, type PushRow } from "@/lib/db";
 import { claimedReader } from "@/lib/reader";
 
 export const runtime = "nodejs";
@@ -23,7 +23,11 @@ export async function GET(req: Request) {
   await touchReader(reader).catch(() => {});
   const raw = new URL(req.url).searchParams.get("since");
   const since = raw && !Number.isNaN(Date.parse(raw)) ? new Date(raw).toISOString() : "1970-01-01T00:00:00Z";
-  return Response.json(await pullRows(reader, since));
+  try {
+    return Response.json(await pullRows(reader, since));
+  } catch (e) {
+    return Response.json({ error: "The pull did not land.", detail: e instanceof Error ? e.message : String(e) }, { status: 500 });
+  }
 }
 
 /** Push: upsert the rows a device changed. */
@@ -53,7 +57,35 @@ export async function POST(req: Request) {
     count += changes[table].length;
   }
   if (count > MAX_ROWS) return Response.json({ error: "Too many rows in one push." }, { status: 413 });
-  await pushRows(reader, changes);
+
+  try {
+    await pushRows(reader, changes);
+  } catch (e) {
+    // Say which table and why. A bare 500 is unreadable from the browser's side,
+    // and the likely cause here — a database older than this file's schema — has
+    // an exact answer that costs one extra query to give.
+    const gaps = await schemaGaps().catch(() => null);
+    const missing = gaps ? Object.entries(gaps) : [];
+    if (missing.length) {
+      return Response.json(
+        {
+          error: "The database is missing columns this build writes to.",
+          missing,
+          fix: "Redeploy, or run `npm run db:migrate` against DATABASE_URL.",
+        },
+        { status: 500 }
+      );
+    }
+    return Response.json(
+      {
+        error: "The push did not land.",
+        detail: e instanceof Error ? e.message : String(e),
+        tables: Object.keys(changes),
+        count,
+      },
+      { status: 500 }
+    );
+  }
   return Response.json({ ok: true, count });
 }
 

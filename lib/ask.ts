@@ -8,6 +8,7 @@ import type { ModelKey, StreamEvent, Usage } from "./models";
 import { MODELS, modelOf } from "./models";
 import { resolveLang, type Lang } from "./lang";
 import { t } from "./strings";
+import { readJson } from "./json";
 
 const KEY_STORAGE = "together:api-key";
 
@@ -217,7 +218,7 @@ export async function fetchBrief(ix: DocIndex) {
       body: JSON.stringify({ apiKey: apiKey || undefined, model: modelKey, doc: docPayload(ix), lang: resolveLang(st.settings.lang, ix.article.title) }),
     });
     noteFree(res);
-    const j = (await res.json()) as { brief?: BriefData; usage?: Usage; error?: string; code?: string };
+    const j = await readJson<{ brief?: BriefData; usage?: Usage; error?: string; code?: string }>(res);
     if (j.brief) useStore.getState().setBrief(id, { status: "ready", data: j.brief, usage: j.usage, modelKey, at: Date.now() });
     else useStore.getState().setBrief(id, { status: "error", error: j.error ?? "Could not write the gloss.", needKey: j.code === "need_key" });
   } catch (e) {

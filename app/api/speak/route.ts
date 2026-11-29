@@ -10,6 +10,17 @@ export const maxDuration = 60;
  * MP3, so playback can begin before the whole clip exists.
  */
 export async function POST(req: Request) {
+  try {
+    return await answer(req);
+  } catch (e) {
+    return Response.json(
+      { error: e instanceof Error ? e.message : "The answer did not finish." },
+      { status: 500 }
+    );
+  }
+}
+
+async function answer(req: Request) {
   let body: { text?: string; apiKey?: string };
   try {
     body = await req.json();

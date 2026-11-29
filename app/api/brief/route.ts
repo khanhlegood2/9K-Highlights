@@ -8,7 +8,26 @@ import { MODELS } from "@/lib/models";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
+/**
+ * A summary that fails has to fail in JSON.
+ *
+ * The app reads this route's answer with `res.json()`. An exception escaping the
+ * handler becomes a platform HTML error page, which the app then reports as
+ * "Connection lost: SyntaxError: Unexpected token '<'" — a message about parsing,
+ * for a fault that has nothing to do with parsing, and one that hides the reason.
+ */
 export async function POST(req: Request) {
+  try {
+    return await summarise(req);
+  } catch (e) {
+    return Response.json(
+      { error: e instanceof Error ? e.message : "The summary did not finish." },
+      { status: 500 }
+    );
+  }
+}
+
+async function summarise(req: Request) {
   let body: { apiKey?: string; model?: string; doc?: DocPayload; lang?: string };
   try {
     body = await req.json();
