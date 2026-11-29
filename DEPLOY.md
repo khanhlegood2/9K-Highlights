@@ -1,0 +1,84 @@
+# Deploy: Vercel + Neon
+
+Deployed app: **https://9k-highlights.vercel.app** (Vercel project `9k-highlights`,
+team `KhanhLX2`, linked to `khanhlegood2/9K-Highlights`).
+
+## What is already done
+
+- Vercel project created, framework Next.js, build command `npm run vercel:build`.
+- `NEXT_PUBLIC_SITE_URL=https://9k-highlights.vercel.app` set for Production.
+- Two production builds pass (`READY`), Turbopack, Next.js 16.4.0.
+- `neon.ts` + `.neon` link the Neon project `silent-meadow-97145815` (org
+  `org-late-bonus-54958295`, branch `production`) for `neon deploy`.
+
+## What is left, and why
+
+The app 500s on every URL because `ClerkProvider` wraps the whole layout and
+every route calls `auth()`. Clerk throws `Missing publishableKey` at runtime, so
+no page can render until the two Clerk env vars exist. There is no `DATABASE_URL`
+yet either, so account sync and the free-answer allowance have no store.
+
+## 1. Neon
+
+**Option A — Neon integration (no terminal).** Vercel dashboard → the
+`9k-highlights` project → **Storage** → **Connect Database** → **Neon** → create.
+Vercel injects `DATABASE_URL` (and `PG*`) for Production, Preview and
+Development. Skip to step 3.
+
+**Option B — the CLI, from a machine that can reach `api.neon.tech`.**
+
+```bash
+npm i -g neon@latest
+neon login                       # browser sign-in
+neon deploy                      # applies neon.ts, writes .env.local
+```
+
+Then copy the resulting `DATABASE_URL` into Vercel (step 3). Use the pooled
+(`-pooler`) string: `lib/db.ts` uses the HTTP driver, which wants the pooled
+endpoint for serverless.
+
+> This sandbox could not do either: DNS for `neon.tech`, `api.neon.tech` and
+> `console.neon.tech` does not resolve here, and `neon login`/`neon deploy` both
+> fail against it. `neon init` wrote the config offline.
+
+## 2. Tables
+
+Nothing extra to run: `npm run vercel:build` applies `db/schema.sql` before
+`next build` on every deployment. It is idempotent, and it fails the build if
+the migration fails, which keeps the last good deployment serving.
+
+## 3. Environment variables (Production, and Preview if you use it)
+
+| Key | Where from | Needed? |
+| --- | --- | --- |
+| `DATABASE_URL` | Neon (step 1) | for account sync and the free allowance |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk dashboard → API keys | **yes**, the app cannot render without it |
+| `CLERK_SECRET_KEY` | Clerk dashboard → API keys | **yes**, same |
+| `TOGETHER_API_KEY` | api.together.ai/settings/api-keys | for answers on the shared key; readers can paste their own |
+| `EXA_API_KEY` | exa.ai | optional, web search |
+| `LLAMA_CLOUD_API_KEY` | llamacloud.ai | optional, careful PDF reading |
+
+Then redeploy (env changes only apply to a new deployment).
+
+## 4. Prove it works
+
+One URL reports the state of everything:
+
+```bash
+curl -s https://9k-highlights.vercel.app/api/health | jq
+```
+
+`ready: true` and a `200` mean the database answered and every required key is
+set. It never echoes a secret, only whether one is set. `503` with
+`services.database.error = "Missing tables: ..."` means the migration did not
+run — check the build log for `[build] Applied N statements`.
+
+Then, with a signed-in session in a browser:
+
+1. **Postgres** — paste an article, sign in, open it on a second device: it is in
+   the library (`/api/sync` pulls it), with highlights, glosses and progress.
+2. **Auth** — `Sign in` in the top bar completes and the account menu shows.
+3. **AI gateway / Together** — highlight a sentence, ask a question, an answer
+   streams into the margin with citations.
+4. **Object storage** — the painted cover for the article appears on the shelf on
+   the second device (`/api/covers/[id]`), instead of being painted again.
