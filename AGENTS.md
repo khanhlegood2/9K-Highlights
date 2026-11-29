@@ -55,3 +55,20 @@ runs it before `next build`, so a deploy always has them.
   `lib/scripture-read.ts`), so there is one scripture source, not two. That reader is
   server-only and reads from `public/`, which is why the path has a leading slash
   stripped before `join()`: an absolute path would replace the directory.
+
+### Fonts and Vietnamese
+
+`app/layout.tsx` declares the four reading faces through `next/font/google`, and
+every one of them must keep a **vietnamese** subset: Vietnamese stacks a diacritic
+on almost every word, and a face without that subset makes the browser fetch a
+fallback for those words. The page then sets Latin in one font and Vietnamese in
+Times, line by line.
+
+- `--nf-serif` Newsreader, `--nf-book` Literata, `--nf-legible` Noto Sans — all
+  three declare `vietnamese`. Noto Sans replaced Atkinson Hyperlegible Next, which
+  has no Vietnamese subset (`next/dist/compiled/@next/font/dist/google/font-data.json`).
+- Schibsted Grotesk (`--nf-sans`) has latin only, so `--font-sans` lists
+  `var(--nf-vi-sans)` (Be Vietnam Pro) right after it: Vietnamese-script headings
+  and UI labels stay in a real sans instead of the system one.
+- Presets from the theme server may suggest other faces (`fontDisplay`/`fontBody`);
+  check their subsets the same way before adopting one.
