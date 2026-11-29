@@ -27,6 +27,17 @@ type Body = {
 };
 
 export async function POST(req: Request) {
+  try {
+    return await answer(req);
+  } catch (e) {
+    return Response.json(
+      { error: e instanceof Error ? e.message : "The answer did not finish." },
+      { status: 500 }
+    );
+  }
+}
+
+async function answer(req: Request) {
   let body: Body;
   try {
     body = await req.json();

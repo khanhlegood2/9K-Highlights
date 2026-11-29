@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db, schemaGaps } from "@/lib/db";
 import { hasHouseKey, houseKey, probeModels, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
@@ -74,7 +74,18 @@ async function checkDatabase(): Promise<Check> {
     const found = rows.map((r) => String(r.table_name));
     const missing = TABLES.filter((t) => !found.includes(t));
     if (missing.length) return { ok: false, detail: "Connected.", error: `Missing tables: ${missing.join(", ")}. Run the build (or \`npm run db:migrate\`).` };
-    return { ok: true, detail: `${found.length} tables present.` };
+    // A table that exists is not a table that can be written to: columns added to
+    // db/schema.sql later never reach a database created before them.
+    const gaps = await schemaGaps();
+    const short = Object.entries(gaps);
+    if (short.length) {
+      return {
+        ok: false,
+        detail: `${found.length} tables present.`,
+        error: `Missing columns: ${short.map(([t, cols]) => `${t}(${cols.join(", ")})`).join("; ")}. Run the build (or \`npm run db:migrate\`).`,
+      };
+    }
+    return { ok: true, detail: `${found.length} tables, every synced column present.` };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "The database did not answer." };
   }

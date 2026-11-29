@@ -30,6 +30,23 @@ reach `api.neon.tech` (this sandbox cannot).
   the question. `TOGETHER_API_KEY` is optional and only adds covers, read-aloud
   and scanned-PDF vision, which have no free equivalent. Readers can paste their
   own key instead of either.
+- **A column added to `db/schema.sql` needs its own `alter table … add column if
+  not exists`, always.** `create table if not exists` does nothing to a table that
+  already exists, so a column written into that statement reaches a database made
+  after the change and never one made before it. `doc` on `articles` was added
+  that way: production had the table, not the column, and every sync push failed
+  on `column "doc" does not exist` while `/api/health` reported the database
+  ready, because it only counted tables. It now checks columns too
+  (`schemaGaps()`), and `/api/sync` names the missing column in its 500.
+- **Every API route that can throw answers in JSON.** An exception escaping a
+  handler becomes the platform's HTML error page, and the browser's `res.json()`
+  turns that into `SyntaxError: Unexpected token '<'` — a message about parsing
+  for a fault on the server. `lib/json.ts` reads any body without throwing; the
+  model routes (`ask`, `brief`, `speak`) wrap their handlers.
+- **Clerk's middleware is skipped when it has no secret key**, so a request it
+  cannot vouch for is served as a guest instead of a 401 on a route that needs no
+  account. A `pk_test_` key in production is still wrong: its session tokens can
+  never verify there. Pair `pk_live_` with `sk_live_` from one instance.
 - `db.ts` uses the HTTP driver (`@neondatabase/serverless`), which speaks only
   to Neon's endpoints. Pointing `DATABASE_URL` at some other Postgres
   (Supabase, plain RDS) means switching to `pg` first.

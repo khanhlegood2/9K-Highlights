@@ -25,6 +25,7 @@ import type { Article } from "./article";
 import { forgetCover } from "./covers";
 import { ensureReaderId } from "./identity";
 import { readerIdNow } from "./reader-id";
+import { readJson } from "./json";
 
 /**
  * Every request about this reader's shelf carries its reader id.
@@ -187,8 +188,15 @@ export function startSync(userId: string) {
   async function pull() {
     const q = base.since ? `?since=${encodeURIComponent(new Date(Date.parse(base.since) - OVERLAP_MS).toISOString())}` : "";
     const res = await readerFetch(`/api/sync${q}`);
+    // A failed pull is not an empty account. `applyRemote` treats every row it is
+    // told about as gone from the shelf, so a response that arrived without rows —
+    // a 500 with an HTML body, say — must stop here rather than be read as "the
+    // reader has no books". Nothing is applied, and the shelf that is on screen
+    // stays on screen until the server can answer.
     if (!res.ok) throw new Error(`pull ${res.status}`);
-    const { now, changes } = (await res.json()) as { now: string; changes: RemoteChanges };
+    const body = await readJson<{ now: string; changes: RemoteChanges }>(res);
+    if (!body.changes || typeof body.changes !== "object") throw new Error(body.error ?? "pull had no changes");
+    const { now, changes } = body;
 
     // A text replaced on another device: drop this device's copy so it is fetched fresh on open.
     for (const r of changes.articles ?? []) {

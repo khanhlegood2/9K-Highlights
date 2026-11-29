@@ -37,6 +37,45 @@ export type Reader = { readerId: string; userId: string | null };
 /** The one query function, named so a test can hand claimReader a stand-in. */
 type Sql = ReturnType<typeof db>;
 
+/* ---------- the shape of the database ---------- */
+
+/**
+ * The columns a synced table must have for a push to land.
+ *
+ * The health check used to ask only whether the tables existed, which it could
+ * answer yes to while every write failed: `create table if not exists` does
+ * nothing to a table that already exists, so a column added to this file later
+ * never reaches a database created before it. This asks the columns themselves.
+ */
+export const SYNC_COLUMNS = {
+  articles: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at", "doc"],
+  highlights: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at"],
+  glosses: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at"],
+  briefs: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at"],
+  progress: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at"],
+  settings: ["reader_id", "user_id", "id", "article_id", "data", "deleted", "updated_at"],
+  covers: ["reader_id", "user_id", "id", "jpeg"],
+} as const;
+
+/** Every synced table, and the columns it is missing. Empty means a push can land. */
+export async function schemaGaps(sql: Sql = db()): Promise<Record<string, string[]>> {
+  const rows = (await sql.query(
+    `select table_name, column_name from information_schema.columns where table_schema = 'public'`
+  )) as { table_name: string; column_name: string }[];
+  const have = new Map<string, Set<string>>();
+  for (const r of rows) {
+    if (!have.has(r.table_name)) have.set(r.table_name, new Set());
+    have.get(r.table_name)!.add(r.column_name);
+  }
+  const gaps: Record<string, string[]> = {};
+  for (const [table, wanted] of Object.entries(SYNC_COLUMNS)) {
+    const present = have.get(table);
+    const missing = present ? wanted.filter((c) => !present.has(c)) : [...wanted];
+    if (missing.length) gaps[table] = missing;
+  }
+  return gaps;
+}
+
 /* ---------- readers: the anonymous UUID and the account that claims it ---------- */
 
 /**

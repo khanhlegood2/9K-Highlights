@@ -148,6 +148,11 @@ create index if not exists readers_user on readers (user_id);
 -- lib/db.ts infers. Every statement is idempotent, and written out one table at a
 -- time on purpose: scripts/vercel-build.mjs splits this file on semicolons, so a
 -- do-block would be torn apart before Postgres saw it.
+-- `doc` is the text itself, added after the first databases were made. It has to be
+-- an alter of its own: `create table if not exists` does not touch a table that is
+-- already there, so a column written into that statement reaches a new database and
+-- never an old one — and a push that names it fails on every write, not once.
+alter table articles add column if not exists doc jsonb;
 alter table articles add column if not exists reader_id text;
 update articles set reader_id = user_id where reader_id is null;
 alter table articles alter column reader_id set not null;
