@@ -1,39 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Link2, Loader2 } from "lucide-react";
-import { normalizeUrl } from "@/lib/links";
+import { ArrowRight, Link2, Loader2, Library as LibraryIcon, Plus } from "lucide-react";
 import { CLASSICS, classicCover } from "@/lib/classics";
-import { importFromUrl, keep } from "@/lib/import";
-import { useStore } from "@/lib/store";
+import { useClassics } from "./classics-progress";
 import type { AddTab } from "./AddPanel";
 import { MarkStack } from "./AgentMarks";
 
+/** Where the big cards give way to a quiet row: about a shelf's width of texts. */
+const QUIET_AT = 6;
+
 /**
- * Under a shelf that is still nearly empty: three ways to fill it. A dozen
- * classics in one click, links of your own, or an agent that shelves for you.
+ * Three ways to fill the shelf: a dozen classics in one click, links of your own,
+ * or an agent that shelves for you.
+ *
+ * It used to disappear once six texts were on the shelf, which meant a reader who
+ * shelved the classics never saw it again. It is always here now — big cards
+ * while the shelf is nearly empty, one quiet row of three afterwards.
  */
 export function Starter({ count, signedIn, onAdd }: { count: number; signedIn: boolean; onAdd: (tab: AddTab) => void }) {
-  const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
-  const [failed, setFailed] = useState(0);
+  const { done, total } = useClassics();
+  const quiet = count >= QUIET_AT;
 
-  const shelveClassics = async () => {
-    const have = new Set(useStore.getState().library.map((x) => (x.sourceUrl ? normalizeUrl(x.sourceUrl) : "")));
-    const todo = CLASSICS.filter((c) => !have.has(normalizeUrl(c.url)));
-    if (!todo.length) return;
-    setBusy({ done: 0, total: todo.length });
-    setFailed(0);
-    const next = async () => {
-      for (let c = todo.shift(); c; c = todo.shift()) {
-        const r = await importFromUrl(c.url);
-        const err = r.ok ? await keep({ ...r.article, title: c.title, author: c.author, published: String(c.year) }, undefined, { topic: c.topic, cover: classicCover(c) }) : r.error;
-        if (err) setFailed((n) => n + 1);
-        setBusy((b) => b && { ...b, done: b.done + 1 });
-      }
-    };
-    await Promise.all([next(), next(), next()]);
-    setBusy(null);
-  };
+  if (quiet)
+    return (
+      <section className="starter is-quiet" aria-label="Add to your library">
+        <button type="button" className="starter-nudge" onClick={() => onAdd("classics")}>
+          <LibraryIcon size={15} /> Classics <span className="starter-note">{done}/{total}</span>
+        </button>
+        <button type="button" className="starter-nudge" onClick={() => onAdd("links")}>
+          <Link2 size={15} /> Paste links
+        </button>
+        <button type="button" className="starter-nudge" onClick={() => onAdd("agent")}>
+          <MarkStack size={15} /> Connect an agent
+        </button>
+        <button type="button" className="starter-nudge is-add" onClick={() => onAdd("links")}>
+          <Plus size={15} /> Add
+        </button>
+      </section>
+    );
 
   return (
     <section className="starter" aria-label="Fill your library">
@@ -45,20 +49,17 @@ export function Starter({ count, signedIn, onAdd }: { count: number; signedIn: b
           ))}
         </div>
         <div className="min-w-0">
-          <p className="starter-title">{count ? "Add a few classics" : "Start with a few classics"}</p>
+          <p className="starter-title">{done ? `${done} of ${total} classics on your shelf` : "Start with a few classics"}</p>
           <p className="starter-body">A dozen essays people keep coming back to: Hamming, Feynman, Orwell, Graham, Wallace and more.</p>
-          <button type="button" onClick={shelveClassics} disabled={Boolean(busy)} className="starter-btn">
-            {busy ? (
+          <button type="button" onClick={() => onAdd("classics")} className="starter-btn">
+            {done < total ? (
               <>
-                <Loader2 size={15} className="animate-spin" /> Shelving {busy.done} of {busy.total}
+                Shelve {done ? `${total - done} more` : "them"} <ArrowRight size={15} />
               </>
             ) : (
-              <>
-                Shelve them <ArrowRight size={15} />
-              </>
+              <>See them <ArrowRight size={15} /></>
             )}
           </button>
-          {failed > 0 && !busy && <p className="mt-2 text-[12.5px] text-ink-3">{failed} couldn&apos;t be read in just now. Try again later.</p>}
         </div>
       </div>
       <button type="button" className="starter-card" onClick={() => onAdd("links")}>
