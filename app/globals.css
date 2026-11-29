@@ -1,11 +1,18 @@
 @import "tailwindcss";
-/* The fifty Game9K grounds, after the five in this file (see scripts/build-themes.mjs). */
+/* The fifty Game9K grounds, inlined here by postcss-import. They are unlayered,
+   the built-in grounds below are not: see the note on @layer base. */
 @import "./game9k-themes.css";
 
 /* ==========================================================================
    Gloss. A critical edition for anything you read.
    Paper, ink, a yellow highlighter for you and a vermilion pen for the model.
    ========================================================================== */
+
+/* The reader's own grounds live in the base layer, the Game9K presets outside
+   it in game9k-themes.css. A layered rule loses to an unlayered one regardless
+   of order or specificity, so a preset always paints over the five below,
+   including the shared :root. */
+@layer base {
 
 /* Light grounds. Each sets its own neutrals; the pen colour is layered on top. */
 :root,
@@ -136,7 +143,10 @@
   color-scheme: dark;
 }
 
-/* Pens: the colour the model writes in. One light and one dark tone each. */
+} /* end @layer base: the built-in grounds */
+
+/* Pens: the colour the model writes in. One light and one dark tone each.
+   Outside the layer, so the pens still apply on top of a Game9K ground. */
 :root,
 [data-pen="vermilion"] {
   --pen-l: #c1401b;
