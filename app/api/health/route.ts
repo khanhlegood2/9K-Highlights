@@ -32,7 +32,9 @@ export async function GET(req: Request) {
   // Everything but web search is needed for the app to work at all.
   const ready = database.ok && services.clerk.ok && services.together.ok;
   if ((req.headers.get("accept") ?? "").includes("text/html")) {
-    return new Response(page(ready, services), { status: ready ? 200 : 503, headers: { "content-type": "text/html; charset=utf-8" } });
+    // 200 for the page: the verdict is in the body, and a browser should still
+    // show the table rather than an error screen. JSON keeps 503 for monitors.
+    return new Response(page(ready, services), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   }
   return Response.json({ ready, services }, { status: ready ? 200 : 503 });
 }

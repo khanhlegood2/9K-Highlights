@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { db } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Health", robots: { index: false, follow: false } };
+
+/** The tables db/schema.sql creates. Reported so a half-migrated database is obvious. */
+const TABLES = ["articles", "highlights", "glosses", "briefs", "progress", "free_usage", "covers", "agent_tokens"] as const;
+
+type Check = { ok: boolean; detail?: string };
+
+/**
+ * The deploy's health as a plain page, for checking it from a browser or a phone.
+ * `/api/health` serves the same report as JSON, for scripts and monitors.
+ * No secret is ever shown, only whether it is set.
+ */
+export default async function Health() {
+  const checks: [string, Check][] = [
+    ["database", await checkDatabase()],
+    ["clerk", env("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") && env("CLERK_SECRET_KEY") ? { ok: true } : { ok: false, detail: "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY." }],
+    ["together", env("TOGETHER_API_KEY") ? { ok: true, detail: "Shared key present." } : { ok: false, detail: "Not set: readers can still answer with their own key." }],
+    ["search", env("EXA_API_KEY") ? { ok: true } : { ok: false, detail: "Optional." }],
+  ];
+  // Everything but web search is needed for the app to work for a visitor with no key of their own.
+  const ready = checks.slice(0, 3).every(([, c]) => c.ok);
+
+  return (
+    <main style={{ font: "15px/1.6 ui-monospace, monospace", maxWidth: "52rem", margin: "3rem auto", padding: "0 1rem" }}>
+      <h1 style={{ fontSize: "1.2rem" }}>Gloss health</h1>
+      <p style={{ fontSize: "1.1rem", color: ready ? "#1a7f37" : "#cf222e" }}>{ready ? "✓ ready" : "✗ not ready"}</p>
+      <table cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
+        <tbody>
+          {checks.map(([name, c]) => (
+            <tr key={name}>
+              <td>{name}</td>
+              <td style={{ color: c.ok ? "#1a7f37" : "#cf222e", fontWeight: 600 }}>{c.ok ? "✓" : "✗"}</td>
+              <td>{c.detail ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style={{ color: "#666", fontSize: ".85rem" }}>
+        No secret is shown, only whether it is set. <a href="/api/health">JSON</a>
+      </p>
+    </main>
+  );
+}
+
+function env(key: string): boolean {
+  return Boolean(process.env[key]?.trim());
+}
+
+async function checkDatabase(): Promise<Check> {
+  if (!process.env.DATABASE_URL) return { ok: false, detail: "DATABASE_URL is not set." };
+  try {
+    const rows = await db().query(
+      "select table_name from information_schema.tables where table_schema = 'public' and table_name = any($1::text[])",
+      [TABLES]
+    );
+    const found = rows.map((r) => String(r.table_name));
+    const missing = TABLES.filter((t) => !found.includes(t));
+    if (missing.length) return { ok: false, detail: `Connected, but missing tables: ${missing.join(", ")}.` };
+    return { ok: true, detail: `Connected. ${found.length} tables present.` };
+  } catch (e) {
+    return { ok: false, detail: e instanceof Error ? e.message : "The database did not answer." };
+  }
+}
