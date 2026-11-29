@@ -611,18 +611,16 @@ function ReaderInner({ article }: { article: Article }) {
               }}
               className="font-medium underline decoration-lens-mute underline-offset-4"
             >
-              Start over
+              {t(lang, "startOver")}
             </button>
           </Toast>
         )}
         {toast?.kind === "hint" && (
           <Toast onClose={dismissHint}>
             {window.matchMedia("(pointer: coarse)").matches ? (
-              <span>Select any passage to ask about it, explain it or highlight it.</span>
+              <span>{t(lang, "hintTouch")}</span>
             ) : (
-              <span>
-                Select any passage, then <span className="font-medium">just start typing</span> to ask about it.
-              </span>
+              <span>{t(lang, "hintKeys")}</span>
             )}
           </Toast>
         )}

@@ -144,6 +144,11 @@ const EN = {
   weighingClaims: "Weighing the key claims",
   checkingEvidence: "Checking them against the evidence",
   mappingSections: "Mapping the sections",
+  marginEmpty: "This area is for notes.",
+  marginEmptyHint: "Select any passage, then just start typing to ask.",
+  hintTouch: "Select any passage to ask about it, explain it or highlight it.",
+  hintKeys: "Select any passage, then just start typing to ask about it.",
+  startOver: "Start over",
   focusKeys: "Focus mode. Press F or Esc to leave.",
   focusTouch: "Focus mode. Scroll up for the menu.",
 } as const;
@@ -280,6 +285,11 @@ const VI: Dict = {
   weighingClaims: "Cân nhắc các luận điểm chính",
   checkingEvidence: "Đối chiếu với bằng chứng",
   mappingSections: "Vẽ lại các phần",
+  marginEmpty: "Chỗ này để ghi chú.",
+  marginEmptyHint: "Chọn một đoạn bất kỳ, rồi cứ gõ để hỏi.",
+  hintTouch: "Chọn một đoạn bất kỳ để hỏi, giải thích hay tô sáng.",
+  hintKeys: "Chọn một đoạn bất kỳ, rồi cứ gõ để hỏi về nó.",
+  startOver: "Làm lại từ đầu",
   focusKeys: "Chế độ tập trung. Bấm F hoặc Esc để ra.",
   focusTouch: "Chế độ tập trung. Cuộn lên để mở menu.",
 };
