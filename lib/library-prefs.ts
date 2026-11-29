@@ -5,11 +5,13 @@ import { useSyncExternalStore } from "react";
 /**
  * The library's own preferences, kept apart from the reading settings.
  * `hiddenSamples`: the bundled samples taken off this device's shelf.
+ * `hidden`: everything else taken off it — a Bible volume stays off even
+ * though it opens at a different chapter the next time it is on the shelf.
  */
-export type LibraryPrefs = { paintedCovers: boolean; hiddenSamples: string[] };
+export type LibraryPrefs = { paintedCovers: boolean; hiddenSamples: string[]; hidden: string[] };
 
 const KEY = "gloss:library";
-const DEFAULTS: LibraryPrefs = { paintedCovers: false, hiddenSamples: [] };
+const DEFAULTS: LibraryPrefs = { paintedCovers: false, hiddenSamples: [], hidden: [] };
 const listeners = new Set<() => void>();
 let cache: LibraryPrefs | null = null;
 
@@ -35,6 +37,12 @@ export function setLibraryPrefs(p: Partial<LibraryPrefs>) {
 export function hideSample(id: string) {
   const hidden = read().hiddenSamples;
   if (!hidden.includes(id)) setLibraryPrefs({ hiddenSamples: [...hidden, id] });
+}
+
+/** Take anything else off the shelf, by the key that outlives its id: see `Book.stable`. */
+export function hideBook(key: string) {
+  const hidden = read().hidden;
+  if (!hidden.includes(key)) setLibraryPrefs({ hidden: [...hidden, key] });
 }
 
 export function useLibraryPrefs(): LibraryPrefs {

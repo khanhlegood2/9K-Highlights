@@ -9,8 +9,10 @@ import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
 import { SAMPLE_SHELF } from "@/lib/classics";
 import { SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
-import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
+import { hideBook, hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
+import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
+import { scriptureSpine, scriptureKey } from "@/lib/scripture-shelf";
 import { applySettings } from "@/lib/settings";
 import { backfill } from "@/lib/shelving";
 import { fill, t } from "@/lib/strings";
@@ -37,6 +39,9 @@ const SORT_LABEL: Record<Sort, (lang: Lang) => string> = {
 };
 
 const SEEN_KEY = "gloss:library-seen";
+
+/** Where the reader's bookmark sits in the canon, as the chapter page leaves it. */
+type Bookmark = { usfm: string; chapter: number };
 /** Samples stay on the shelf until it has this many texts of your own, or for good once opened, unless taken off. */
 const SAMPLES_UNTIL = 6;
 
@@ -47,7 +52,7 @@ const SAMPLES_UNTIL = 6;
  * hands, and from there into the reader. New texts, yours or your agent's,
  * drop onto the shelf as they arrive.
  */
-export function Library() {
+export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   const router = useRouter();
   const { user, isSignedIn } = useUser();
   const lang = useLang();
@@ -70,6 +75,7 @@ export function Library() {
   const [adding, setAdding] = useState<AddTab | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   const [leaving, setLeaving] = useState(false);
+  const [bookmark, setBookmark] = useState<Bookmark | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const known = useRef<Set<string> | null>(null);
   const [lastSeen, setLastSeen] = useState(0);
@@ -81,6 +87,18 @@ export function Library() {
       setLastSeen(Number(localStorage.getItem(SEEN_KEY)) || 0);
       localStorage.setItem(SEEN_KEY, String(Date.now()));
     } catch {}
+    // The canon's volumes open where the reader left off: one bookmark, in
+    // lib/scripture.ts, kept by the chapter page whenever a chapter is opened.
+    const bookmarked = () => {
+      try {
+        const at = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null") as Bookmark | null;
+        setBookmark(at && at.usfm && at.chapter ? at : null);
+      } catch {}
+    };
+    bookmarked();
+    // Coming back to this tab, after reading elsewhere: the bookmark moved.
+    window.addEventListener("focus", bookmarked);
+    return () => window.removeEventListener("focus", bookmarked);
   }, [hydrate]);
 
   const [wave, setWave] = useState<Wave | null>(null);
@@ -186,10 +204,27 @@ export function Library() {
       agent: false,
       sample: true,
     }));
-    return [...mine, ...samples];
+    // The canon: one volume per book, in order, each opening where its bookmark
+    // sits. Only where the scripture files were built into this copy.
+    const hidden = new Set(prefs.hidden);
+    const scripture: Book[] = (toc?.books ?? [])
+      .filter((b) => !hidden.has(scriptureKey(b.usfm)))
+      .map((b) => {
+        const spine = scriptureSpine(b, lang);
+        const at = bookmark && bookmark.usfm === b.usfm ? Math.min(Math.max(1, bookmark.chapter), b.chapters.length) : 1;
+        const id = at === 1 ? spine.id : chapterId(b.usfm, at);
+        const p = hydrated ? progress[id] : undefined;
+        return {
+          ...spine,
+          id,
+          pct: p?.pct ?? 0,
+          highlights: hydrated ? (highlights[id] ?? []).length : 0,
+        };
+      });
+    return [...mine, ...samples, ...scripture];
     // `own.length` is derived from `library`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [library, progress, highlights, hydrated, prefs.hiddenSamples]);
+  }, [library, progress, highlights, hydrated, prefs.hiddenSamples, prefs.hidden, toc, lang, bookmark]);
 
   const sorted = useMemo(() => sortBooks(books, sort), [books, sort]);
 
@@ -204,7 +239,12 @@ export function Library() {
   const shown = useMemo(() => new Set(sorted.filter((b) => (!only || b.topic === only) && match(b)).map((b) => b.id)), [sorted, only, match]);
 
   const topics = useMemo(
-    () => TOPICS.map((t) => ({ topic: t, books: books.filter((b) => b.topic === t.key).sort((a, b) => b.added - a.added) })).filter((x) => x.books.length),
+    () =>
+      TOPICS.map((t) => ({
+        topic: t,
+        // The canon keeps its order here too, not the order books were added.
+        books: books.filter((b) => b.topic === t.key).sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0) || b.added - a.added),
+      })).filter((x) => x.books.length),
     [books]
   );
 
@@ -256,7 +296,16 @@ export function Library() {
   const first = user?.firstName;
   const owner = user?.fullName || first || "A Game9K reader";
   const T = topic ? TOPIC[topic] : null;
-  const topicBooks = useMemo(() => (topic ? books.filter((b) => b.topic === topic).sort((a, b) => b.added - a.added).filter(match) : []), [topic, books, match]);
+  const topicBooks = useMemo(
+    () =>
+      topic
+        ? books
+            .filter((b) => b.topic === topic)
+            .sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0) || b.added - a.added)
+            .filter(match)
+        : [],
+    [topic, books, match]
+  );
   const screen = topic ? `topic-${topic}` : view;
 
   const searchBox = (
@@ -414,7 +463,12 @@ export function Library() {
                 {/* Always here, not only while the shelf is nearly empty: a reader who
                     shelves the classics still needs a way back to the other two doors. */}
                 {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
-                {hydrated && <p className="lib-hint">{t(lang, "shelfHint")}</p>}
+                {hydrated && (
+                  <p className="lib-hint">
+                    {t(lang, "shelfHint")}
+                    {toc && <> {t(lang, "scriptureShelfHint")}</>}
+                  </p>
+                )}
               </>
             ) : (
               <>
@@ -437,6 +491,7 @@ export function Library() {
           onShelve={(b, patch) => shelveItem(b.id, patch)}
           onRemove={(b) => {
             setOpen(null);
+            if (b.stable) return hideBook(b.stable);
             if (b.sample) return hideSample(b.id);
             removeFromLibrary(b.id);
             void forgetCover(b.id);

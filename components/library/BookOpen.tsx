@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, PencilLine, Star, Trash2 } from "lucide-react";
 import { fmtMinutes, hash, hostOf, lookOf, tagsOf, TOPIC, TOPICS, type Book, type TopicKey } from "@/lib/library";
+import { t as tr } from "@/lib/strings";
+import { useLang } from "@/lib/store";
 import { Cover, Glyph, Spine } from "./Book";
 
 export type Origin = { el: HTMLElement; kind: "spine" | "cover" };
@@ -74,6 +76,10 @@ export function BookOpen({
   onShelve: (b: Book, patch: { topic?: TopicKey; favorite?: boolean; title?: string }) => void;
   onRemove: (b: Book) => void;
 }) {
+  const lang = useLang();
+  // A volume of the canon is bundled, but it is not a sample of a book: it says
+  // so, rather than "a sample from Game9K", which is what a sampler would call it.
+  const canon = book.stable?.startsWith("scripture:") ?? false;
   const [g] = useState(() => measure(book));
   const [phase, setPhase] = useState<"in" | "open" | "out" | "leaving">("in");
   const [renaming, setRenaming] = useState(false);
@@ -199,12 +205,19 @@ export function BookOpen({
               <div className="ob-page-in scroll-thin">
                 <div className="ob-kicker">
                   {/* The topic it is shelved under, and the way to move it: one chip. */}
-                  <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip="Move to another topic">
+                  <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : "Move to another topic"}>
                     <Glyph k={t.key} size={15} />
                     <span>{t.name}</span>
                     <ChevronDown size={13} strokeWidth={2.2} className="ob-chip-caret" aria-hidden />
-                    <select value={book.topic} onChange={(e) => onShelve(book, { topic: e.target.value as TopicKey })} aria-label="Topic">
-                      {TOPICS.map((x) => (
+                    <select
+                      value={book.topic}
+                      onChange={(e) => onShelve(book, { topic: e.target.value as TopicKey })}
+                      aria-label="Topic"
+                      // The canon is one work in 66 volumes: a volume of it is not
+                      // moved off the Scripture shelf, it is opened or put back.
+                      disabled={canon}
+                    >
+                      {TOPICS.filter((x) => !canon || x.key !== "scripture").map((x) => (
                         <option key={x.key} value={x.key}>
                           {x.name}
                         </option>
@@ -230,8 +243,8 @@ export function BookOpen({
                     <button
                       type="button"
                       className="ob-icon"
-                      aria-label={book.sample ? "Remove this sample" : "Remove from the library"}
-                      data-tip={book.sample ? "Remove this sample" : "Remove from the library"}
+                      aria-label={book.sample ? (canon ? "Take this book off the shelf" : "Remove this sample") : "Remove from the library"}
+                      data-tip={book.sample ? (canon ? "Take this book off the shelf" : "Remove this sample") : "Remove from the library"}
                       onClick={() => onRemove(book)}
                     >
                       <Trash2 size={14} />
@@ -275,7 +288,7 @@ export function BookOpen({
                         <Glyph k="agent" size={15} /> Shelved by your agent
                       </span>
                     )}
-                    {book.sample && <span className="is-word">a sample from Game9K</span>}
+                    {book.sample && <span className="is-word">{canon ? tr(lang, "scriptureExLibris") : "a sample from Game9K"}</span>}
                     {book.tags.map((x) => (
                       <span key={x} className="is-word">
                         {x}
@@ -283,18 +296,29 @@ export function BookOpen({
                     ))}
                   </p>
                 )}
-                <div className="ob-progress">
-                  <span className="ob-bar" aria-hidden>
-                    <span style={{ width: `${Math.round(book.pct * 100)}%` }} />
-                  </span>
-                  <span>
-                    {book.pct >= 1 ? "Read" : reading ? `${Math.round(book.pct * 100)}% read` : "Not started"}
-                    {book.highlights > 0 && ` · ${book.highlights} highlight${book.highlights === 1 ? "" : "s"}`}
-                  </span>
-                </div>
+                {canon ? (
+                  /* A whole book, not a text to finish: how much of it there is,
+                     and how many verses in it are marked. */
+                  <div className="ob-progress">
+                    <span>
+                      {book.dek}
+                      {book.highlights > 0 && ` · ${book.highlights} highlight${book.highlights === 1 ? "" : "s"}`}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="ob-progress">
+                    <span className="ob-bar" aria-hidden>
+                      <span style={{ width: `${Math.round(book.pct * 100)}%` }} />
+                    </span>
+                    <span>
+                      {book.pct >= 1 ? "Read" : reading ? `${Math.round(book.pct * 100)}% read` : "Not started"}
+                      {book.highlights > 0 && ` · ${book.highlights} highlight${book.highlights === 1 ? "" : "s"}`}
+                    </span>
+                  </div>
+                )}
                 <div className="ob-actions">
                   <button ref={readRef} type="button" onClick={read} className="ob-read">
-                    {book.pct >= 1 ? "Read again" : reading ? "Continue reading" : "Start reading"}
+                    {canon ? (book.pct > 0 ? "Continue reading" : "Open the book") : book.pct >= 1 ? "Read again" : reading ? "Continue reading" : "Start reading"}
                     <ArrowRight size={16} />
                   </button>
                   <div className="ob-sub">
