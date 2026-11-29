@@ -53,13 +53,24 @@ the migration fails, which keeps the last good deployment serving.
 | `DATABASE_URL` | Neon (step 1) | for account sync and the free allowance |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk dashboard → API keys | **yes**, the app cannot render without it |
 | `CLERK_SECRET_KEY` | Clerk dashboard → API keys | **yes**, same |
-| `OPENROUTER_API_KEY` | openrouter.ai/keys | **answers**, on free models |
+| `OPENROUTER_API_KEY` | openrouter.ai/keys | **answers**, on free models (see below) |
 | `TOGETHER_API_KEY` | api.together.ai/settings/api-keys | optional: covers, read-aloud, scanned-PDF vision only |
 | `EXA_API_KEY` | exa.ai | optional, web search |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | plausible.io | optional, analytics (no script loads without it) |
 | `LLAMA_CLOUD_API_KEY` | llamacloud.ai | optional, careful PDF reading |
 
 Then redeploy (env changes only apply to a new deployment).
+
+### The free models, and why they are checked
+
+Answers use `nvidia/nemotron-3.5-lightning:free`, then
+`nvidia/nemotron-3.5-super-vl:free`, then `recursive/flint-v1.0:free`. On
+2026-11-29 the slugs this build first shipped (deepseek-chat-v3.1,
+llama-3.3-70b, mistral-small-3.2) were still listed in OpenRouter's catalog at
+price 0 and all returned `404 unavailable for free`. The catalog is not proof.
+
+`/health?probe=1` sends a one-token request to each model the build uses, so a
+retired slug shows up before a reader meets it. Check it after any model change.
 
 ## 4. Prove it works
 
