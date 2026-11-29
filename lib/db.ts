@@ -371,13 +371,103 @@ export async function publishNote(p: {
   return p.slug;
 }
 
-/** Take a note down. The row stays, revoked, so a link that was shared stops working but is not reused. */
-export async function unpublishNote(userId: string, slug: string): Promise<void> {
-  await db().query("update publications set revoked = true, updated_at = now() where slug = $1 and user_id = $2", [slug, userId]);
+/**
+ * Whether this reader is the one who published a note.
+ *
+ * The publisher's device owns it, and so does the account that published it on a
+ * device — the same two names `claimReader` keeps together. Anything that changes
+ * a public note (taking it down, replacing what it says) asks this first.
+ */
+export async function ownsPublication(
+  slug: string,
+  r: { readerId: string; userId: string | null }
+): Promise<{ readerId: string; userId: string } | null> {
+  const rows = (await db().query(
+    "select reader_id, user_id from publications where slug = $1 and not revoked",
+    [slug]
+  )) as { reader_id: string; user_id: string }[];
+  if (!rows.length) return null;
+  const owner = rows[0];
+  const byDevice = !!r.readerId && owner.reader_id === r.readerId;
+  const byAccount = !!r.userId && owner.user_id === r.userId;
+  return byDevice || byAccount ? { readerId: owner.reader_id, userId: owner.user_id } : null;
 }
 
-/** The live publications a reader owns for one text, so the notes can show their toggle. */
-export async function publicationsFor(userId: string, articleId: string): Promise<{ kind: string; sourceId: string; slug: string }[]> {
+/**
+ * Publish again under an existing link, keeping the link.
+ *
+ * This is the one that makes the switch trustworthy: an already-public note that
+ * is edited (a follow-up asked, an answer retried) would otherwise still advertise
+ * words its public page no longer shows. The link stays, the words catch up.
+ */
+export async function republishNote(slug: string, p: { title?: string; author?: string; snapshot: unknown }): Promise<void> {
+  await db().query(
+    `update publications set
+       title = coalesce($2, title), author = coalesce($3, author), snapshot = $4, updated_at = now()
+     where slug = $1 and not revoked`,
+    [slug, p.title ?? null, p.author ?? null, JSON.stringify(p.snapshot)]
+  );
+}
+
+/** Take a note down. The row stays, revoked, so a link that was shared stops working but is not reused. */
+export async function unpublishNote(slug: string, r: { readerId: string; userId: string | null }): Promise<boolean> {
+  const rows = (await db().query(
+    `update publications set revoked = true, updated_at = now()
+     where slug = $1 and not revoked and (reader_id = $2 or ($3::text is not null and user_id = $3))
+     returning slug`,
+    [slug, r.readerId, r.userId]
+  )) as { slug: string }[];
+  return rows.length > 0;
+}
+
+/**
+ * The live publications on one text, so the margin can show which notes are already
+ * public.
+ *
+ * Every live publication of the text, not only the caller's. A reader has to be
+ * able to see and open what other people published about the paragraph they are
+ * reading — that is the whole point of publishing — and the three fields here are
+ * public by definition: kind, the note's own id, and its link. Note bodies are not
+ * included, so a page with twenty notes on it never carries twenty answers.
+ */
+export type SharedItem = {
+  kind: string;
+  sourceId: string;
+  slug: string;
+  /** Absent on the item the margin adds itself the moment a note is published. */
+  author?: string;
+  createdAt?: string;
+  /** The first words of the note, in its reader's own words. Never the answer. */
+  excerpt?: string;
+};
+
+export async function publicationsFor(articleId: string): Promise<SharedItem[]> {
+  // The first line of each note, so the text's own page can list what readers have
+  // published without carrying the notes themselves: a question, else the passage,
+  // else the first thing they wrote.
+  const rows = (await db().query(
+    `select kind, source_id, slug, author, created_at,
+       left(coalesce(nullif(snapshot->>'question', ''), nullif(snapshot->>'quote', ''), nullif(snapshot->>'text', ''), title), 120) as excerpt
+     from publications
+     where article_id = $1 and not revoked
+     order by created_at desc limit 200`,
+    [articleId]
+  )) as { kind: string; source_id: string; slug: string; author: string; created_at: string; excerpt: string }[];
+  return rows.map((r) => ({
+    kind: r.kind,
+    sourceId: r.source_id,
+    slug: r.slug,
+    author: r.author,
+    createdAt: new Date(r.created_at).toISOString(),
+    excerpt: r.excerpt ?? "",
+  }));
+}
+
+/**
+ * One reader's own live publications on a text — the same three fields, read back
+ * under a named owner. Kept for the case where the caller wants only its own.
+ */
+export async function publicationsOfOwner(userId: string, articleId: string): Promise<{ kind: string; sourceId: string; slug: string }[]> {
   const rows = (await db().query(
     "select kind, source_id, slug from publications where user_id = $1 and article_id = $2 and not revoked",
     [userId, articleId]
@@ -390,10 +480,20 @@ const PUB_COLUMNS = (viewer: string | null) => `
   (select count(*) from publication_likes l where l.slug = p.slug) as likes,
   exists(select 1 from publication_likes l where l.slug = p.slug and l.reader_id = $1) as liked,
   (select count(*) from publication_comments c where c.slug = p.slug and not c.deleted) as comments,
-  ($2::text is not null and p.user_id = $2) as mine`;
+  ($1::text <> '' and (p.reader_id = $1 or ($2::text is not null and p.user_id = $2))) as mine`;
+
+/**
+ * The columns a publication is read with, for any viewer.
+ *
+ * One definition, used to read a note, a list of notes, and the writer's own copy
+ * of notes. `mine` is the only field that depends on the viewer, and it says
+ * "the caller may edit this": either they published it, or they are signed in to
+ * the account that did.
+ */
+export type PubViewer = { readerId: string; userId: string | null } | null;
 
 /** One published note by its public slug, or null. No account is needed to ask. */
-export async function getPublication(slug: string, viewer: { readerId: string; userId: string | null } | null): Promise<Publication | null> {
+export async function getPublication(slug: string, viewer: PubViewer): Promise<Publication | null> {
   const rows = (await db().query(
     `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p where p.slug = $3 and not p.revoked`,
     [viewer?.readerId ?? "", viewer?.userId ?? null, slug]
@@ -402,7 +502,7 @@ export async function getPublication(slug: string, viewer: { readerId: string; u
 }
 
 /** What has been published lately, newest first. The reader is only used for "mine" and "liked". */
-export async function recentPublications(viewer: { readerId: string; userId: string | null } | null, limit = 30): Promise<Publication[]> {
+export async function recentPublications(viewer: PubViewer, limit = 30): Promise<Publication[]> {
   const rows = (await db().query(
     `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p
      where not p.revoked order by p.created_at desc limit $3`,
@@ -412,7 +512,7 @@ export async function recentPublications(viewer: { readerId: string; userId: str
 }
 
 /** Every live publication of one text, for the reader who is reading it. */
-export async function publicationsOfArticle(articleId: string, viewer: { readerId: string; userId: string | null } | null): Promise<Publication[]> {
+export async function publicationsOfArticle(articleId: string, viewer: PubViewer): Promise<Publication[]> {
   const rows = (await db().query(
     `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p
      where not p.revoked and p.article_id = $3 order by p.created_at desc limit 100`,

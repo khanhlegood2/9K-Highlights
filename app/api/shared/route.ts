@@ -1,4 +1,4 @@
-import { publicationsFor, publishNote, publicationSlug, unpublishNote } from "@/lib/db";
+import { ownsPublication, publicationsFor, publishNote, publicationSlug, republishNote, unpublishNote } from "@/lib/db";
 import { claimedReader } from "@/lib/reader";
 import { allow, clientId } from "@/lib/ratelimit";
 
@@ -25,12 +25,12 @@ const cap = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : 
  * on it does not carry twenty answers over the wire to draw twenty locks.
  */
 export async function GET(req: Request) {
-  const reader = await claimedReader(req);
-  if (!reader) return Response.json({ notes: [] }, { headers: { "cache-control": "no-store" } });
   const articleId = new URL(req.url).searchParams.get("article") ?? "";
-  const notes = articleId
-    ? await publicationsFor(reader.userId ?? "", articleId.slice(0, 120)).catch(() => [])
-    : [];
+  // Which notes on this text are public is public information: a reader must see
+  // the ones they just published after a reload, and the ones someone else did.
+  // No claim is made here, so a broken session cannot empty the list and leave
+  // every switch reading "Private" over a note that has a live link.
+  const notes = articleId ? await publicationsFor(articleId.slice(0, 120)).catch(() => []) : [];
   return Response.json({ notes }, { headers: { "cache-control": "no-store" } });
 }
 
@@ -69,6 +69,8 @@ export async function POST(req: Request) {
     title?: string;
     note?: Note;
     unpublish?: string;
+    /** The note's existing public link, when this is an edit rather than a first publish. */
+    slug?: string;
   };
   try {
     body = await req.json();
@@ -78,7 +80,8 @@ export async function POST(req: Request) {
 
   // Take down: the slug is the reader's own, and unpublishNote checks the owner.
   if (typeof body.unpublish === "string" && body.unpublish) {
-    await unpublishNote(reader.userId, body.unpublish.slice(0, 40));
+    const gone = await unpublishNote(body.unpublish.slice(0, 40), reader);
+    if (!gone) return Response.json({ error: "That note is not yours to take down." }, { status: 403 });
     return Response.json({ ok: true, slug: null });
   }
 
@@ -116,6 +119,16 @@ export async function POST(req: Request) {
   // and a lookup that fails leaves the note under a neutral byline, never under
   // whatever the body asked for.
   const author = await accountName(reader.userId);
+
+  // Already published? Then this is an edit, and the public page must follow it —
+  // under the same link. Without this, a note people were sent keeps showing words
+  // its reader has since replaced, or a follow-up they asked afterwards.
+  const editing = typeof body.slug === "string" && body.slug ? body.slug.slice(0, 40) : "";
+  if (editing && (await ownsPublication(editing, reader))) {
+    await republishNote(editing, { title, author, snapshot });
+    return Response.json({ ok: true, slug: editing, updated: true });
+  }
+
   const slug = await publishNote({
     readerId: reader.readerId,
     userId: reader.userId,
