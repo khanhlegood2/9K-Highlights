@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, PencilLine, Star, Trash2 } from "lucide-react";
 import { fmtMinutes, hash, hostOf, lookOf, tagsOf, TOPIC, TOPICS, type Book, type TopicKey } from "@/lib/library";
 import { t as tr } from "@/lib/strings";
+import { topicName } from "@/lib/library-words";
 import { useLang } from "@/lib/store";
 import { Cover, Glyph, Spine } from "./Book";
 
@@ -207,7 +208,7 @@ export function BookOpen({
                   {/* The topic it is shelved under, and the way to move it: one chip. */}
                   <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : "Move to another topic"}>
                     <Glyph k={t.key} size={15} />
-                    <span>{t.name}</span>
+                    <span>{topicName(t, lang)}</span>
                     <ChevronDown size={13} strokeWidth={2.2} className="ob-chip-caret" aria-hidden />
                     <select
                       value={book.topic}

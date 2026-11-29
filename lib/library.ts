@@ -119,6 +119,8 @@ export type Book = {
    * id (taken off the shelf, "exactly this book") are kept by this instead.
    */
   stable?: string;
+  /** What a narrow spine calls the author when the whole name will not fit: "St" for Sáng-thế Ký. */
+  short?: string;
 };
 
 /* ---------- looks ---------- */
@@ -264,12 +266,14 @@ export function groupOf(b: Book, sort: Sort): { key: string; label: string; icon
 export type TagKey = "favorite" | "reading" | "finished" | "quick" | "long" | "agent";
 
 export const TAGS: { key: TagKey; label: string; test: (b: Book) => boolean }[] = [
-  { key: "reading", label: "Reading now", test: (b) => b.pct > 0 && b.pct < 1 },
-  { key: "favorite", label: "Favourites", test: (b) => b.favorite },
-  { key: "finished", label: "Finished", test: (b) => b.pct >= 1 },
-  { key: "quick", label: "Under 10 min", test: (b) => b.minutes < 10 },
-  { key: "long", label: "Long reads", test: (b) => b.minutes >= 45 },
-  { key: "agent", label: "From your agent", test: (b) => b.agent },
+  // The canon is one work in 66 volumes, not 66 texts to finish, so it is on no
+  // status tag: counting it would make "Long reads" mean "the Old Testament".
+  { key: "reading", label: "Reading now", test: (b) => !isScripture(b) && b.pct > 0 && b.pct < 1 },
+  { key: "favorite", label: "Favourites", test: (b) => !isScripture(b) && b.favorite },
+  { key: "finished", label: "Finished", test: (b) => !isScripture(b) && b.pct >= 1 },
+  { key: "quick", label: "Under 10 min", test: (b) => !isScripture(b) && b.minutes < 10 },
+  { key: "long", label: "Long reads", test: (b) => !isScripture(b) && b.minutes >= 45 },
+  { key: "agent", label: "From your agent", test: (b) => !isScripture(b) && b.agent },
 ];
 
 export const tagsOf = (b: Book) => TAGS.filter((t) => t.key !== "agent" && t.test(b));

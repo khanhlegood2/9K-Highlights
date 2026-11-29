@@ -17,7 +17,7 @@ export const Spine = memo(function Spine({ book, look = lookOf(book) }: { book: 
   const { w, h, color, fg, style } = look;
   const t = TOPIC[book.topic];
   const wide = w >= 52;
-  const by = lastName(book.author);
+  const by = book.short ?? lastName(book.author);
   // The author across the foot, as large as fits; on a spine too slim for the
   // whole name, it runs down after the title instead of being cut off.
   const bySize = Math.min(11, w * 0.22, (w - 12) / Math.max(1, by.length * 0.56));

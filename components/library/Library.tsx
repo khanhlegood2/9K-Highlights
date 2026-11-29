@@ -8,7 +8,7 @@ import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
 import { SAMPLE_SHELF } from "@/lib/classics";
-import { SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
+import { isScripture, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideBook, hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
 import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
@@ -249,13 +249,16 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   );
 
   const stats = useMemo(() => {
-    const mins = books.reduce((n, b) => n + b.minutes, 0);
+    // The canon stands at the end of the shelf but is not "your texts": counting
+    // its 66 volumes would turn a shelf of three essays into 69 texts and 33 hours.
+    const own = books.filter((b) => !isScripture(b));
+    const mins = own.reduce((n, b) => n + b.minutes, 0);
     return {
-      count: books.length,
-      topics: topics.filter((t) => t.topic.key !== "unsorted").length,
+      count: own.length,
+      topics: topics.filter((t) => t.topic.key !== "unsorted" && t.topic.key !== "scripture").length,
       hours: Math.max(1, Math.round(mins / 60)),
-      reading: books.filter((b) => b.pct > 0 && b.pct < 1).length,
-      read: books.filter((b) => b.pct >= 1).length,
+      reading: own.filter((b) => b.pct > 0 && b.pct < 1).length,
+      read: own.filter((b) => b.pct >= 1).length,
     };
   }, [books, topics]);
 
