@@ -84,7 +84,16 @@ export type ChatMessage =
   | { role: "tool"; content: string; tool_call_id: string };
 
 type Chunk = {
-  choices?: { delta?: { content?: string; reasoning_content?: string; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[];
+  choices?: {
+    delta?: {
+      content?: string | null;
+      /** DeepSeek-style hosts use this. */
+      reasoning_content?: string;
+      /** OpenRouter uses this; can be a string or a list of detail parts. */
+      reasoning?: string | { type?: string; text?: string }[];
+      tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[];
+    };
+  }[];
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
@@ -164,7 +173,11 @@ export async function* streamChat(req: {
           stream_options: { include_usage: true },
           temperature: req.temperature ?? 0.4,
           max_tokens: req.maxTokens ?? 900,
-          ...(provider === "together" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+          ...(provider === "together"
+            ? { chat_template_kwargs: { enable_thinking: false } }
+            : // A reasoning model spends max_tokens thinking and answers with nothing.
+              // Turning reasoning off is what makes a free reasoner usable here.
+              { reasoning: { enabled: false }, include_reasoning: false }),
           messages: req.messages,
           ...(req.tools ? { tools: req.tools, tool_choice: req.toolChoice ?? "auto" } : {}),
         }),
@@ -184,7 +197,13 @@ export async function* streamChat(req: {
 
     // The model answered: announce which one, since a fallback may differ from what was asked for.
     yield { type: "meta", model: model.label };
-    yield* readStream(res, key, model, req.signal);
+    const outcome = { empty: false };
+    yield* readStream(res, key, model, outcome, req.signal);
+    // Nothing written on the house key: the next model is a better answer than an empty card.
+    if (outcome.empty && !own && key !== plan[plan.length - 1]) {
+      lastError = { type: "error", text: `${model.label} wrote nothing; trying another free model.` };
+      continue;
+    }
     return;
   }
 
@@ -192,7 +211,14 @@ export async function* streamChat(req: {
 }
 
 /** Parse one OpenAI-compatible SSE stream into events. */
-async function* readStream(res: Response, key: ModelKey, model: ModelEntry, signal?: AbortSignal): AsyncGenerator<StreamEvent> {
+async function* readStream(
+  res: Response,
+  key: ModelKey,
+  model: ModelEntry,
+  /** Set when the model wrote nothing, so the caller can try the next one. */
+  outcome: { empty: boolean },
+  signal?: AbortSignal
+): AsyncGenerator<StreamEvent> {
   if (!res.body) {
     yield { type: "error", text: "The model sent no body." };
     return;
@@ -207,7 +233,16 @@ async function* readStream(res: Response, key: ModelKey, model: ModelEntry, sign
 
   const finish = (): StreamEvent => {
     if (calls[0]?.name) return { type: "tool", id: calls[0].id || "call_0", name: calls[0].name, args: calls[0].args };
-    return !sawContent && sawReasoning ? { type: "error", text: `${model.label} answered only in its reasoning. Try again.` } : { type: "done" };
+    if (sawContent) return { type: "done" };
+    // Nothing written is a failure, not an empty note: the reader would otherwise
+    // see a card with a receipt and no words, and no way to tell why.
+    outcome.empty = true;
+    return {
+      type: "error",
+      text: sawReasoning
+        ? `${model.label} spent its budget thinking and never wrote the answer.`
+        : `${model.label} returned an empty answer.`,
+    };
   };
 
   while (true) {
@@ -232,7 +267,7 @@ async function* readStream(res: Response, key: ModelKey, model: ModelEntry, sign
         continue;
       }
       const delta = chunk.choices?.[0]?.delta;
-      if (delta?.reasoning_content) sawReasoning = true;
+      if (delta?.reasoning_content || delta?.reasoning) sawReasoning = true;
       for (const tc of delta?.tool_calls ?? []) {
         const c = (calls[tc.index] ??= { id: "", name: "", args: "" });
         if (tc.id) c.id = tc.id;
