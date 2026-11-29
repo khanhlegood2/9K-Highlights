@@ -151,9 +151,10 @@ visit, and signing in claims that UUID rather than replacing it.**
   `db/schema.sql` migrates the old rows with `update … set reader_id = user_id`, one
   table at a time — **no `do $$ … $$` blocks**, because `scripts/vercel-build.mjs`
   splits the file on semicolons.
-- `components/account/SyncAgent.tsx` starts sync **signed out** (as `"anon"`) and
-  restarts it when the account changes, so the settings push in
-  `lib/settings-db.ts` works before sign-in too.
+- `components/account/SyncAgent.tsx` makes the id on the first visit and starts
+  the sync **only when signed in** — the rule is "a UUID always, sync at sign-in".
+  Nothing a reader does signed out is uploaded for them; it waits in IndexedDB and
+  goes up under the same UUID with the account's first sync.
 - An agent still reaches the shelf by the account's Clerk id (`shelfOf`,
   `shelveForUser`), which reads every reader id the account has claimed.
 
