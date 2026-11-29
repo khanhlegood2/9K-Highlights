@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPublication, commentsOf } from "@/lib/db";
-import { OG_IMAGE, SITE_URL } from "@/lib/brand";
+import { SITE_URL } from "@/lib/brand";
 import { Shell } from "./Shell";
 
 /**
@@ -45,9 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/p/${note.slug}`,
       publishedTime: note.createdAt,
       authors: [note.author],
-      images: [OG_IMAGE],
+      // No `images` here: the card is drawn per note by ./opengraph-image.tsx, and
+      // naming a picture here would replace it with the generic one. Twitter is told
+      // the same, and the file's card is discovered and filled in by Next.
     },
-    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
