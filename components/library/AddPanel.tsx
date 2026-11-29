@@ -82,7 +82,7 @@ export function AddButton({ onClick, compact }: { onClick: () => void; compact?:
       <MarkStack size={compact ? 22 : 26} />
       <span className="min-w-0 text-left">
         <span className="lib-add-title">Add articles</span>
-        {!compact && <span className="lib-add-sub">Connect an agent, or paste links</span>}
+        {!compact && <span className="lib-add-sub">Classics, links, or an agent</span>}
       </span>
       {!compact && (
         <span className="lib-add-plus" aria-hidden>
