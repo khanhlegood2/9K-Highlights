@@ -234,6 +234,45 @@ function ground(p) {
   };
 }
 
+/**
+ * A Game9K theme names its own heads. This reader cannot take every one of them:
+ * the Bible is read in Vietnamese and 33 of the catalog's 72 faces ship no
+ * Vietnamese subset, so those words would fall back to Times. A preset therefore
+ * keeps its *kind* of letter, and the kind is mapped onto a face that carries
+ * Vietnamese. Nine of the twelve classes are served whole; rounded-sans and
+ * pixel have no such face anywhere, and fall back to the page's own display face.
+ * The full reasoning, and the specimen the faces were chosen on, is in
+ * design/type-specimen.html and lib/theme-display.ts.
+ */
+const DISPLAY_FACE = {
+  "roman-serif":         { face: "vollkorn", weight: 600, tracking: "-0.015em" },
+  "high-contrast-serif": { face: "prata",    weight: 400, tracking: "-0.012em" },
+  "slab-serif":          { face: "bitter",   weight: 600, tracking: "-0.02em" },
+  "grotesk-sans":        { face: "hanken",   weight: 600, tracking: "-0.025em" },
+  "grotesk-heavy":       { face: "archivo",  weight: 700, tracking: "-0.03em" },
+  "geometric-sans":      { face: "manrope",  weight: 700, tracking: "-0.025em" },
+  "display-condensed":   { face: "oswald",   weight: 600, tracking: "-0.01em" },
+  "display-heavy":       { face: "archivo",  weight: 800, tracking: "-0.03em" },
+  "mono":                { face: "plexmono", weight: 500, tracking: "-0.02em" },
+  "blackletter":         { face: "grenze",   weight: 600, tracking: "0em" },
+  "rounded-sans":        { face: null,       weight: 600, tracking: "-0.025em" },
+  "pixel":               { face: null,       weight: 600, tracking: "-0.025em" },
+};
+
+/** The custom properties one preset's heads take. */
+const displayVars = (p) => {
+  const rule = DISPLAY_FACE[p.display?.class];
+  if (!rule) return {};
+  const vars = {
+    "--disp-weight": String(rule.weight),
+    "--disp-tracking": rule.tracking,
+  };
+  // No face named: the preset keeps the page's own display face, which is the
+  // honest outcome. lib/theme-display.ts says why on the page.
+  if (rule.face) vars["--font-display"] = `var(--nf-${rule.face})`;
+  return vars;
+};
+
 const slugOf = (p) => RENAMED[p.slug]?.key ?? p.slug;
 const built = presets.map((p) => ({ p, key: slugOf(p), g: ground(p) }));
 
@@ -247,7 +286,7 @@ const css = (vars, indent = "  ") =>
 const groundCss = built
   .map(
     ({ p, key, g }) =>
-      `/* ${RENAMED[p.slug]?.label ?? p.name}: ${p.genre}, ${p.band} paper. */\n[data-theme="${key}"] {\n${css(g.vars, "  ")}\n}\n\n/* Its accent as the default pen. The other three pens are the reader's, untouched. */\n[data-theme="${key}"][data-pen="vermilion"] {\n${css(g.pens, "  ")}\n}`
+      `/* ${RENAMED[p.slug]?.label ?? p.name}: ${p.genre}, ${p.band} paper.\n   Heads: ${p.display?.class ?? "—"} (${p.display?.face ?? "—"} in the catalog) -> ${DISPLAY_FACE[p.display?.class]?.face ?? "the page's own display face"}. */\n[data-theme="${key}"] {\n${css({ ...g.vars, ...displayVars(p) }, "  ")}\n}\n\n/* Its accent as the default pen. The other three pens are the reader's, untouched. */\n[data-theme="${key}"][data-pen="vermilion"] {\n${css(g.pens, "  ")}\n}`
   )
   .join("\n\n");
 
@@ -272,6 +311,12 @@ const presetsTs = `/**
  * Their paper and ink are kept, because that is what a theme is. The pen, the
  * lens and every neutral are derived for this reader by the script, so the
  * stylesheet keeps its own variable names.
+ *
+ * Their faces are not kept as strings. A Game9K theme names its own heads, but
+ * 33 of the catalog's 72 faces ship no Vietnamese subset, and the Bible is read
+ * in Vietnamese here. A preset keeps its *kind* of letter instead: the catalog's
+ * display class is mapped onto a face that carries Vietnamese, and that class
+ * is in the stylesheet along with the colours.
  */
 
 export type Preset = {
@@ -284,9 +329,39 @@ export type Preset = {
   bg: string;
   fg: string;
   pen: string;
-  /** The preset's own fonts, if this reader used them. It does not: see lib/settings.ts. */
+  /** The preset's own font URLs, as the catalog publishes them. This reader sets
+   *  none of them directly: a face must carry Vietnamese. displayClass is what
+   *  it uses instead, and lib/theme-display.ts maps the class onto a face. */
   fonts: string[];
+  /** The catalog's own header block: a display class and the face it names. */
+  displayClass: string;
+  displayFace: string;
 };
+
+/**
+ * The catalog's display classes, and the face each is set in here.
+ *
+ * A preset names its own heads, but 33 of the catalog's 72 faces ship no
+ * Vietnamese subset and the Bible is read in Vietnamese here. So a class maps
+ * onto a face that does — and nine of the twelve are served whole. The two with
+ * no face at all (rounded-sans, pixel) keep the page's own display face, which
+ * components/ui/ThemeGrid.tsx says in the settings rather than hides.
+ *
+ * Generated from the same table that writes the stylesheet, so the two cannot
+ * disagree. The reasoning and the specimen are in design/type-specimen.html.
+ */
+export type DisplayClass = ${Object.keys(DISPLAY_FACE).map((k) => JSON.stringify(k)).join("\n  | ")};
+
+export const CLASS_FACE: Record<DisplayClass, { face: string | null; weight: number; tracking: string }> = ${JSON.stringify(
+  DISPLAY_FACE,
+  null,
+  2
+).replace(/"(\w[\w-]*)":/g, '"$1":')};
+
+/** The classes no free face can serve in Vietnamese. */
+export const DEAD_CLASSES = new Set<DisplayClass>(
+  (Object.keys(CLASS_FACE) as DisplayClass[]).filter((c) => !CLASS_FACE[c].face)
+);
 
 export const PRESETS: Preset[] = ${JSON.stringify(
   built.map(({ p, key, g }) => ({
@@ -298,6 +373,8 @@ export const PRESETS: Preset[] = ${JSON.stringify(
     fg: g.swatch.fg,
     pen: g.swatch.pen,
     fonts: p.fontUrls,
+    displayClass: p.display?.class ?? "",
+    displayFace: p.display?.face ?? "",
   })),
   null,
   2

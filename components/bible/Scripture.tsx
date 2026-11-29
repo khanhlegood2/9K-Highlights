@@ -47,7 +47,7 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
           <span aria-hidden className="size-1.5 rounded-full bg-[var(--rubric)]" />
           {lang === "vi" ? "Kinh Thánh, 66 sách" : "Scripture, 66 books"}
         </p>
-        <h1 className="font-serif text-[clamp(2rem,4.4vw,3.1rem)] font-[380] leading-[1.05] tracking-[-0.022em] text-ink">
+        <h1 className="font-display text-[clamp(2rem,4.4vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
           {lang === "vi" ? "Đọc từng chương" : "Read a chapter at a time"}
         </h1>
         <p className="mt-4 max-w-[46rem] text-[15.5px] leading-relaxed text-ink-2">
@@ -84,7 +84,7 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
           ].map((group) =>
             group.books.length ? (
               <section key={group.title} className="mb-6">
-                <h2 className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-4">{group.title}</h2>
+                <h2 className="mb-2 text-[13px] font-semibold text-ink-3">{group.title}</h2>
                 <ul>
                   {group.books.map((b) => (
                     <li key={b.code}>
@@ -107,7 +107,7 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
         </nav>
 
         <section aria-live="polite">
-          <h2 className="mb-1 font-serif text-[26px] leading-tight text-ink">{lang === "vi" ? book.vi : book.en}</h2>
+          <h2 className="mb-1 font-display text-[26px] leading-tight text-ink">{lang === "vi" ? book.vi : book.en}</h2>
           <p className="mb-5 text-[13px] text-ink-3">
             {book.chapters.length} {lang === "vi" ? "chương" : "chapters"} · {(lang === "vi" ? book.verses.vi1926 : book.verses.enweb).toLocaleString("en-US")}{" "}
             {lang === "vi" ? "câu" : "verses"}

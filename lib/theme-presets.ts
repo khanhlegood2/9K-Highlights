@@ -8,6 +8,12 @@
  * Their paper and ink are kept, because that is what a theme is. The pen, the
  * lens and every neutral are derived for this reader by the script, so the
  * stylesheet keeps its own variable names.
+ *
+ * Their faces are not kept as strings. A Game9K theme names its own heads, but
+ * 33 of the catalog's 72 faces ship no Vietnamese subset, and the Bible is read
+ * in Vietnamese here. A preset keeps its *kind* of letter instead: the catalog's
+ * display class is mapped onto a face that carries Vietnamese, and that class
+ * is in the stylesheet along with the colours.
  */
 
 export type Preset = {
@@ -20,9 +26,107 @@ export type Preset = {
   bg: string;
   fg: string;
   pen: string;
-  /** The preset's own fonts, if this reader used them. It does not: see lib/settings.ts. */
+  /** The preset's own font URLs, as the catalog publishes them. This reader sets
+   *  none of them directly: a face must carry Vietnamese. displayClass is what
+   *  it uses instead, and lib/theme-display.ts maps the class onto a face. */
   fonts: string[];
+  /** The catalog's own header block: a display class and the face it names. */
+  displayClass: string;
+  displayFace: string;
 };
+
+/**
+ * The catalog's display classes, and the face each is set in here.
+ *
+ * A preset names its own heads, but 33 of the catalog's 72 faces ship no
+ * Vietnamese subset and the Bible is read in Vietnamese here. So a class maps
+ * onto a face that does — and nine of the twelve are served whole. The two with
+ * no face at all (rounded-sans, pixel) keep the page's own display face, which
+ * components/ui/ThemeGrid.tsx says in the settings rather than hides.
+ *
+ * Generated from the same table that writes the stylesheet, so the two cannot
+ * disagree. The reasoning and the specimen are in design/type-specimen.html.
+ */
+export type DisplayClass = "roman-serif"
+  | "high-contrast-serif"
+  | "slab-serif"
+  | "grotesk-sans"
+  | "grotesk-heavy"
+  | "geometric-sans"
+  | "display-condensed"
+  | "display-heavy"
+  | "mono"
+  | "blackletter"
+  | "rounded-sans"
+  | "pixel";
+
+export const CLASS_FACE: Record<DisplayClass, { face: string | null; weight: number; tracking: string }> = {
+  "roman-serif": {
+    "face": "vollkorn",
+    "weight": 600,
+    "tracking": "-0.015em"
+  },
+  "high-contrast-serif": {
+    "face": "prata",
+    "weight": 400,
+    "tracking": "-0.012em"
+  },
+  "slab-serif": {
+    "face": "bitter",
+    "weight": 600,
+    "tracking": "-0.02em"
+  },
+  "grotesk-sans": {
+    "face": "hanken",
+    "weight": 600,
+    "tracking": "-0.025em"
+  },
+  "grotesk-heavy": {
+    "face": "archivo",
+    "weight": 700,
+    "tracking": "-0.03em"
+  },
+  "geometric-sans": {
+    "face": "manrope",
+    "weight": 700,
+    "tracking": "-0.025em"
+  },
+  "display-condensed": {
+    "face": "oswald",
+    "weight": 600,
+    "tracking": "-0.01em"
+  },
+  "display-heavy": {
+    "face": "archivo",
+    "weight": 800,
+    "tracking": "-0.03em"
+  },
+  "mono": {
+    "face": "plexmono",
+    "weight": 500,
+    "tracking": "-0.02em"
+  },
+  "blackletter": {
+    "face": "grenze",
+    "weight": 600,
+    "tracking": "0em"
+  },
+  "rounded-sans": {
+    "face": null,
+    "weight": 600,
+    "tracking": "-0.025em"
+  },
+  "pixel": {
+    "face": null,
+    "weight": 600,
+    "tracking": "-0.025em"
+  }
+};
+
+/** The classes no free face can serve in Vietnamese. */
+export const DEAD_CLASSES = new Set<DisplayClass>(
+  (Object.keys(CLASS_FACE) as DisplayClass[]).filter((c) => !CLASS_FACE[c].face)
+);
 
 export const PRESETS: Preset[] = [
   {
@@ -35,7 +139,9 @@ export const PRESETS: Preset[] = [
     "pen": "#970d63",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Hanken Grotesk"
   },
   {
     "key": "arcade",
@@ -47,7 +153,9 @@ export const PRESETS: Preset[] = [
     "pen": "#f85200",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap"
-    ]
+    ],
+    "displayClass": "pixel",
+    "displayFace": "Silkscreen and Bungee"
   },
   {
     "key": "atelier",
@@ -60,7 +168,9 @@ export const PRESETS: Preset[] = [
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap",
       "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Sentient"
   },
   {
     "key": "bloom",
@@ -74,7 +184,9 @@ export const PRESETS: Preset[] = [
       "https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&display=swap",
       "https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Ranade"
   },
   {
     "key": "blueprint",
@@ -86,7 +198,9 @@ export const PRESETS: Preset[] = [
     "pen": "#eef6fd",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "geometric-sans",
+    "displayFace": "Chakra Petch"
   },
   {
     "key": "broadside",
@@ -98,7 +212,9 @@ export const PRESETS: Preset[] = [
     "pen": "#c12b09",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Six Caps"
   },
   {
     "key": "brutal",
@@ -110,7 +226,9 @@ export const PRESETS: Preset[] = [
     "pen": "#79720a",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700;900&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-heavy",
+    "displayFace": "Libre Franklin"
   },
   {
     "key": "carnival",
@@ -122,7 +240,9 @@ export const PRESETS: Preset[] = [
     "pen": "#836e06",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Golos+Text:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "display-heavy",
+    "displayFace": "Big Shoulders Display"
   },
   {
     "key": "cobalt",
@@ -134,7 +254,9 @@ export const PRESETS: Preset[] = [
     "pen": "#0462d3",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Familjen Grotesk"
   },
   {
     "key": "console",
@@ -146,7 +268,9 @@ export const PRESETS: Preset[] = [
     "pen": "#f7b83d",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Host Grotesk"
   },
   {
     "key": "coral",
@@ -159,7 +283,9 @@ export const PRESETS: Preset[] = [
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "General Sans"
   },
   {
     "key": "darkroom",
@@ -171,7 +297,9 @@ export const PRESETS: Preset[] = [
     "pen": "#ec8d38",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Sofia Sans Extra Condensed"
   },
   {
     "key": "dose",
@@ -183,7 +311,9 @@ export const PRESETS: Preset[] = [
     "pen": "#007948",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Schibsted Grotesk"
   },
   {
     "key": "dusk",
@@ -195,7 +325,9 @@ export const PRESETS: Preset[] = [
     "pen": "#a0b0f4",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Wix Madefor Display"
   },
   {
     "key": "editorial",
@@ -207,7 +339,9 @@ export const PRESETS: Preset[] = [
     "pen": "#007439",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Bricolage Grotesque"
   },
   {
     "key": "formwork",
@@ -219,7 +353,9 @@ export const PRESETS: Preset[] = [
     "pen": "#c54410",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Oswald"
   },
   {
     "key": "furrow",
@@ -231,7 +367,9 @@ export const PRESETS: Preset[] = [
     "pen": "#b85028",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Red Hat Display"
   },
   {
     "key": "garden",
@@ -243,7 +381,9 @@ export const PRESETS: Preset[] = [
     "pen": "#1f6a19",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Vollkorn"
   },
   {
     "key": "grid",
@@ -255,7 +395,9 @@ export const PRESETS: Preset[] = [
     "pen": "#1f40be",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;700&family=Radio+Canada:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Radio Canada Big"
   },
   {
     "key": "halftone",
@@ -267,7 +409,9 @@ export const PRESETS: Preset[] = [
     "pen": "#d01a00",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Ultra&family=Chivo:wght@400;500;700&display=swap"
-    ]
+    ],
+    "displayClass": "slab-serif",
+    "displayFace": "Ultra"
   },
   {
     "key": "hedgerow",
@@ -279,7 +423,9 @@ export const PRESETS: Preset[] = [
     "pen": "#cae430",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;700&display=swap"
-    ]
+    ],
+    "displayClass": "high-contrast-serif",
+    "displayFace": "Prata"
   },
   {
     "key": "hum",
@@ -291,7 +437,9 @@ export const PRESETS: Preset[] = [
     "pen": "#816f13",
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap"
-    ]
+    ],
+    "displayClass": "rounded-sans",
+    "displayFace": "Chillax"
   },
   {
     "key": "inkshed",
@@ -303,7 +451,9 @@ export const PRESETS: Preset[] = [
     "pen": "#00746d",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Epilogue"
   },
   {
     "key": "kiln",
@@ -316,7 +466,9 @@ export const PRESETS: Preset[] = [
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=boska@500&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "high-contrast-serif",
+    "displayFace": "Boska"
   },
   {
     "key": "loom",
@@ -328,7 +480,9 @@ export const PRESETS: Preset[] = [
     "pen": "#1d3172",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Libre Caslon Display"
   },
   {
     "key": "lumen",
@@ -340,7 +494,9 @@ export const PRESETS: Preset[] = [
     "pen": "#ffa54b",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Instrument Serif"
   },
   {
     "key": "manifesto",
@@ -352,7 +508,9 @@ export const PRESETS: Preset[] = [
     "pen": "#e3404a",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:wght@400;500;600&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Anton"
   },
   {
     "key": "midnight",
@@ -364,7 +522,9 @@ export const PRESETS: Preset[] = [
     "pen": "#6bcbf7",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100,400;100,500;125,300&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Mona Sans"
   },
   {
     "key": "newsprint",
@@ -376,7 +536,9 @@ export const PRESETS: Preset[] = [
     "pen": "#8c2f1f",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Libre+Franklin:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "slab-serif",
+    "displayFace": "Zilla Slab"
   },
   {
     "key": "overprint",
@@ -388,7 +550,9 @@ export const PRESETS: Preset[] = [
     "pen": "#037b8d",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,900&family=Archivo:wght@400;600&family=Archivo+Narrow:wght@600&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-heavy",
+    "displayFace": "Anybody"
   },
   {
     "key": "pasteup",
@@ -400,7 +564,9 @@ export const PRESETS: Preset[] = [
     "pen": "#717416",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "League Gothic"
   },
   {
     "key": "piste",
@@ -412,7 +578,9 @@ export const PRESETS: Preset[] = [
     "pen": "#1f50f5",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Barlow Condensed"
   },
   {
     "key": "refract",
@@ -424,7 +592,9 @@ export const PRESETS: Preset[] = [
     "pen": "#006c9c",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Funnel Display"
   },
   {
     "key": "ribbon",
@@ -436,7 +606,9 @@ export const PRESETS: Preset[] = [
     "pen": "#035f5c",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Figtree:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Instrument Sans"
   },
   {
     "key": "rim",
@@ -449,7 +621,9 @@ export const PRESETS: Preset[] = [
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap",
       "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Switzer"
   },
   {
     "key": "riso",
@@ -462,7 +636,9 @@ export const PRESETS: Preset[] = [
     "fonts": [
       "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap",
       "https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-heavy",
+    "displayFace": "Cabinet Grotesk"
   },
   {
     "key": "solstice",
@@ -474,7 +650,9 @@ export const PRESETS: Preset[] = [
     "pen": "#c9212e",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Yeseva+One&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@600&display=swap"
-    ]
+    ],
+    "displayClass": "high-contrast-serif",
+    "displayFace": "Yeseva One"
   },
   {
     "key": "specimen",
@@ -486,7 +664,9 @@ export const PRESETS: Preset[] = [
     "pen": "#144bb7",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "high-contrast-serif",
+    "displayFace": "Bodoni Moda"
   },
   {
     "key": "spore",
@@ -498,7 +678,9 @@ export const PRESETS: Preset[] = [
     "pen": "#e89f92",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Young Serif"
   },
   {
     "key": "sport",
@@ -510,7 +692,9 @@ export const PRESETS: Preset[] = [
     "pen": "#667719",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "display-condensed",
+    "displayFace": "Saira Condensed"
   },
   {
     "key": "squeeze",
@@ -522,7 +706,9 @@ export const PRESETS: Preset[] = [
     "pen": "#ffb37c",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Gabarito:wght@800&family=Manrope:wght@500;700&display=swap"
-    ]
+    ],
+    "displayClass": "geometric-sans",
+    "displayFace": "Gabarito"
   },
   {
     "key": "sticker",
@@ -534,7 +720,9 @@ export const PRESETS: Preset[] = [
     "pen": "#d3036a",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Sofia+Sans:wght@400;600;700&display=swap"
-    ]
+    ],
+    "displayClass": "display-heavy",
+    "displayFace": "Bowlby One SC"
   },
   {
     "key": "studio",
@@ -546,7 +734,9 @@ export const PRESETS: Preset[] = [
     "pen": "#b05715",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "roman-serif",
+    "displayFace": "Hedvig Letters Serif"
   },
   {
     "key": "terminal",
@@ -558,7 +748,9 @@ export const PRESETS: Preset[] = [
     "pen": "#7ef473",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap"
-    ]
+    ],
+    "displayClass": "mono",
+    "displayFace": "Martian Mono"
   },
   {
     "key": "terrazzo",
@@ -570,7 +762,9 @@ export const PRESETS: Preset[] = [
     "pen": "#b14420",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Onest:wght@400;500&family=JetBrains+Mono:wght@500&display=swap"
-    ]
+    ],
+    "displayClass": "geometric-sans",
+    "displayFace": "Syne"
   },
   {
     "key": "ultraviolet",
@@ -582,7 +776,9 @@ export const PRESETS: Preset[] = [
     "pen": "#6b2ae3",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Onest:wght@400&display=swap"
-    ]
+    ],
+    "displayClass": "geometric-sans",
+    "displayFace": "Outfit"
   },
   {
     "key": "vantage",
@@ -594,7 +790,9 @@ export const PRESETS: Preset[] = [
     "pen": "#bcf053",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&display=swap"
-    ]
+    ],
+    "displayClass": "grotesk-sans",
+    "displayFace": "Geologica"
   },
   {
     "key": "vellum",
@@ -606,7 +804,9 @@ export const PRESETS: Preset[] = [
     "pen": "#2942ab",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@400&family=Hanken+Grotesk:wght@400;500;600&display=swap"
-    ]
+    ],
+    "displayClass": "blackletter",
+    "displayFace": "Grenze Gotisch"
   },
   {
     "key": "wayfind",
@@ -618,7 +818,9 @@ export const PRESETS: Preset[] = [
     "pen": "#2055e1",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
-    ]
+    ],
+    "displayClass": "mono",
+    "displayFace": "Chivo Mono"
   },
   {
     "key": "werkstatt",
@@ -630,6 +832,8 @@ export const PRESETS: Preset[] = [
     "pen": "#1949c5",
     "fonts": [
       "https://fonts.googleapis.com/css2?family=Jost:wght@700&family=Karla:wght@400;600&display=swap"
-    ]
+    ],
+    "displayClass": "geometric-sans",
+    "displayFace": "Jost"
   }
 ];

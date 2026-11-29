@@ -44,7 +44,7 @@ export function LangSwitch() {
             onClick={() => {
               if (!on) setSettings({ lang: key });
             }}
-            className={`inline-flex h-6 min-w-[26px] items-center justify-center rounded-full px-1.5 text-[11.5px] font-semibold uppercase tracking-wide transition-colors ${
+            className={`inline-flex h-6 min-w-[26px] items-center justify-center rounded-full px-1.5 text-[11.5px] font-semibold transition-colors ${
               on ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"
             }`}
           >

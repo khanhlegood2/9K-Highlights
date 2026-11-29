@@ -100,6 +100,10 @@ shelf, in the order of the canon, as one run under a **Scripture** label
   in among the reader's own texts would bury them (or be buried by them). A Bible
   goes at the head of a shelf; `sortBooks` puts it first, in order, whatever the
   sort asks for, and `groupOf` gives it a run of its own.
+- **The topic view obeys the same rule.** `sortTopics` puts the scripture card
+  first, and the filter chips read the same list, so a reader never sees the
+  canon lead the shelf while its card sits at the bottom of the topics. Adding
+  a surface that lists topics means running it through `sortTopics` too.
 - The canon **does not wait for the device**: the shelf is drawn from the first
   frame in the browser (`mounted` in `Library`), because the volumes come from the
   server and only the reader's own books need IndexedDB. The shelf cannot be

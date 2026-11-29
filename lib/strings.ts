@@ -247,6 +247,8 @@ const EN = {
   themeTipHint: "Fifty Game9K papers, and this reader's own five",
   showFewer: "Show fewer",
   presets: "Game9K presets",
+  presetFaceNote:
+    "This theme's kind of letter has no Vietnamese cut, so its headings stay in the page's own face. Its paper and ink are kept exactly.",
   backToOwn: "Back to this reader's own grounds",
   language: "Language",
   languageAuto: "Follow the question",
@@ -499,6 +501,8 @@ const VI: Dict = {
   themeTipHint: "Năm mươi nền Game9K, và năm nền của trình đọc này",
   showFewer: "Thu gọn",
   presets: "Bộ màu Game9K",
+  presetFaceNote:
+    "Kiểu chữ của nền này không có bản tiếng Việt, nên tiêu đề vẫn dùng mặt chữ của trang. Giấy và mực thì giữ nguyên.",
   backToOwn: "Về các nền của trình đọc này",
   language: "Ngôn ngữ",
   languageAuto: "Theo câu hỏi",

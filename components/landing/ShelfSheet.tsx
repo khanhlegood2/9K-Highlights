@@ -162,7 +162,7 @@ export function ShelfSheet({
         <div className="mx-auto flex h-full w-full max-w-[1040px] flex-col px-5 sm:px-10">
           <header className="flex flex-wrap items-center gap-x-6 gap-y-4 pb-5 pt-7">
             <div className="min-w-0 flex-1">
-              <h2 className="flex items-baseline gap-3 font-serif text-[30px] leading-none tracking-[-0.015em] text-ink">
+              <h2 className="flex items-baseline gap-3 font-display text-[30px] leading-none tracking-[-0.015em] text-ink">
                 Your shelf
                 <Link href="/library" className="font-sans text-[13px] tracking-normal text-ink-3 underline decoration-rule-strong underline-offset-4 transition-colors hover:text-ink">
                   Open the library
@@ -300,7 +300,7 @@ export function ShelfSheet({
                     <Ring pct={it.pct} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 font-serif text-[18px] leading-[1.2] tracking-[-0.01em] text-ink">{tidyTitle(it.title)}</span>
+                    <span className="line-clamp-2 font-display text-[18px] leading-[1.2] tracking-[-0.01em] text-ink">{tidyTitle(it.title)}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-3">
                       {it.sample && <span className="rounded-full border border-dashed border-rule-strong px-1.5 text-[11.5px] leading-[17px] text-ink-3">Sample</span>}
                       <span className="max-w-[60%] truncate">{it.byline}</span>
@@ -388,7 +388,7 @@ function RenameRow({ title, onDone }: { title: string; onDone: (title: string | 
           }
         }}
         onBlur={(e) => finish(e.currentTarget.value)}
-        className="min-w-0 flex-1 border-b-[1.5px] border-[var(--rubric)] bg-transparent pb-0.5 font-serif text-[18px] leading-[1.2] tracking-[-0.01em] text-ink outline-none focus-visible:outline-none"
+        className="min-w-0 flex-1 border-b-[1.5px] border-[var(--rubric)] bg-transparent pb-0.5 font-display text-[18px] leading-[1.2] tracking-[-0.01em] text-ink outline-none focus-visible:outline-none"
       />
     </div>
   );

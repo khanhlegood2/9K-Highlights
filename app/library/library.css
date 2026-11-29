@@ -1879,10 +1879,8 @@ button.starter-card:active {
   color: var(--rubric-text);
 }
 .lib-label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-4);
 }
 

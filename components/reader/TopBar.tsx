@@ -98,7 +98,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="min-w-0 truncate rounded-full px-2.5 py-1.5 font-serif text-[16px] leading-none text-ink transition-colors hover:bg-sunk"
+              className="min-w-0 truncate rounded-full px-2.5 py-1.5 font-display text-[16px] leading-none text-ink transition-colors hover:bg-sunk"
               data-tip={t(lang, "backToTop")}
             >
               {ix.article.title}

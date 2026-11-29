@@ -30,7 +30,7 @@ export default async function BiblePage() {
         <Scripture toc={t} />
       ) : (
         <main className="mx-auto max-w-[46rem] px-6 pt-[calc(var(--topbar-h)+64px)]">
-          <h1 className="font-serif text-[30px] text-ink">Scripture is not built into this copy.</h1>
+          <h1 className="font-display text-[30px] text-ink">Scripture is not built into this copy.</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
             The 66 books are generated at build time by <code>npm run scripture</code> into <code>public/scripture</code>. Run it once, or build with{" "}
             <code>npm run vercel:build</code>, and this page has something to show.
