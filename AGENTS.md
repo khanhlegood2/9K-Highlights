@@ -243,9 +243,28 @@ the date on it. Private is the default and needs no explaining.
   working and its slug is never reused. `publications_live_source` allows one
   live publication per note per account, and still allows publishing again after
   a revoke.
-- `/api/shared` GET lists the reader's own public notes (three fields, for the
-  switch); POST publishes or unpublishes. One fetch per text feeds every note in
-  the margin, through `sharedOf`/`setShared` on `ReaderApi`.
+- **Whether a note is public is public information.** `/api/shared?article=<id>`
+  lists *every* live note on that text — kind, the note's own id, its link, its
+  author, its date, and the first line — with no claim and no account, because a
+  reader has to see their own switch still reading Public after a reload, and a
+  stranger has to see what other people published. Listing only the caller's own
+  notes made every switch read Private after every refresh.
+- **`mine` means "the caller may edit this", and the publisher's own device owns
+  its note.** Ownership is the reader id *or* the account, the same pair
+  `claimReader` keeps together — so a note published on this shelf can still be
+  taken down from it after the session has stopped verifying. Every write to a
+  public note goes through `ownsPublication()`; anonymous publishing stays refused
+  (`user_id` is `NOT NULL`), because a note carries a name.
+- **An open note that is public keeps its page in step.** Editing a published note
+  (a follow-up, a retry) POSTs its new words with the existing `slug`, and
+  `republishNote` updates that row — same link, new words. The effect only fires
+  when the words changed *and* the component was already showing a slug; running it
+  on mount raced the publish that creates the link.
+- A public note is found from the text itself: `/read/<id>` lists what readers
+  published on it, with author and date, and a published note's card links to its
+  page. A link is not the only way in.
+- POST publishes or unpublishes. One fetch per text feeds every note in the
+  margin, through `sharedOf`/`setShared` on `ReaderApi`.
 - `/api/publications` and `/api/publications/[slug]` are public. They read the
   publication only; nothing about a viewer's shelf is consulted.
 - Both publish and comment are rate-limited per account *and* per address, so

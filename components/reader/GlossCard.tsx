@@ -2,12 +2,13 @@
 
 import { Show, SignInButton } from "@clerk/nextjs";
 import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUp, Check, ChevronsDownUp, Copy, CornerDownRight, RotateCcw, Square, Trash2 } from "lucide-react";
+import { ArrowUp, Check, ChevronsDownUp, Copy, CornerDownRight, ExternalLink, RotateCcw, Square, Trash2 } from "lucide-react";
 import { actionLabel } from "@/lib/actions";
 import { followUp, openKeyMenu, retry, stopGloss } from "@/lib/ask";
 import { useLang, useStore, type Gloss, type Turn } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { undash } from "@/lib/article";
+import Link from "next/link";
 import { Answer, keyLine, Sources, unmark } from "./Answer";
 import { Writing } from "./Writing";
 import { fmtCost, fmtTokens, useReader } from "./context";
@@ -285,6 +286,15 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
                 <IconBtn label={copied ? t(lang, "copied") : t(lang, "copy")} onClick={copy}>
                   {copied ? <Check size={14} className="text-good" /> : <Copy size={14} />}
                 </IconBtn>
+                {slug && (
+                  <Link
+                    href={`/p/${slug}`}
+                    title={t(lang, "sharedPublicNote")}
+                    className="inline-flex h-7 items-center rounded-md px-1.5 text-ink-4 transition-colors hover:bg-sunk hover:text-ink"
+                  >
+                    <ExternalLink size={13} strokeWidth={2} />
+                  </Link>
+                )}
                 <ShareSwitch gloss={gloss} title={title} slug={slug} onShared={onShared} />
                 <IconBtn
                   label={t(lang, "delete")}

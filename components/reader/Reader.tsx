@@ -13,8 +13,10 @@ import { fetchBrief } from "@/lib/ask";
 import { BRAND } from "@/lib/brand";
 import { indexArticle } from "@/lib/doc";
 import { fetchText } from "@/lib/sync";
+import { fmtWhen } from "@/components/shared/SharedNote";
+import type { SharedItem } from "@/lib/db-types";
 import { loadDoc, useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
-import { t } from "@/lib/strings";
+import { fill, t } from "@/lib/strings";
 import { applySettings } from "@/lib/settings";
 import { Game9KWordmark } from "@/components/brand/Game9K";
 import { Block, type Mark } from "./Block";
@@ -180,13 +182,18 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
     }
   }, []);
 
-  // One request per text, shared by every note in the margin. Publishing or
-  // unpublishing then updates this map rather than refetching the list.
-  const [shared, setSharedList] = useState<{ kind: string; sourceId: string; slug: string }[]>([]);
+  // Which notes on this text are public: one request per text, shared by every note
+  // in the margin. It has to name the text — the same reader has notes on many — and
+  // it is not skipped when the reader looks anonymous, because publishing needs an
+  // account and reading back what was published does not. Publishing or unpublishing
+  // then updates this list in place rather than refetching it.
+  const [shared, setSharedList] = useState<SharedItem[]>([]);
+  // Only the notes the server described: one this page published a moment ago has a
+  // link and no author or date yet, and belongs in the margin, not in this list.
+  const listed = shared.filter((n) => n.excerpt);
   useEffect(() => {
     let live = true;
-    const rid = (() => { try { return localStorage.getItem("gloss:reader") ?? ""; } catch { return ""; } })();
-    fetch("/api/shared", { headers: { "x-gloss-reader": rid } })
+    fetch(`/api/shared?article=${encodeURIComponent(article.id)}`)
       .then((r) => (r.ok ? r.json() : { notes: [] }))
       .then((b) => { if (live && Array.isArray(b.notes)) setSharedList(b.notes); })
       .catch(() => {});
@@ -571,6 +578,33 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                   )}
                 </div>
                 <CarefulRead article={article} />
+
+                {/* What other readers published about this text, with their names on
+                    it. This is how a public note is found at all: a stranger arrives
+                    at the text, not at a link somebody had to send them. */}
+                {listed.length > 0 && (
+                  <div className="focus-hide rise mt-6" style={{ animationDelay: "180ms" }}>
+                    <p className="text-[12.5px] font-medium text-ink-3">
+                      {fill(t(lang, "sharedOnThisText"), { n: listed.length })}
+                    </p>
+                    <ul className="mt-2 space-y-1">
+                      {listed.slice(0, 5).map((n) => (
+                        <li key={n.slug}>
+                          <Link
+                            href={`/p/${n.slug}`}
+                            className="block truncate text-[14px] leading-snug text-ink-2 transition-colors hover:text-ink"
+                          >
+                            <span className="text-ink-3">
+                              {fill(t(lang, "sharedNoteBy"), { name: n.author ?? "", when: n.createdAt ? fmtWhen(n.createdAt, lang) : "" })}
+                            </span>
+                            {" — "}
+                            {n.excerpt}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="focus-hide rise" style={{ animationDelay: "200ms" }}>
                   <Brief />
                 </div>
