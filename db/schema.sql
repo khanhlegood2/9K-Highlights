@@ -141,31 +141,54 @@ create index if not exists readers_user on readers (user_id);
 
 -- Rows written before this table keep user_id and get reader_id = user_id, so a
 -- signed-in reader who already has a shelf finds it exactly where it was.
--- Written out one table at a time on purpose: scripts/vercel-build.mjs splits this
--- file on semicolons, so a do-block would be torn apart before Postgres saw it.
+--
+-- The primary key moves with the ownership: it was (user_id, id), and a column in a
+-- primary key cannot be made nullable, so the old key is dropped and a unique index
+-- on (reader_id, id) takes over — which is what `on conflict (reader_id, id)` in
+-- lib/db.ts infers. Every statement is idempotent, and written out one table at a
+-- time on purpose: scripts/vercel-build.mjs splits this file on semicolons, so a
+-- do-block would be torn apart before Postgres saw it.
 alter table articles add column if not exists reader_id text;
 update articles set reader_id = user_id where reader_id is null;
+alter table articles alter column reader_id set not null;
 alter table articles alter column user_id drop not null;
+alter table articles drop constraint if exists articles_pkey;
+create unique index if not exists articles_reader_id on articles (reader_id, id);
 
 alter table highlights add column if not exists reader_id text;
 update highlights set reader_id = user_id where reader_id is null;
+alter table highlights alter column reader_id set not null;
 alter table highlights alter column user_id drop not null;
+alter table highlights drop constraint if exists highlights_pkey;
+create unique index if not exists highlights_reader_id on highlights (reader_id, id);
 
 alter table glosses add column if not exists reader_id text;
 update glosses set reader_id = user_id where reader_id is null;
+alter table glosses alter column reader_id set not null;
 alter table glosses alter column user_id drop not null;
+alter table glosses drop constraint if exists glosses_pkey;
+create unique index if not exists glosses_reader_id on glosses (reader_id, id);
 
 alter table briefs add column if not exists reader_id text;
 update briefs set reader_id = user_id where reader_id is null;
+alter table briefs alter column reader_id set not null;
 alter table briefs alter column user_id drop not null;
+alter table briefs drop constraint if exists briefs_pkey;
+create unique index if not exists briefs_reader_id on briefs (reader_id, id);
 
 alter table progress add column if not exists reader_id text;
 update progress set reader_id = user_id where reader_id is null;
+alter table progress alter column reader_id set not null;
 alter table progress alter column user_id drop not null;
+alter table progress drop constraint if exists progress_pkey;
+create unique index if not exists progress_reader_id on progress (reader_id, id);
 
 alter table settings add column if not exists reader_id text;
 update settings set reader_id = user_id where reader_id is null;
+alter table settings alter column reader_id set not null;
 alter table settings alter column user_id drop not null;
+alter table settings drop constraint if exists settings_pkey;
+create unique index if not exists settings_reader_id on settings (reader_id, id);
 
 create index if not exists articles_reader on articles (reader_id);
 create index if not exists highlights_reader on highlights (reader_id);
@@ -177,7 +200,10 @@ create index if not exists settings_reader on settings (reader_id);
 -- Painted covers are filed under the reader too (one per text), so the shelf stays
 -- whole when an anonymous reader signs in: the account claims the UUID rather than
 -- replacing it, and the covers come along with everything else.
-alter table covers alter column user_id drop not null;
 alter table covers add column if not exists reader_id text;
 update covers set reader_id = user_id where reader_id is null;
+alter table covers alter column reader_id set not null;
+alter table covers alter column user_id drop not null;
+alter table covers drop constraint if exists covers_pkey;
+create unique index if not exists covers_reader_id on covers (reader_id, id);
 create index if not exists covers_reader on covers (reader_id);
