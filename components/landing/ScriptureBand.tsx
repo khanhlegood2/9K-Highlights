@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { chapterId, LAST_KEY, type ScriptureToc } from "@/lib/scripture";
+import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
 import type { Lang } from "@/lib/lang";
 import { useLang, useStore } from "@/lib/store";
 
@@ -43,13 +43,19 @@ export function ScriptureBand({
   defaultLang?: Lang;
 }) {
   const chosen = useLang();
+  const pinned = useStore((s) => s.langPinned);
   const hydrated = useStore((s) => s.hydrated);
-  // Before the store is read, the request's language; after, the reader's own pick.
-  const lang = hydrated ? chosen : defaultLang;
+  // Before the store is read, the language the request asked for. After, the
+  // reader's own pick — but only if they picked one: their browser's guess must
+  // not re-render away the wording the server already sent.
+  const lang = hydrated && pinned ? chosen : defaultLang;
   const hydrate = useStore((s) => s.hydrate);
   const verse = useMemo(() => (toc ? firstVerse(toc, text) : null), [toc, text]);
   // Read after mount: localStorage during render would differ from what the server sent.
   const [last, setLast] = useState<{ usfm: string; chapter: number } | null>(null);
+  // The reading edge is stored under the chapter's own id (jhn-3), which is also its
+  // "/read/<id>" id, so "resume" and "continue" can never point at different chapters.
+  const where = useStore((s) => s.progress);
 
   useEffect(() => {
     hydrate();
@@ -62,7 +68,17 @@ export function ScriptureBand({
   // Nothing generated into this copy: the bar's link is the whole offer.
   if (!toc || !verse) return null;
 
-  const book = last ? toc.books.find((b) => b.usfm === last.usfm) : null;
+  // Where to open a chapter: the edge of the last one read, else the last one opened, else the verse.
+  const resumed = useMemo(() => {
+    // Later finished chapters first, then whichever was touched most recently.
+    const read = Object.entries(where)
+      .filter(([id, p]) => p && p.pct > 0 && parseChapterId(id))
+      .sort((a, b) => b[1].at - a[1].at);
+    const hit = read[0];
+    if (hit) return parseChapterId(hit[0]);
+    return last;
+  }, [where, last]);
+  const book = resumed ? toc.books.find((b) => b.usfm === resumed.usfm) : null;
   const vi = lang === "vi";
 
   return (
@@ -91,9 +107,9 @@ export function ScriptureBand({
           </Link>
         </p>
         <div className="sql-actions">
-          {book && last ? (
-            <Link href={`/read/${chapterId(book.usfm, last.chapter)}`} className="sql-go">
-              {vi ? "Đọc tiếp" : "Continue"} · {vi ? book.vi : book.en} {last.chapter}
+          {book && resumed ? (
+            <Link href={`/read/${chapterId(book.usfm, resumed.chapter)}`} className="sql-go">
+              {vi ? "Đọc tiếp" : "Continue"} · {vi ? book.vi : book.en} {resumed.chapter}
               <ArrowRight size={14} aria-hidden />
             </Link>
           ) : (

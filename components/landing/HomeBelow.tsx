@@ -6,18 +6,25 @@ import { ArrowRight } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 import { tidyTitle } from "@/lib/article";
 import { SAMPLES } from "@/lib/samples";
-import { useStore } from "@/lib/store";
+import { useLang, useStore } from "@/lib/store";
 import { todaysReview } from "@/lib/review";
 import { DailyHighlight } from "./DailyHighlight";
 import { Desk, DeskLink } from "./Desk";
 
 const RECENT = 3;
 
-const STEPS = [
-  { title: "Paste a link", body: "An article, a chapter or a PDF." },
-  { title: "Select any line", body: "A word, a sentence, a passage." },
-  { title: "Ask it anything", body: "The answer lands in the margin, citing the text." },
-];
+const STEPS = {
+  en: [
+    { title: "Paste a link", body: "An article, a chapter or a PDF." },
+    { title: "Select any line", body: "A word, a sentence, a passage." },
+    { title: "Ask it anything", body: "The answer lands in the margin, citing the text." },
+  ],
+  vi: [
+    { title: "Dán một đường link", body: "Một bài báo, một chương sách hay một PDF." },
+    { title: "Chọn một dòng", body: "Một từ, một câu, một đoạn." },
+    { title: "Hỏi nó bất cứ điều gì", body: "Câu trả lời nằm ở lề, có dẫn lại đúng chữ trong bài." },
+  ],
+};
 
 function SignInLine({ children }: { children: string }) {
   return (
@@ -41,6 +48,8 @@ export function HomeBelow({ signedIn }: { signedIn: boolean }) {
   const highlights = useStore((s) => s.highlights);
   const library = useStore((s) => s.library);
   const setUI = useStore((s) => s.setUI);
+  const lang = useLang();
+  const steps = STEPS[lang];
 
   const titleOf = useMemo(() => {
     const m = new Map<string, string>();
@@ -61,14 +70,16 @@ export function HomeBelow({ signedIn }: { signedIn: boolean }) {
   // Held open at its full size until the shelf is read, so nothing shifts when it fills.
   if (!hydrated) return <div className="desk is-holding" aria-hidden />;
 
-  const foot = signedIn ? null : <SignInLine>{all.length ? "These live in this browser only." : "Keep your highlights on every device."}</SignInLine>;
+  const foot = signedIn ? null : (
+    <SignInLine>{all.length ? (lang === "vi" ? "Những dòng này chỉ nằm trong trình duyệt này." : "These live in this browser only.") : lang === "vi" ? "Giữ highlight của bạn trên mọi thiết bị." : "Keep your highlights on every device."}</SignInLine>
+  );
 
   // Before any highlights: Hassan's three steps, for first-timers and anyone signed out.
   if (!all.length)
     return (
-      <Desk label="How it works" foot={foot}>
+      <Desk label={lang === "vi" ? "Cách dùng" : "How it works"} foot={foot}>
         <ol className="desk-tiles">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s.title} className="desk-tile is-step" style={{ ["--i" as string]: i }}>
               <span className="desk-step-n">{i + 1}</span>
               <p className="mt-3 text-[14.5px] font-medium text-ink">{s.title}</p>
@@ -82,7 +93,9 @@ export function HomeBelow({ signedIn }: { signedIn: boolean }) {
   if (todaysReview(all).deck.length > 0) return <DailyHighlight foot={foot} />;
 
   return (
-    <Desk label="Your latest highlights" aside={<DeskLink onClick={() => setUI({ shelf: "highlights" })}>{`All ${all.length}`}</DeskLink>} foot={foot}>
+    <Desk label="Your latest highlights" aside={
+          <DeskLink onClick={() => setUI({ shelf: "highlights" })}>{lang === "vi" ? `Cả ${all.length}` : `All ${all.length}`}</DeskLink>
+        } foot={foot}>
       <ol className="desk-tiles">
         {all.slice(0, RECENT).map((h, i) => (
           <li key={h.id} style={{ ["--i" as string]: i }}>
@@ -102,7 +115,7 @@ export function HomeBelow({ signedIn }: { signedIn: boolean }) {
         {/* Fewer than three: the room left keeps the row's shape. */}
         {all.length < RECENT && (
           <li className="desk-tile is-room" style={{ ["--i" as string]: all.length, gridColumn: `span ${RECENT - all.length}` }}>
-            Select a line in anything you read, and it waits for you here.
+            {lang === "vi" ? "Chọn một dòng ở bất cứ đâu bạn đọc, nó sẽ đợi bạn ở đây." : "Select a line in anything you read, and it waits for you here."}
           </li>
         )}
       </ol>

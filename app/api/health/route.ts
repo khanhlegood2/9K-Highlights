@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** The tables db/schema.sql creates. Reported so a half-migrated database is obvious. */
-const TABLES = ["articles", "highlights", "glosses", "briefs", "progress", "free_usage", "covers", "agent_tokens"] as const;
+const TABLES = ["articles", "highlights", "glosses", "briefs", "progress", "settings", "free_usage", "covers", "agent_tokens"] as const;
 
 type Check = { ok: boolean; detail?: string; error?: string };
 

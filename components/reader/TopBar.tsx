@@ -6,6 +6,7 @@ import { Account } from "@/components/account/Account";
 import { Lockup } from "@/components/brand/Game9K";
 import { KeyMenu } from "@/components/ui/KeyMenu";
 import { LangMenu } from "@/components/ui/LangMenu";
+import { LangSwitch } from "@/components/ui/LangSwitch";
 import { ListenButton } from "./Listen";
 import { SettingsMenu } from "@/components/ui/SettingsMenu";
 import { barBtn } from "@/components/ui/Popover";
@@ -125,6 +126,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
             </button>
           </span>
           <ListenButton from={listenFrom} />
+          <LangSwitch />
           <LangMenu />
           <SettingsMenu />
           <KeyMenu />

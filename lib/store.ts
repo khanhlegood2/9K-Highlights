@@ -6,6 +6,17 @@ import type { Article, BriefData } from "./article";
 import { modelOf, type ModelKey, type Source, type Usage } from "./models";
 import { DEFAULT_SETTINGS, SETTINGS_KEY, type Marker, type Settings } from "./settings";
 import { browserLang, chromeLang, isLangPref, type Lang } from "./lang";
+import {
+  idb,
+  markSettingsTouched,
+  pushSettings,
+  readStoredSettings,
+  SETTINGS_ROW,
+  settingsSource,
+  settingsTouched,
+  storeSettings,
+  withDefaults,
+} from "./settings-db";
 
 /** A point in the text: block id and a character offset into its plain text. */
 export type Point = { b: string; o: number };
@@ -102,6 +113,8 @@ export type RemoteChanges = {
   glosses?: RemoteRow<Gloss>[];
   briefs?: RemoteRow<BriefState>[];
   progress?: RemoteRow<Progress>[];
+  /** One row, not per text: the reader's own settings, so the language follows them to another device. */
+  settings?: RemoteRow<Settings>[];
 };
 
 type Persisted = {
@@ -116,6 +129,12 @@ type UI = {
   hydrated: boolean;
   /** The reader's own language: their pick, or what the browser asks for. Not persisted, since it is derived. */
   lang: Lang;
+  /**
+   * The reader pinned a language themselves, rather than the browser deciding.
+   * The home page needs it: its verse is rendered on the server, before anyone
+   * knows what this browser prefers, so only a pinned choice may re-render it.
+   */
+  langPinned: boolean;
   activeGloss: string | null;
   hoverGloss: string | null;
   enteringGloss: string | null;
@@ -170,6 +189,7 @@ export const useStore = create<State>((set, get) => ({
   library: [],
   settings: DEFAULT_SETTINGS,
   lang: "en",
+  langPinned: false,
   hydrated: false,
   activeGloss: null,
   hoverGloss: null,
@@ -214,17 +234,38 @@ export const useStore = create<State>((set, get) => ({
       library: data.library ?? [],
       settings: { ...DEFAULT_SETTINGS, ...settings, model: modelOf(settings.model) },
       lang: chromeLang(isLangPref(settings.lang) ? settings.lang : "auto", browserLang()),
+      langPinned: settings.lang === "en" || settings.lang === "vi",
       hydrated: true,
+    });
+    // The durable copy is in IndexedDB: the mirror in localStorage is there for the
+    // boot script, but a write that reached only IndexedDB must still be honoured.
+    void readStoredSettings().then((stored) => {
+      if (!stored) return;
+      const st = get();
+      // Nothing chosen in the meantime: the stored settings win, and the mirror catches up.
+      if (JSON.stringify(st.settings) === JSON.stringify({ ...DEFAULT_SETTINGS, ...settings, model: modelOf(settings.model) })) {
+        const next = withDefaults(stored);
+        set({
+          settings: next,
+          lang: chromeLang(isLangPref(next.lang) ? next.lang : "auto", browserLang()),
+          langPinned: next.lang === "en" || next.lang === "vi",
+        });
+        void storeSettings(next);
+      }
     });
     void migrateDocs();
   },
 
   setSettings: (s) => {
     const settings = { ...get().settings, ...s };
-    set({ settings, ...(s.lang !== undefined ? { lang: chromeLang(settings.lang, browserLang()) } : null) });
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {}
+    set({
+      settings,
+      ...(s.lang !== undefined ? { lang: chromeLang(settings.lang, browserLang()), langPinned: settings.lang !== "auto" } : null),
+    });
+    markSettingsTouched();
+    // IndexedDB first, then the account: the choice is on the device before the
+    // network is asked, and on the server the moment the device has it.
+    void storeSettings(settings).then(() => pushSettings());
   },
 
   setUI: (u) => set(u),
@@ -370,8 +411,21 @@ export const useStore = create<State>((set, get) => ({
         return next;
       };
 
+      // A language picked on another device becomes this one's language too. A row
+      // that only echoes what this device pushed is not a change: keeping the same
+      // object stops the push and pull from chasing each other.
+      const settingsRow = c.settings?.find((r) => r.id === SETTINGS_ROW);
+      const remote = settingsRow && !settingsRow.deleted && settingsRow.data ? withDefaults(settingsRow.data) : null;
+      const settings =
+        remote && !settingsTouched() && JSON.stringify(remote) !== JSON.stringify(st.settings) ? remote : st.settings;
+      if (settings !== st.settings) void storeSettings(settings);
+
       return {
         library,
+        settings,
+        ...(settings !== st.settings
+          ? { lang: chromeLang(settings.lang, browserLang()), langPinned: settings.lang === "en" || settings.lang === "vi" }
+          : null),
         highlights: merge(st.highlights, c.highlights),
         glosses: merge(st.glosses, c.glosses, (g) => g.turns.some((t) => t.streaming)),
         briefs: byArticle(st.briefs, c.briefs),
@@ -379,6 +433,10 @@ export const useStore = create<State>((set, get) => ({
       };
     }),
 }));
+
+// The settings push, and anything else outside this file, reads the live settings
+// through here rather than importing the store back.
+settingsSource(() => useStore.getState().settings);
 
 /* Debounced persistence. Streaming updates land many times a second, so the
    write waits for a pause rather than serializing on every token. */
@@ -407,24 +465,11 @@ if (typeof window !== "undefined") {
 /* Texts live in IndexedDB, which holds far more than localStorage's few
    megabytes. Older builds kept them in localStorage; they move over on first read. */
 
-const DB_NAME = "gloss";
 const DOCS = "docs";
 /** The original files of imported PDFs, for reading them again more carefully. Local only; never synced. */
 const FILES = "files";
-let dbp: Promise<IDBDatabase> | null = null;
-
-function idb(): Promise<IDBDatabase> {
-  dbp ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 2);
-    req.onupgradeneeded = () => {
-      for (const name of [DOCS, FILES]) if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-  dbp.catch(() => (dbp = null));
-  return dbp;
-}
+// One database for the app, opened in lib/settings-db.ts at version 3: texts,
+// original files, and the reader's settings live in stores of the same DB.
 
 async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>, store = DOCS): Promise<T> {
   const db = await idb();

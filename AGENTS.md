@@ -56,12 +56,39 @@ runs it before `next build`, so a deploy always has them.
   `components/landing/ScriptureBand.tsx`, which sits between the headline and the link
   bar. It is server-read on purpose: the verse is in the HTML, so it costs no request
   and does not shift the page. The band adds only what the browser knows: "continue
-  where you were" from `LAST_KEY`, and the reader's own language. A copy built without
+  where you were" (the most recent chapter in `progress`, keyed by the same `jhn-3`
+  id the reader files it under, so resume and continue never disagree), and the
+  reader's own language. A copy built without
   `npm run scripture` renders no band at all.
 - An agent reads a chapter through the existing MCP server (`read_scripture`, in
   `lib/scripture-read.ts`), so there is one scripture source, not two. That reader is
   server-only and reads from `public/`, which is why the path has a leading slash
   stripped before `join()`: an absolute path would replace the directory.
+
+### The language switch, and where a setting lives
+
+Every page's bar carries a **VI / EN** switch (`components/ui/LangSwitch.tsx`): the
+home page, the library, the canon and the reader. Pressing it pins the language
+(`settings.lang`), which is why it also appears on another device.
+
+A setting is written in this order, and the order is the point:
+
+1. **IndexedDB** (`gloss` DB, `settings` store, via `lib/settings-db.ts`). The
+   device holds the change before anything is asked of the network.
+2. **localStorage** (`gloss:settings`), because `BOOT_SCRIPT` reads it in `<head>`
+   before React exists — that is what stops the theme and `document.lang` from
+   flashing on a cold load.
+3. **The account**, immediately: `POST /api/sync` `{ changes: { settings: [...] } }`
+   with one row, `id = "settings"`. No debounce, because a language is a choice,
+   not a keystroke.
+
+`lib/sync.ts` guards the one dangerous case: settings are **only pushed after the
+account's copy has been read** (`settingsPulled()`), so a new device full of
+defaults cannot wipe the language set on another one. A choice made while a pull
+is in flight wins over the row that pull brings (`beginSettingsPull()`).
+
+Synced settings are the whole `Settings` object, so a reader's theme, face, size,
+answer length and language all follow them to another device.
 
 ### Fonts and Vietnamese
 
