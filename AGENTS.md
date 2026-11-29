@@ -51,6 +51,44 @@ are the one place that decides which classics are already on the shelf: matched 
 `sourceUrl` and by title, so a renamed or re-pasted essay never offers itself
 twice. Both the shelf row and the panel card read it, so their counts agree.
 
+## Type
+
+Two faces, named the way Game9K names them (`references/fonts.md` in
+khanhlx6/hallmark-designai):
+
+- `--font-display` is **Hanken Grotesk** — every head, plus the UI's labels,
+  captions and table heads. `--font-body` is **Newsreader** — the prose a reader
+  reads. Both carry a Vietnamese subset; `--font-serif` and `--font-sans` remain
+  as aliases, because "Serif" and "Sans" in Settings are what those names promise.
+- In a component, `font-display` means *a head or a UI string*, `font-serif`
+  means *somebody's words*. A quote, a dek, a passage stays in the body face even
+  when it sits where a head would go.
+- A label is never tracked capitals and never small caps (the Floor). Sentence
+  case, the body or display face, one step down.
+- The heads' weight and tracking come from `--disp-weight` / `--disp-tracking`,
+  set once in `:root` and overwritten per preset. One unlayered rule in
+  `globals.css` applies them, for the same reason the presets are unlayered: it
+  has to beat Tailwind's per-component utilities.
+
+### A preset's heads
+
+A Game9K preset names its own heads, but **33 of the catalog's 72 faces ship no
+Vietnamese subset** (checked against `next/font`'s own font data, not assumed).
+Taking them literally puts Times in a Vietnamese page — the exact bug the sans
+already had. So a preset keeps its paper, its ink, and its *kind* of letter:
+
+- `scripts/game9k-presets.json` carries the catalog's `display: <class> <face>`
+  per preset (added from the catalog's `references/themes/index.json`).
+- `scripts/build-themes.mjs` maps each class to a face and writes **both**
+  `app/game9k-themes.css` (the `--font-display` override) and `lib/theme-presets.ts`
+  (the table). One table, two outputs — never edit either by hand.
+- 48 of 50 presets get their own face. `Hum` (rounded-sans) and `Arcade` (pixel)
+  have no Vietnamese face anywhere in Google Fonts, so they keep the page's own
+  display face and `ThemeGrid` says so in the settings. Declare the waiver; do
+  not pass a face off as something it is not.
+- `design/type-specimen.html` is the specimen the faces were chosen on, and the
+  audit behind them.
+
 ## Scripture (`/bible`, `/read/<usfm>-<chapter>`)
 
 The 66 books are **generated, not committed**: `scripts/build-scripture.mjs`
