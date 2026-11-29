@@ -10,6 +10,13 @@ export type ReaderApi = {
   jumpToBlock: (blockId: string, opts?: { flash?: boolean }) => void;
   /** Show a floating preview of a paragraph next to a citation chip. */
   peek: (n: number | null, rect?: DOMRect) => void;
+  /**
+   * Whether a note has been published, by the note's own id, and the way to say
+   * so after the switch is pressed. The list is fetched once per text by the
+   * reader and handed down, so a margin of twenty notes makes one request.
+   */
+  sharedOf: (kind: "gloss" | "highlight", sourceId: string) => string | null;
+  setShared: (kind: "gloss" | "highlight", sourceId: string, slug: string | null) => void;
 };
 
 export const ReaderContext = createContext<ReaderApi | null>(null);

@@ -180,6 +180,19 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
     }
   }, []);
 
+  // One request per text, shared by every note in the margin. Publishing or
+  // unpublishing then updates this map rather than refetching the list.
+  const [shared, setSharedList] = useState<{ kind: string; sourceId: string; slug: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    const rid = (() => { try { return localStorage.getItem("gloss:reader") ?? ""; } catch { return ""; } })();
+    fetch("/api/shared", { headers: { "x-gloss-reader": rid } })
+      .then((r) => (r.ok ? r.json() : { notes: [] }))
+      .then((b) => { if (live && Array.isArray(b.notes)) setSharedList(b.notes); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [article.id]);
+
   const api = useMemo<ReaderApi>(
     () => ({
       ix,
@@ -196,8 +209,15 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         }
         peekTimer.current = setTimeout(() => setPeekState({ n, rect }), 220);
       },
+      sharedOf: (kind, sourceId) => shared.find((x) => x.kind === kind && x.sourceId === sourceId)?.slug ?? null,
+      setShared: (kind, sourceId, slug) =>
+        setSharedList((list) =>
+          slug
+            ? [...list.filter((x) => !(x.kind === kind && x.sourceId === sourceId)), { kind, sourceId, slug }]
+            : list.filter((x) => !(x.kind === kind && x.sourceId === sourceId))
+        ),
     }),
-    [ix, jumpToBlock]
+    [ix, jumpToBlock, shared]
   );
 
   /* ---------------- marks per block ---------------- */

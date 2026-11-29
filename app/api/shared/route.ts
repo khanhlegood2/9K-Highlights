@@ -1,0 +1,117 @@
+import { publicationsFor, publishNote, publicationSlug, unpublishNote } from "@/lib/db";
+import { claimedReader } from "@/lib/reader";
+import { allow, clientId } from "@/lib/ratelimit";
+
+export const runtime = "nodejs";
+
+/** A note: its quote, its question and its turns, as the reader wrote it. */
+type Note = {
+  quote?: string;
+  question?: string;
+  action?: string;
+  turns?: { role: string; content: string }[];
+  at?: string;
+  color?: string;
+  text?: string;
+};
+
+const cap = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+
+/**
+ * Which of this reader's notes are already public, for the switch in the margin.
+ *
+ * Only the reader's own publications, and only the three fields the switch needs:
+ * the note's kind, its id, and its link. No note body, so a page with twenty notes
+ * on it does not carry twenty answers over the wire to draw twenty locks.
+ */
+export async function GET(req: Request) {
+  const reader = await claimedReader(req);
+  if (!reader) return Response.json({ notes: [] }, { headers: { "cache-control": "no-store" } });
+  const articleId = new URL(req.url).searchParams.get("article") ?? "";
+  const notes = articleId
+    ? await publicationsFor(reader.userId ?? "", articleId.slice(0, 120)).catch(() => [])
+    : [];
+  return Response.json({ notes }, { headers: { "cache-control": "no-store" } });
+}
+
+/**
+ * Publish a note, or take it down again.
+ *
+ * Publishing needs an account, not just a shelf. An anonymous reader has a UUID
+ * and may keep notes, but a public note carries a name and a time, and there is
+ * no name to carry: the request is refused here rather than publishing a note
+ * credited to nobody.
+ */
+export async function POST(req: Request) {
+  const reader = await claimedReader(req);
+  if (!reader) return Response.json({ error: "No reader identified." }, { status: 401 });
+  if (!reader.userId) return Response.json({ error: "Sign in to publish a note.", needAccount: true }, { status: 403 });
+
+  if (!allow(`publish:${reader.userId}`, 30, 60_000) || !allow(`publish-ip:${clientId(req)}`, 60, 60_000)) {
+    return Response.json({ error: "Too many publishes. Wait a minute." }, { status: 429 });
+  }
+
+  let body: {
+    kind?: string;
+    sourceId?: string;
+    articleId?: string;
+    title?: string;
+    author?: string;
+    note?: Note;
+    unpublish?: string;
+  };
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Body must be JSON." }, { status: 400 });
+  }
+
+  // Take down: the slug is the reader's own, and unpublishNote checks the owner.
+  if (typeof body.unpublish === "string" && body.unpublish) {
+    await unpublishNote(reader.userId, body.unpublish.slice(0, 40));
+    return Response.json({ ok: true, slug: null });
+  }
+
+  const kind = body.kind === "highlight" ? "highlight" : body.kind === "gloss" ? "gloss" : null;
+  const sourceId = cap(body.sourceId, 120);
+  const articleId = cap(body.articleId, 120);
+  const title = cap(body.title, 300).trim();
+  if (!kind || !sourceId || !articleId || !title) {
+    return Response.json({ error: "kind, sourceId, articleId and title are required." }, { status: 400 });
+  }
+
+  // The note itself, cut down to what a public page draws. Nothing here is
+  // trusted to be shaped: each field is coerced or dropped.
+  const note = body.note ?? {};
+  const snapshot = {
+    quote: cap(note.quote, 2000),
+    question: cap(note.question, 2000),
+    action: cap(note.action, 40),
+    at: cap(note.at, 200),
+    color: cap(note.color, 20),
+    text: cap(note.text, 8000),
+    turns: Array.isArray(note.turns)
+      ? note.turns
+          .slice(0, 40)
+          .map((t) => ({ role: t?.role === "user" ? "user" : "assistant", content: cap(t?.content, 8000) }))
+          .filter((t) => t.content)
+      : [],
+  };
+  if (!snapshot.quote && !snapshot.question && !snapshot.text && !snapshot.turns.length) {
+    return Response.json({ error: "The note is empty." }, { status: 400 });
+  }
+
+  const author = cap(body.author, 60).trim() || "A Game9K reader";
+  const slug = await publishNote({
+    readerId: reader.readerId,
+    userId: reader.userId,
+    kind,
+    sourceId,
+    articleId,
+    title,
+    author,
+    snapshot,
+    slug: publicationSlug(),
+  });
+  return Response.json({ ok: true, slug });
+}
