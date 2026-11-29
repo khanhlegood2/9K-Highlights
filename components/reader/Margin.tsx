@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { anchorToRange, blockEl } from "@/lib/anchor";
 import { MARKERS } from "@/lib/settings";
-import { useStore, type Gloss, type Highlight } from "@/lib/store";
+import { useLang, useStore, type Gloss, type Highlight } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { AnswerCard, marginStyle } from "./GlossCard";
 
 /** Room between notes; one-line notes in a crowded stretch sit close, like a list. */
@@ -223,13 +224,14 @@ export function Margin({
 }
 
 function EmptyMargin({ top }: { top: number }) {
+  const lang = useLang();
   return (
     <div
       className="rise absolute inset-x-0 border-l-[1.5px] border-rule-strong py-1 pl-[15px] text-[13px] leading-relaxed text-ink-3"
       style={{ top, animationDelay: "500ms" }}
     >
-      <p className="font-medium text-ink-2">This area is for notes.</p>
-      <p className="mt-1">Select any passage, then just start typing to ask.</p>
+      <p className="font-medium text-ink-2">{t(lang, "marginEmpty")}</p>
+      <p className="mt-1">{t(lang, "marginEmptyHint")}</p>
     </div>
   );
 }
