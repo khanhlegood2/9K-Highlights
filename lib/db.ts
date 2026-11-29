@@ -147,7 +147,7 @@ function upsert(table: Collection): string {
   return `insert into ${table} (reader_id, user_id, id, article_id, data, deleted, updated_at${isArticles ? ", doc" : ""})
     select $1, $2, r.id, r.article_id, r.data, r.deleted, now()${isArticles ? ", r.doc" : ""}
     from jsonb_to_recordset($3::jsonb) as r(id text, article_id text, data jsonb, deleted boolean${isArticles ? ", doc jsonb" : ""})
-    on conflict (user_id, id) do update set
+    on conflict (reader_id, id) do update set
       article_id = excluded.article_id, data = excluded.data, deleted = excluded.deleted, updated_at = now()${
         isArticles ? ", doc = case when excluded.deleted then null else coalesce(excluded.doc, articles.doc) end" : ""
       }`;
