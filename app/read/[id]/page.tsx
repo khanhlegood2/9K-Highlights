@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sample = sampleById(id);
   if (sample) {
     const title = `${sample.title}, glossed`;
-    const description = sample.dek ?? `${sample.title}${sample.author ? `, by ${sample.author}` : ""}. Highlight any line and ask it anything.`;
+    const description = sample.dek ?? `${sample.title}${sample.author ? `, by ${sample.author}` : ""}. Highlight any line and ask us anything.`;
     return {
       title,
       description,
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const book = at && t ? bookByUsfm(t, at.usfm) : null;
   if (!at || !book || at.chapter > book.chapters.length) return { robots: { index: false } };
   const title = `${book.vi} ${at.chapter} — ${book.en} ${at.chapter}, glossed`;
-  const description = `${book.en} ${at.chapter}, read in Bản Truyền Thống 1926, the Biblica 2015 Vietnamese or the World English Bible. Highlight a verse and ask it anything.`;
+  const description = `${book.en} ${at.chapter}, read in Bản Truyền Thống 1926, the Biblica 2015 Vietnamese or the World English Bible. Highlight a verse and ask us anything.`;
   return {
     title,
     description,

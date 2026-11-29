@@ -246,6 +246,20 @@ export function sortBooks(books: Book[], sort: Sort): Book[] {
 export const isScripture = (b: Pick<Book, "topic">) => b.topic === "scripture";
 
 /**
+ * The topic cards' order: scripture first, then the shelf's own order.
+ *
+ * `sortBooks` puts the canon at the head of the shelf, and the topic view has to
+ * agree with it. A reader who sees "Scripture 66" leading the shelf and then
+ * finds the canon card below "Work & careers" has been told two different
+ * things about where the Bible stands. Same rule, same place: this one covers
+ * the cards and the filter chips, which both read the same list.
+ */
+export function sortTopics<T extends { topic: { key: TopicKey } }>(groups: T[]): T[] {
+  const lead = (g: T) => (g.topic.key === "scripture" ? 0 : 1);
+  return [...groups].sort((a, b) => lead(a) - lead(b));
+}
+
+/**
  * The label on the shelf under the first book of each run: a topic, a month or a
  * length. The label itself is the caller's business (lib/library-words.ts), so a
  * Vietnamese shelf is labelled in Vietnamese; this says which run a book is in.
