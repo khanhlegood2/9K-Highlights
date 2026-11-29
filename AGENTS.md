@@ -51,5 +51,7 @@ runs it before `next build`, so a deploy always has them.
   `Reader` as `attribution` and shown in the footer. Do not move it to `sr-only`.
 - `/read/[id]` serves both the three bundled samples and any chapter; dynamic on
   purpose, so 1,189 chapters are not pre-rendered into the build.
-- An agent can read a chapter through the existing MCP server (`read_scripture`), so
-  there is one scripture source, not two.
+- An agent reads a chapter through the existing MCP server (`read_scripture`, in
+  `lib/scripture-read.ts`), so there is one scripture source, not two. That reader is
+  server-only and reads from `public/`, which is why the path has a leading slash
+  stripped before `join()`: an absolute path would replace the directory.
