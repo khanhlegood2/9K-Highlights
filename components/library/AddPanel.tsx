@@ -1,20 +1,28 @@
 "use client";
 
 import { SignInButton } from "@clerk/nextjs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, BookmarkPlus, Check, Copy, Loader2, Plus, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, BookOpen, BookmarkPlus, Check, Copy, Loader2, Plus, Trash2, X } from "lucide-react";
+import { CLASSICS, classicCover } from "@/lib/classics";
 import { importFromUrl, keep, looksLikeUrl } from "@/lib/import";
 import { normalizeUrl } from "@/lib/links";
 import { useStore } from "@/lib/store";
 import { Mark, MarkStack, type AgentMark } from "./AgentMarks";
+import { missingClassics, useClassics } from "./classics-progress";
 import { Glyph } from "./Book";
 
-export type AddTab = "links" | "agent";
+export type AddTab = "classics" | "links" | "agent";
 
 /**
- * Adding to the library: paste links (one or many), or connect an agent that
- * saves to it through the Game9K MCP server.
+ * Adding to the library: the classics in one click, links of your own, or an
+ * agent that saves through the Game9K MCP server.
+ *
+ * The classics used to be a card row on the page itself, shown only while the
+ * shelf held fewer than six texts — so the row vanished for good the moment a
+ * reader used it, which is when they had just learned what it was for. All three
+ * ways in live here now, behind "Add", on every visit.
  */
 export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab: (t: AddTab) => void; onClose: () => void; signedIn: boolean }) {
   useEffect(() => {
@@ -36,21 +44,27 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
   return createPortal(
     <div className="fixed inset-0 z-[80]" role="presentation">
       <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.2s both" }} onClick={onClose} />
-      <section role="dialog" aria-modal aria-label="Add to the library" className="add-panel">
-        <header className="flex items-center justify-between gap-3">
-          <div className="lib-sort !ml-0" role="tablist" aria-label="Add">
-            <button type="button" role="tab" aria-selected={tab === "agent"} aria-checked={tab === "agent"} onClick={() => onTab("agent")}>
-              Connect an agent
-            </button>
-            <button type="button" role="tab" aria-selected={tab === "links"} aria-checked={tab === "links"} onClick={() => onTab("links")}>
-              Save links manually
-            </button>
+      <section role="dialog" aria-modal aria-label="Add to the library" className="add-panel is-wide">
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-serif text-[22px] leading-tight text-ink">Add to your library</p>
+            <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label="Add">
+              <button type="button" role="tab" aria-selected={tab === "classics"} onClick={() => onTab("classics")}>
+                Classics
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "links"} onClick={() => onTab("links")}>
+                Paste links
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "agent"} onClick={() => onTab("agent")}>
+                Connect an agent
+              </button>
+            </div>
           </div>
-          <button type="button" aria-label="Close" data-tip="Close" data-tip-kbd="Esc" onClick={onClose} className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink">
+          <button type="button" aria-label="Close" data-tip="Close" data-tip-kbd="Esc" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink">
             <X size={17} />
           </button>
         </header>
-        {tab === "links" ? <Links /> : <Agent signedIn={signedIn} />}
+        {tab === "classics" ? <Classics onDone={onClose} /> : tab === "links" ? <Links /> : <Agent signedIn={signedIn} />}
       </section>
     </div>,
     document.body
@@ -76,6 +90,112 @@ export function AddButton({ onClick, compact }: { onClick: () => void; compact?:
         </span>
       )}
     </button>
+  );
+}
+
+/* ---------- classics ---------- */
+
+/**
+ * The dozen essays people keep coming back to, ticked off as they arrive. It stays
+ * useful after the first click: the button reads "Shelve 7 more" rather than the
+ * whole row disappearing.
+ */
+function Classics({ onDone }: { onDone: () => void }) {
+  const router = useRouter();
+  const { done, total, hydrated } = useClassics();
+  const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
+  const [failed, setFailed] = useState(0);
+  const [saved, setSaved] = useState(0);
+
+  const shelve = async () => {
+    const todo = [...missingClassics()];
+    if (!todo.length) return onDone();
+    setBusy({ done: 0, total: todo.length });
+    setFailed(0);
+    setSaved(0);
+    const next = async () => {
+      for (let c = todo.shift(); c; c = todo.shift()) {
+        const r = await importFromUrl(c.url);
+        const err = r.ok ? await keep({ ...r.article, title: c.title, author: c.author, published: String(c.year) }, undefined, { topic: c.topic, cover: classicCover(c) }) : r.error;
+        if (err) setFailed((n) => n + 1);
+        else setSaved((n) => n + 1);
+        setBusy((b) => b && { ...b, done: b.done + 1 });
+      }
+    };
+    // Three at a time: a slow site never holds up the rest.
+    await Promise.all([next(), next(), next()]);
+    setBusy(null);
+  };
+
+  const left = total - done;
+
+  return (
+    <div className="mt-5">
+      <div className="starter-card is-classics is-flat">
+        <div className="starter-fan" aria-hidden>
+          {CLASSICS.slice(0, 5).map((c, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={c.key} src={classicCover(c)} alt="" style={{ ["--i" as string]: i }} />
+          ))}
+        </div>
+        <div className="min-w-0">
+          <p className="starter-title">{!hydrated ? "A dozen classics" : left ? (done ? `Shelve ${left} more` : "Start with a few classics") : "All twelve are on your shelf"}</p>
+          <p className="starter-body">Essays people keep coming back to: Hamming, Feynman, Orwell, Graham, Wallace and more.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={shelve} disabled={Boolean(busy) || !left} className="starter-btn">
+              {busy ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" /> Shelving {busy.done} of {busy.total}
+                </>
+              ) : left ? (
+                <>
+                  Shelve {left === total ? "them" : left === 1 ? "it" : `${left} more`} <ArrowRight size={15} />
+                </>
+              ) : (
+                <>
+                  <Check size={15} /> Shelved
+                </>
+              )}
+            </button>
+            {hydrated && (
+              <span className="starter-note">
+                {done} of {total} on your shelf
+              </span>
+            )}
+          </div>
+          {saved > 0 && !busy && (
+            <p className="mt-2 text-[12.5px] text-ink-3">
+              {saved === 1 ? "One essay is" : `${saved} essays are`} on your shelf.{" "}
+              <button
+                type="button"
+                className="text-ink-2 underline decoration-rule-strong underline-offset-2 hover:text-ink"
+                onClick={() => {
+                  onDone();
+                  router.push("/library");
+                }}
+              >
+                See them
+              </button>
+            </p>
+          )}
+          {failed > 0 && !busy && <p className="mt-2 text-[12.5px] text-ink-3">{failed} couldn&apos;t be read in just now. Try again later.</p>}
+        </div>
+      </div>
+      <ul className="add-rows scroll-thin mt-4">
+        {CLASSICS.map((c) => (
+          <li key={c.key}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={classicCover(c)} alt="" className="size-7 shrink-0 rounded-[5px] object-cover shadow-[0_1px_3px_rgb(0_0_0/0.18)]" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] text-ink">{c.title}</span>
+              <span className="block truncate text-[12px] text-ink-3">
+                {c.author}, {c.year}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

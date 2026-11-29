@@ -34,6 +34,23 @@ reach `api.neon.tech` (this sandbox cannot).
   to Neon's endpoints. Pointing `DATABASE_URL` at some other Postgres
   (Supabase, plain RDS) means switching to `pg` first.
 
+## The library's ways in
+
+`components/library/AddPanel.tsx` holds all three: **Classics** (the dozen essays in
+one click, ticked off as they arrive), **Paste links**, and **Connect an agent**.
+
+It used to be the other way round: a row of three cards on the page, shown only
+while the shelf held fewer than six texts. It vanished the moment it was used,
+which is exactly when the reader had learned what it was for. The row is now
+always on the shelf and the topics view (`Starter`), big cards until the shelf has
+six texts and one quiet row of four buttons after that; the same three doors are
+also tabs in the add panel behind "Add articles".
+
+`useClassics()` / `missingClassics()` in `components/library/classics-progress.ts`
+are the one place that decides which classics are already on the shelf: matched by
+`sourceUrl` and by title, so a renamed or re-pasted essay never offers itself
+twice. Both the shelf row and the panel card read it, so their counts agree.
+
 ## Scripture (`/bible`, `/read/<usfm>-<chapter>`)
 
 The 66 books are **generated, not committed**: `scripts/build-scripture.mjs`

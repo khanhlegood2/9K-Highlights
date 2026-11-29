@@ -393,14 +393,17 @@ export function Library() {
                 {hydrated && shown.size === 0 && books.length > 0 && (
                   <p className="py-6 text-center text-[14px] text-ink-3">Nothing on the shelves matches{q ? <> &ldquo;{q}&rdquo;</> : ""}.</p>
                 )}
-                {hydrated && own.length < SAMPLES_UNTIL ? (
-                  <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />
-                ) : (
-                  hydrated && <p className="lib-hint">Click a spine to take it down. Arrow keys walk the shelf.</p>
-                )}
+                {/* Always here, not only while the shelf is nearly empty: a reader who
+                    shelves the classics still needs a way back to the other two doors. */}
+                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
+                {hydrated && <p className="lib-hint">Click a spine to take it down. Arrow keys walk the shelf.</p>}
               </>
             ) : (
-              <TopicGrid topics={topics} onPick={(t: Topic) => go({ view: "topics", topic: t.key })} />
+              <>
+                <TopicGrid topics={topics} onPick={(t: Topic) => go({ view: "topics", topic: t.key })} />
+                {/* Same three doors on the topics view: the ways in are not a shelf-only thing. */}
+                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
+              </>
             )}
           </div>
         </ViewTransition>
