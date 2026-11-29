@@ -26,6 +26,7 @@ const TOPIC_NAME: Partial<Record<TopicKey, StrKey>> = {
   politics: "topicSociety",
   learning: "topicLearning",
   living: "topicSpirit",
+  scripture: "topicScripture",
   unsorted: "topicUnsorted",
 };
 

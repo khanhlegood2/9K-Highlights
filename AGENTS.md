@@ -82,6 +82,30 @@ runs it before `next build`, so a deploy always has them.
   server-only and reads from `public/`, which is why the path has a leading slash
   stripped before `join()`: an absolute path would replace the directory.
 
+### The canon is on the shelf
+
+The 66 books are not a page of their own: they stand at the end of the library
+shelf, in the order of the canon, as one run under a **Scripture** label
+(`lib/scripture-shelf.ts`, `topic: "scripture"`).
+
+- `app/library/page.tsx` reads `public/scripture/toc.json` on the server and hands
+  it to `Library`, so the volumes are on the shelf before IndexedDB has answered.
+  A copy built without `npm run scripture` simply has no volumes.
+- **A volume's id is a chapter**, not the book: `jhn-3` for John, opening where the
+  reader's bookmark (`gloss:scripture:last`, kept by `components/reader/Chapter.tsx`)
+  sits in that book, else chapter 1. `/read/jhn-3` already answers, so a volume is
+  one click from reading and the same page serves a shared link.
+- The canon **never takes part in the shelf's sort** (`isScripture` in
+  `lib/library.ts`): it is one work in 66 volumes, and under *Recent* or *Length*
+  66 volumes would bury the reader's own texts. `sortBooks` puts it last, in order,
+  whatever the sort, and `groupOf` gives it a label of its own.
+- Because the id moves with the bookmark, a volume's preferences are kept by
+  `Book.stable` (`scripture:jhn`), not by its id: taking a book off the shelf
+  (`library-prefs` `hidden`) must outlast the chapter it happened to be showing.
+  `sample: true` (bundled, no renaming) with its own wording in `BookOpen`.
+- Names follow the language switch: the spine is `Giăng` in Vietnamese with
+  `John` under it, and the search matches either.
+
 ### The language switch, and where a setting lives
 
 Every page's bar carries a **VI / EN** switch (`components/ui/LangSwitch.tsx`): the

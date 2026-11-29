@@ -33,6 +33,8 @@ export type TopicKey =
   | "writing"
   | "learning"
   | "living"
+  /** The Bible, on the same shelf as everything else; see `lib/scripture-shelf.ts`. */
+  | "scripture"
   | "unsorted";
 
 export type Topic = {
@@ -72,6 +74,7 @@ export const TOPICS: Topic[] = [
   { key: "writing", name: "Writing", shades: ["#b0502d", "#cc7147", "#86381c", "#e6a580"], inks: "terracotta and burnt orange", hint: "writing, language, storytelling, journalism, communication", blurb: "Words, sentences and the craft of saying things clearly." },
   { key: "learning", name: "Learning", shades: ["#2c7a76", "#4c9b94", "#1c5654", "#8cc4bd"], inks: "deep teal and pale sea-green", hint: "education, learning, teaching, memory, tools for thought, note-taking", blurb: "How we learn, remember and think with tools." },
   { key: "living", name: "Living", shades: ["#b0841f", "#cda03a", "#835f15", "#e5c97a"], inks: "mustard ochre and olive green", hint: "life, relationships, attention, time, happiness, personal essays, food, travel", blurb: "Attention, time and the rest of life." },
+  { key: "scripture", name: "Scripture", shades: ["#7d2434", "#9c3d4d", "#571823", "#c98692"], inks: "oxblood and gold leaf", hint: "", blurb: "The 66 books, a chapter at a time, in three editions." },
   { key: "unsorted", name: "Unsorted", shades: ["#5d5a55", "#7b776f", "#3f3d39", "#aaa59b"], inks: "warm grey and charcoal", hint: "", blurb: "Not shelved yet. Game9K sorts new texts as they arrive." },
 ];
 
@@ -104,6 +107,18 @@ export type Book = {
   agent: boolean;
   /** A bundled sample: always there, cannot be removed. */
   sample: boolean;
+  /**
+   * A volume of a set, by its place in it (1-66 for the canon). Scripture is
+   * shelved by the order of the canon, not by when it arrived, so the shelf
+   * reads like a shelf of Bibles rather than a pile of them.
+   */
+  spine?: number;
+  /**
+   * A book that stays the same book while its id moves: a Bible volume opens at
+   * the reader's bookmark, so its id is a chapter. Preferences that outlive the
+   * id (taken off the shelf, "exactly this book") are kept by this instead.
+   */
+  stable?: string;
 };
 
 /* ---------- looks ---------- */
@@ -207,17 +222,30 @@ export const SORTS: { key: Sort; label: string }[] = [
 
 const TOPIC_ORDER = Object.fromEntries(TOPICS.map((t, i) => [t.key, i])) as Record<TopicKey, number>;
 
+/** Scripture last, in the order of the canon; everything else by the sort asked for. */
 export function sortBooks(books: Book[], sort: Sort): Book[] {
-  const by = [...books];
+  const rest = books.filter((b) => !isScripture(b));
+  const canon = books.filter(isScripture).sort((a, b) => (a.spine ?? 0) - (b.spine ?? 0));
+  const by = [...rest];
   if (sort === "topic") by.sort((a, b) => TOPIC_ORDER[a.topic] - TOPIC_ORDER[b.topic] || a.added - b.added);
   if (sort === "recent") by.sort((a, b) => b.added - a.added);
   if (sort === "color") by.sort((a, b) => lookOf(a).hue - lookOf(b).hue || lookOf(a).h - lookOf(b).h);
   if (sort === "length") by.sort((a, b) => a.minutes - b.minutes);
-  return by;
+  return [...by, ...canon];
 }
+
+/**
+ * Scripture is one work in many volumes, so it never takes part in the shelf's
+ * sort: it stands in the order of the canon at the end of the shelf, in one run
+ * under its own label, whatever the books beside it are arranged by. That also
+ * keeps it out of the "Recent" and "Length" runs, where 66 volumes would bury
+ * the reader's own texts.
+ */
+export const isScripture = (b: Pick<Book, "topic">) => b.topic === "scripture";
 
 /** The label on the shelf under the first book of each run: a topic, a month or a length. */
 export function groupOf(b: Book, sort: Sort): { key: string; label: string; icon?: TopicKey | TagKey } | null {
+  if (isScripture(b)) return { key: "scripture", label: TOPIC.scripture.name, icon: "scripture" };
   if (sort === "topic") return { key: b.topic, label: TOPIC[b.topic].name, icon: b.topic };
   if (sort === "recent") {
     const label = new Date(b.added).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
