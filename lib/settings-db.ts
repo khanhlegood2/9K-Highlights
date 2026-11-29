@@ -112,9 +112,9 @@ export const SETTINGS_ROW = "settings";
 /* ---------- and the account ---------- */
 
 /**
- * Whether this browser is syncing at all. Set by lib/sync.ts when the sync starts
- * and stops — which now happens on the first visit, before anyone signs in, so a
- * signed-out reader's language is already filed under their UUID.
+ * Whether this browser is signed in and syncing. Set by lib/sync.ts when the
+ * account sync starts and stops, so a signed-out reader never calls the route:
+ * their language is kept on the device under their UUID until they sign in.
  */
 let syncing = false;
 /**
