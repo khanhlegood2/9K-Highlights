@@ -254,7 +254,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   );
 
   const stats = useMemo(() => {
-    // The canon stands at the end of the shelf but is not "your texts": counting
+    // The canon stands at the head of the shelf but is not "your texts": counting
     // its 66 volumes would turn a shelf of three essays into 69 texts and 33 hours.
     const own = books.filter((b) => !isScripture(b));
     const mins = own.reduce((n, b) => n + b.minutes, 0);
