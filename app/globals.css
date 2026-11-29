@@ -1964,3 +1964,164 @@ html[style*="color-scheme: dark"] .prose-read .fig-img,
     vertical-align: middle;
   }
 }
+
+/* ---------- scripture on the landing: the one text this app already holds ---------- */
+
+/* A band between the headline and the link bar. The verse is set as the reader
+   would read it (serif, at reading size), the reference in the quiet small caps
+   of a citation, and the two ways in sit at its right on a wide screen, under it
+   on a narrow one. It holds its own height before the store hydrates, so the
+   headline never moves when "continue" appears. */
+.scripture-band {
+  width: 100%;
+  max-width: 600px;
+  margin-top: clamp(22px, 4.4vh, 40px);
+  padding: 13px 16px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--bg-raised) 62%, transparent);
+  text-align: left;
+  animation: rise 0.5s 0.12s var(--ease-out) both;
+}
+.scripture-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.scripture-band-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+}
+.sql-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rubric);
+}
+.sql-sep {
+  color: var(--ink-4);
+}
+.sql-quiet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--ink-4);
+}
+.scripture-band-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+.sql-verse {
+  min-width: 0;
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  font-variation-settings: "opsz" 20;
+}
+.sql-text {
+  /* Two lines: enough to hear the sentence, short of taking the page. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sql-ref {
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+.sql-ref:hover {
+  color: var(--ink);
+}
+.sql-ref-n {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+}
+.sql-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.sql-go {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--bg);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+}
+.sql-go:hover {
+  opacity: 0.88;
+}
+.sql-go:active {
+  transform: scale(0.98);
+}
+.sql-go svg {
+  transition: transform 0.3s var(--ease-out);
+}
+.sql-go:hover svg {
+  transform: translateX(2px);
+}
+.sql-more {
+  padding-left: 13px;
+  font-size: 12px;
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+.sql-more:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 639px) {
+  .scripture-band {
+    padding: 12px 14px 13px;
+  }
+  .scripture-band-head {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  /* On a phone the second half of the label is the first thing to go. */
+  .sql-quiet {
+    display: none;
+  }
+  .scripture-band-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sql-verse {
+    font-size: 15px;
+  }
+  .sql-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
