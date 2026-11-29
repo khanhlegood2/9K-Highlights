@@ -392,7 +392,7 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
                   label={t(lang, "language")}
                   value={settings.lang}
                   onChange={(v) => set({ lang: v })}
-                  options={LANGS.map((l) => ({ key: l.key, label: l.key === "auto" ? t(lang, "languageAuto") : l.key === "vi" ? "Tiếng Việt" : "English" }))}
+                  options={LANGS.map((l) => ({ key: l.key, label: l.key === "auto" ? "Auto" : l.key === "vi" ? "Tiếng Việt" : "English" }))}
                 />
                 <p className="mt-2 text-[12px] leading-snug text-ink-4">
                   {settings.lang === "auto" ? t(lang, "languageAutoHint") : settings.lang === "vi" ? LANGS[1].hint : LANGS[2].hint}
