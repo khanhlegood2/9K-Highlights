@@ -179,8 +179,9 @@
   --rubric-wash-strong: color-mix(in oklab, var(--rubric) 17%, transparent);
   --rubric-key: color-mix(in oklab, var(--rubric) var(--key-a, 13%), transparent);
   --selection: color-mix(in oklab, var(--rubric) 18%, transparent);
+  /* Schibsted Grotesk has no Vietnamese subset: --nf-vi-sans catches those words. */
   --font-serif: var(--nf-serif), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--nf-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--nf-sans), var(--nf-vi-sans), ui-sans-serif, system-ui, sans-serif;
   --font-book: var(--nf-book), "Iowan Old Style", Georgia, serif;
   --font-legible: var(--nf-legible), ui-sans-serif, system-ui, sans-serif;
   /* highlighter inks; alpha per ground */

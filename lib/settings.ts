@@ -11,7 +11,10 @@ export const MARKERS: { key: Marker; label: string; color: string }[] = [
   { key: "pink", label: "Pink", color: "#f084ac" },
 ];
 
-/** Reading faces. Literata and Atkinson load only when picked. */
+/**
+ * Reading faces. Book and Legible load only when picked, and all four carry a
+ * Vietnamese subset: a face that falls back per word is worse than none.
+ */
 export const FACES: { key: Settings["face"]; label: string; css: string }[] = [
   { key: "serif", label: "Serif", css: "var(--font-serif)" },
   { key: "book", label: "Book", css: "var(--font-book)" },

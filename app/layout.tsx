@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Atkinson_Hyperlegible_Next, Literata, Newsreader, Schibsted_Grotesk } from "next/font/google";
+import { Be_Vietnam_Pro, Literata, Newsreader, Noto_Sans, Schibsted_Grotesk } from "next/font/google";
 import { BOOT_SCRIPT } from "@/lib/settings";
 import "./globals.css";
 import { Tooltips } from "@/components/ui/Tooltips";
@@ -9,7 +9,9 @@ import { SyncAgent } from "@/components/account/SyncAgent";
 import { OG_IMAGE, SITE_URL } from "@/lib/brand";
 
 const serif = Newsreader({
-  subsets: ["latin", "latin-ext"],
+  // Vietnamese has its own subset, and the Bible is read in it: without this the
+  // body serif falls back to Times for every word that has a diacritic.
+  subsets: ["latin", "latin-ext", "vietnamese"],
   axes: ["opsz"],
   style: ["normal", "italic"],
   variable: "--nf-serif",
@@ -24,7 +26,7 @@ const sans = Schibsted_Grotesk({
 
 // Optional reading faces: declared here, fetched only when a reader picks them.
 const book = Literata({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
   axes: ["opsz"],
   style: ["normal", "italic"],
   variable: "--nf-book",
@@ -32,13 +34,25 @@ const book = Literata({
   preload: false,
 });
 
-const legible = Atkinson_Hyperlegible_Next({
-  subsets: ["latin", "latin-ext"],
+// Atkinson Hyperlegible has no Vietnamese subset, so a Vietnamese reader who picked
+// "Legible" got Times for most words. Noto Sans carries the same idea (designed for
+// legibility) and has the subset.
+const legible = Noto_Sans({
+  subsets: ["latin", "latin-ext", "vietnamese"],
   style: ["normal", "italic"],
   variable: "--nf-legible",
   display: "swap",
   preload: false,
-  adjustFontFallback: false,
+});
+
+// What the sans stack falls back to for Vietnamese: Schibsted Grotesk has a latin
+// subset only, so the browser reaches for the system's sans on those words.
+const viSans = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600"],
+  variable: "--nf-vi-sans",
+  display: "swap",
+  preload: false,
 });
 
 const DESCRIPTION = "Highlight any line and ask it anything. An open model writes the answer in the margin, beside the words, citing the paragraphs it used.";
@@ -77,7 +91,7 @@ const CLERK_APPEARANCE = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${book.variable} ${legible.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${book.variable} ${legible.variable} ${viSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
