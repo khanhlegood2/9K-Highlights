@@ -3,7 +3,8 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw } from "lucide-react";
-import { applySettings, DEFAULT_SETTINGS, FACES, MARKERS, PENS, resolveTheme, THEMES, type Settings } from "@/lib/settings";
+import { applySettings, DEFAULT_SETTINGS, FACES, MARKERS, PENS, resolveTheme, type Settings } from "@/lib/settings";
+import { ThemeGrid } from "./ThemeGrid";
 import { useLang, useStore } from "@/lib/store";
 import { LANGS } from "@/lib/lang";
 import { t } from "@/lib/strings";
@@ -56,41 +57,6 @@ function Chip({ on, onChange, label, icon }: { on: boolean; onChange: (v: boolea
   );
 }
 
-/** A tiny page in each theme: its paper, its ink, and the pen's underline. */
-function Swatch({ theme, on }: { theme: (typeof THEMES)[number]; on: boolean }) {
-  const pen = (dark: boolean) => (dark ? "var(--pen-d)" : "var(--pen-l)");
-  const face = "font-serif text-[15px] leading-none [font-variation-settings:'opsz'_36]";
-  return (
-    <span
-      className={`relative flex h-[38px] w-full overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_rgb(128_128_128/0.28)] outline-offset-2 transition-[outline-color] ${
-        on ? "outline-2 outline-[var(--ink)] [outline-style:solid]" : "outline-2 outline-transparent [outline-style:solid] group-hover:outline-[var(--rule-strong)]"
-      }`}
-    >
-      {theme.key === "auto" ? (
-        <>
-          <span className="flex flex-1 items-center justify-end" style={{ background: "#f6f3ec", color: "#1d1b18" }}>
-            <span className={`${face} relative`}>
-              A<span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: pen(false) }} />
-            </span>
-          </span>
-          <span className="flex flex-1 items-center justify-start" style={{ background: "#151412", color: "#e9e3d6" }}>
-            <span className={`${face} relative`}>
-              a<span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: pen(true) }} />
-            </span>
-          </span>
-        </>
-      ) : (
-        <span className="flex flex-1 items-center justify-center" style={{ background: theme.bg, color: theme.fg }}>
-          <span className={`${face} relative`}>
-            Aa
-            <span className="absolute -bottom-[5px] left-0 right-0 h-[2px] rounded-full" style={{ background: pen(theme.dark) }} />
-          </span>
-        </span>
-      )}
-    </span>
-  );
-}
-
 /** The library's one setting: a painted cover for every text. Off by default, since each one is an image model call. */
 function PaintedCovers() {
   const { paintedCovers } = useLibraryPrefs();
@@ -138,12 +104,15 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
   const dark = resolveTheme(settings.theme) === "night" || resolveTheme(settings.theme) === "ink";
 
   // A new theme is poured in as a circle that grows out of the swatch you picked.
-  const pickTheme = (key: Settings["theme"], e: MouseEvent<HTMLButtonElement>) => {
+  const pickTheme = (key: Settings["theme"], e?: MouseEvent<HTMLButtonElement>) => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void } };
     const quiet = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!doc.startViewTransition || quiet || resolveTheme(key) === resolveTheme(settings.theme)) return set({ theme: key });
+    // The circle has to grow from the swatch, so a pick with no click behind it
+    // (a reset) simply changes the ground.
+    const el = e?.currentTarget;
+    if (!doc.startViewTransition || quiet || !el || resolveTheme(key) === resolveTheme(settings.theme)) return set({ theme: key });
     // In percentages of the viewport, so the circle lands on the swatch at any zoom or pixel ratio.
-    const r = e.currentTarget.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
     const w = window.innerWidth;
     const h = window.innerHeight;
     const x = r.left + r.width / 2;
@@ -205,22 +174,8 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
           {(compact || tab === "look") && (
             <div className="space-y-3.5">
               <div>
-                <p className="mb-2.5 text-[12.5px] text-ink-3">Theme</p>
-                <div className="grid grid-cols-6 gap-2">
-                  {THEMES.map((t) => (
-                    <button
-                      key={t.key}
-                      type="button"
-                      onClick={(e) => pickTheme(t.key, e)}
-                      aria-pressed={settings.theme === t.key}
-                      data-tip={t.key === "auto" ? "Follows your system" : undefined}
-                      className="group flex flex-col items-center gap-1.5 rounded-[12px] focus-visible:outline-offset-4"
-                    >
-                      <Swatch theme={t} on={settings.theme === t.key} />
-                      <span className={`text-[11px] leading-none transition-colors ${settings.theme === t.key ? "font-medium text-ink" : "text-ink-3 group-hover:text-ink-2"}`}>{t.label}</span>
-                    </button>
-                  ))}
-                </div>
+                <p className="mb-2.5 text-[12.5px] text-ink-3">{t(lang, "theme")}</p>
+                <ThemeGrid value={settings.theme} onPick={(k) => pickTheme(k)} pickTheme={pickTheme} />
               </div>
 
               <Row label="Pen">

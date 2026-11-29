@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "game9k-themes": {
+      "type": "http",
+      "url": "https://game9k-theme.vercel.app/mcp"
+    }
+  }
+}
