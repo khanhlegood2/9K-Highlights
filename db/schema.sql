@@ -55,7 +55,20 @@ create table if not exists progress (
   primary key (user_id, id)
 );
 
+-- The reader's own settings (language, type, colour, answers): one row per reader,
+-- id 'settings'. Same shape as the rest so the one sync route serves it.
+create table if not exists settings (
+  user_id text not null,
+  id text not null,
+  article_id text not null,     -- 'settings': preferences belong to no text
+  data jsonb not null,
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+
 create index if not exists articles_user_updated on articles (user_id, updated_at);
+create index if not exists settings_user_updated on settings (user_id, updated_at);
 create index if not exists highlights_user_updated on highlights (user_id, updated_at);
 create index if not exists glosses_user_updated on glosses (user_id, updated_at);
 create index if not exists briefs_user_updated on briefs (user_id, updated_at);

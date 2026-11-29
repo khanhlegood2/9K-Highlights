@@ -5,6 +5,7 @@ import { BookOpen, Library } from "lucide-react";
 import { Account } from "@/components/account/Account";
 import { Lockup } from "@/components/brand/Game9K";
 import { KeyMenu } from "@/components/ui/KeyMenu";
+import { LangSwitch } from "@/components/ui/LangSwitch";
 import { SettingsMenu } from "@/components/ui/SettingsMenu";
 
 /**
@@ -37,6 +38,9 @@ export function TopBar({ here, onLibrary }: { here?: "library" | "bible"; onLibr
           <BookOpen size={17} />
           <span className="max-sm:hidden">Scripture</span>
         </Link>
+        <span className="mr-1 max-[380px]:hidden">
+          <LangSwitch />
+        </span>
         <SettingsMenu compact />
         <KeyMenu />
         <Account />

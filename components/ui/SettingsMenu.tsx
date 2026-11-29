@@ -4,6 +4,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw } from "lucide-react";
 import { applySettings, DEFAULT_SETTINGS, FACES, isDarkTheme, MARKERS, PENS, resolveTheme, type Settings } from "@/lib/settings";
+import { LangSwitch } from "./LangSwitch";
 import { ThemeGrid } from "./ThemeGrid";
 import { useLang, useStore } from "@/lib/store";
 import { LANGS } from "@/lib/lang";
@@ -188,6 +189,12 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
 
           {(compact || tab === "look") && (
             <div className="space-y-3.5">
+              {/* The same switch the bars carry, so the panel is complete on its own. */}
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[12.5px] text-ink-3">{t(lang, "language")}</span>
+                <LangSwitch />
+              </div>
+
               <div>
                 <p className="mb-2.5 text-[12.5px] text-ink-3">{t(lang, "theme")}</p>
                 <ThemeGrid value={settings.theme} onPick={(k) => pickTheme(k)} pickTheme={pickTheme} />

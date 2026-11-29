@@ -173,5 +173,8 @@ export const BOOT_SCRIPT =
   `e.dataset.theme=t;if(D.indexOf(t)>=0)e.style.colorScheme="dark";` +
   `e.dataset.pen=s.pen||"vermilion";e.dataset.face=s.face||"serif";e.dataset.align=s.align||"left";e.dataset.paras=s.paras||"spaced";` +
   `if(s.size)e.style.setProperty("--read-size",s.size+"px");` +
+  // The document's language, set before React so screen readers and the browser's
+  // own word-breaking get it right from the first paint.
+  `e.lang=s.lang==="vi"?"vi":s.lang==="en"?"en":(navigator.language||"en").toLowerCase().indexOf("vi")===0?"vi":"en";` +
   `var L={tight:1.5,normal:1.64,loose:1.82},M={narrow:28,normal:32,wide:37};` +
   `if(s.leading)e.style.setProperty("--leading",L[s.leading]);if(s.width)e.style.setProperty("--measure-k",M[s.width])}catch(x){}`;

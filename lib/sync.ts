@@ -20,10 +20,11 @@
  */
 
 import { forgetDoc, loadDoc, saveDoc, useStore, type RemoteChanges } from "./store";
+import { beginSettingsPull, pushSettings, SETTINGS_ROW, settingsPulled, settingsTouched, watchSettings } from "./settings-db";
 import type { Article } from "./article";
 import { forgetCover } from "./covers";
 
-const COLLECTIONS = ["articles", "highlights", "glosses", "briefs", "progress"] as const;
+const COLLECTIONS = ["articles", "highlights", "glosses", "briefs", "progress", "settings"] as const;
 type Collection = (typeof COLLECTIONS)[number];
 
 type Entity = { articleId: string; data: unknown; key: string };
@@ -68,6 +69,8 @@ function snapshot(): Snapshot {
     else busy.add(`briefs:${aid}`);
   }
   for (const [aid, p] of Object.entries(st.progress)) put("progress", aid, aid, p);
+  // Preferences are one row, not per text: the reader's language and type follow them anywhere.
+  put("settings", SETTINGS_ROW, SETTINGS_ROW, st.settings);
   return { entities, busy };
 }
 
@@ -189,13 +192,23 @@ export function startSync(userId: string) {
   }
 
   const sync = () => serial(async () => {
+    beginSettingsPull();
     await pull();
+    // The account's settings are now in memory: a local change may be pushed from here on.
+    settingsPulled();
+    // Chosen on this device before the account's copy arrived: that choice is newer
+    // than the row just read, so it goes up now rather than being pulled over.
+    if (settingsTouched()) await pushSettings();
     await push();
   });
 
   let timer: ReturnType<typeof setTimeout> | null = null;
   const unsubscribe = useStore.subscribe((st, prev) => {
     if (!st.hydrated) return;
+    // Settings are pushed by the write that changes them (lib/store.ts: IndexedDB,
+    // then the account), and a change that arrived from another device is already
+    // there. Nothing to debounce here.
+    if (st.settings !== prev.settings) return;
     if (st.library === prev.library && st.highlights === prev.highlights && st.glosses === prev.glosses && st.briefs === prev.briefs && st.progress === prev.progress) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => serial(push), 2000);
@@ -215,12 +228,16 @@ export function startSync(userId: string) {
   const ticker = setInterval(() => watchers && pullIfStale(WATCH_MS - 1000), WATCH_MS);
   poke = () => pullIfStale(3000);
 
+  // From here on, every settings write is pushed immediately, not on the next cycle.
+  watchSettings(true);
+
   lastPull = Date.now();
   sync();
 
   return {
     stop() {
       stopped = true;
+      watchSettings(false);
       unsubscribe();
       if (timer) clearTimeout(timer);
       clearInterval(ticker);
