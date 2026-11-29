@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { hasHouseKey, houseKey, PROVIDERS } from "@/lib/ai";
+import { hasHouseKey, houseKey, probeModels, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +17,9 @@ type Check = { ok: boolean; detail?: string };
  * `/api/health` serves the same report as JSON, for scripts and monitors.
  * No secret is ever shown, only whether it is set.
  */
-export default async function Health() {
+export default async function Health({ searchParams }: { searchParams: Promise<{ probe?: string }> }) {
+  const { probe } = await searchParams;
+  const probed = probe === "1" && hasHouseKey() ? await probeModels() : null;
   const checks: [string, Check][] = [
     ["database", await checkDatabase()],
     ["clerk", env("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") && env("CLERK_SECRET_KEY") ? { ok: true } : { ok: false, detail: "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY." }],
@@ -44,6 +46,30 @@ export default async function Health() {
           ))}
         </tbody>
       </table>
+      <h2 style={{ fontSize: "1rem", marginTop: "2rem" }}>Models</h2>
+      {probed ? (
+        <>
+          <p style={{ color: "#666", fontSize: ".85rem" }}>
+            One-token requests, spent on the shared key. Provider: {probed.provider ?? "none"}.
+          </p>
+          <table cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
+            <tbody>
+              {[...probed.configured, ...probed.catalogFree].map((m) => (
+                <tr key={m.id}>
+                  <td>{m.id}</td>
+                  <td style={{ color: m.ok ? "#1a7f37" : "#cf222e", fontWeight: 600 }}>{m.ok ? "✓" : "✗"}</td>
+                  <td style={{ color: "#666", fontSize: ".8rem" }}>{m.error ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p style={{ fontSize: ".9rem" }}>
+          <a href="/health?probe=1">Test the models</a> — spends a few one-token requests, and names a
+          working free model if one on the list has been retired.
+        </p>
+      )}
       <p style={{ color: "#666", fontSize: ".85rem" }}>
         No secret is shown, only whether it is set. <a href="/api/health">JSON</a>
       </p>

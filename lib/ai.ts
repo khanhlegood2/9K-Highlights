@@ -257,6 +257,70 @@ async function* readStream(res: Response, key: ModelKey, model: ModelEntry, sign
   yield finish();
 }
 
+/* ---------- proving the models answer ---------- */
+
+export type Probe = { id: string; ok: boolean; error?: string };
+
+/**
+ * One-token completion against a model id. Only /api/health?probe=1 calls this:
+ * it spends a request, but it is the only way to know a free slug is still
+ * being served rather than merely listed.
+ */
+async function tryModel(id: string, key: string, provider: Provider): Promise<Probe> {
+  try {
+    const res = await fetch(PROVIDERS[provider].url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+        "User-Agent": APP_UA,
+        ...(provider === "openrouter" ? { "HTTP-Referer": "https://game9k.vercel.app", "X-Title": "Game9K" } : {}),
+      },
+      body: JSON.stringify({ model: id, max_tokens: 1, messages: [{ role: "user", content: "hi" }] }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (res.ok) return { id, ok: true };
+    return { id, ok: false, error: `${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}` };
+  } catch (e) {
+    return { id, ok: false, error: String(e).slice(0, 160) };
+  }
+}
+
+/**
+ * Try the models this build would use, then a few the catalog advertises at
+ * price 0, so a retired slug shows up as a 404 with a working replacement named
+ * beside it instead of surfacing as a broken answer.
+ */
+export async function probeModels(): Promise<{ provider: Provider | null; configured: Probe[]; catalogFree: Probe[] }> {
+  const house = houseKey();
+  if (!house) return { provider: null, configured: [], catalogFree: [] };
+
+  const configured: Probe[] = [];
+  for (const k of FALLBACKS) {
+    const id = idFor(MODELS[k] as ModelEntry, house.provider);
+    if (id) configured.push(await tryModel(id, house.key, house.provider));
+  }
+
+  const catalogFree: Probe[] = [];
+  if (house.provider === "openrouter" && !configured.some((c) => c.ok)) {
+    try {
+      const res = await fetch(PROVIDERS.openrouter.url_models, {
+        headers: { Authorization: `Bearer ${house.key}`, "User-Agent": APP_UA },
+        signal: AbortSignal.timeout(25_000),
+      });
+      const j = (await res.json()) as { data?: { id: string; pricing?: { prompt?: string } }[] };
+      const free = (j.data ?? [])
+        .filter((m) => m.pricing && Number(m.pricing.prompt) === 0)
+        .slice(0, 6)
+        .map((m) => m.id);
+      for (const id of free) catalogFree.push(await tryModel(id, house.key, house.provider));
+    } catch {
+      /* the catalog is best effort */
+    }
+  }
+  return { provider: house.provider, configured, catalogFree };
+}
+
 /** Non-streaming JSON completion, for structured output like the brief. */
 export async function completeJSON<T>(req: {
   messages: ChatMessage[];

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { hasHouseKey, houseKey, PROVIDERS } from "@/lib/ai";
+import { hasHouseKey, houseKey, probeModels, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +17,7 @@ type Check = { ok: boolean; detail?: string; error?: string };
  * JSON for scripts (`curl ... | jq`), a plain page when opened in a browser.
  */
 export async function GET(req: Request) {
+  const probe = new URL(req.url).searchParams.get("probe") === "1" && hasHouseKey() ? await probeModels() : null;
   const database = await checkDatabase();
   const services: Record<string, Check> = {
     database,
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
     // show the table rather than an error screen. JSON keeps 503 for monitors.
     return new Response(page(ready, services), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   }
-  return Response.json({ ready, services }, { status: ready ? 200 : 503 });
+  return Response.json({ ready, services, ...(probe ? { models: probe } : {}) }, { status: ready ? 200 : 503 });
 }
 
 /** The same report as a page, for opening in a browser instead of piping to jq. */
