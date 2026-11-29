@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
+import { db, schemaGaps } from "@/lib/db";
 import { hasHouseKey, houseKey, probeModels, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
@@ -22,7 +22,7 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
   const probed = probe === "1" && hasHouseKey() ? await probeModels() : null;
   const checks: [string, Check][] = [
     ["database", await checkDatabase()],
-    ["clerk", env("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") && env("CLERK_SECRET_KEY") ? { ok: true } : { ok: false, detail: "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY." }],
+    ["clerk", clerkCheck()],
     ["answers", hasHouseKey() ? { ok: true, detail: `Free answers on ${PROVIDERS[houseKey()!.provider].label}.` } : { ok: false, detail: "Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY." }],
     ["together", env("TOGETHER_API_KEY") ? { ok: true, detail: "Covers, read-aloud and careful PDFs available." } : { ok: false, detail: "Not set: covers and read-aloud are off. Answers are unaffected." }],
     ["search", env("EXA_API_KEY") ? { ok: true } : { ok: false, detail: "Optional." }],
@@ -81,6 +81,29 @@ function env(key: string): boolean {
   return Boolean(process.env[key]?.trim());
 }
 
+/**
+ * Clerk is set, and it is the right kind of set.
+ *
+ * A development instance's `pk_test_` key in a production deployment is worse
+ * than an unset one: the app renders, then every session token it issues is
+ * refused by the server, the recovery token cannot be minted, and the browser
+ * console fills with failed `/tokens` calls. Reported as not ready so it cannot
+ * stay invisible.
+ */
+function clerkCheck(): Check {
+  const pk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ?? "";
+  const sk = process.env.CLERK_SECRET_KEY?.trim() ?? "";
+  if (!pk || !sk) return { ok: false, detail: "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY." };
+  if (pk.startsWith("pk_test_") || sk.startsWith("sk_test_")) {
+    return {
+      ok: false,
+      detail:
+        "This is a development instance (pk_test_/sk_test_). Its sessions cannot be verified on a production URL: sign-in, sign-up and recovery will fail. Use the live keys from the same Clerk instance.",
+    };
+  }
+  return { ok: true };
+}
+
 async function checkDatabase(): Promise<Check> {
   if (!process.env.DATABASE_URL) return { ok: false, detail: "DATABASE_URL is not set." };
   try {
@@ -91,7 +114,12 @@ async function checkDatabase(): Promise<Check> {
     const found = rows.map((r) => String(r.table_name));
     const missing = TABLES.filter((t) => !found.includes(t));
     if (missing.length) return { ok: false, detail: `Connected, but missing tables: ${missing.join(", ")}.` };
-    return { ok: true, detail: `Connected. ${found.length} tables present.` };
+    // A table that exists is not a table that can be written to; see lib/db.ts.
+    const short = Object.entries(await schemaGaps());
+    if (short.length) {
+      return { ok: false, detail: `Missing columns: ${short.map(([t, cols]) => `${t}(${cols.join(", ")})`).join("; ")}. Run the build or \`npm run db:migrate\`.` };
+    }
+    return { ok: true, detail: `Connected. ${found.length} tables, every synced column present.` };
   } catch (e) {
     return { ok: false, detail: e instanceof Error ? e.message : "The database did not answer." };
   }
