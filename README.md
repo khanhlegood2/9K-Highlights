@@ -25,11 +25,13 @@
    - **Clerk keys** from [Clerk](https://clerk.com): `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=` and `CLERK_SECRET_KEY=`
    - **Exa API key** (optional, for web search): `EXA_API_KEY=`
 3. Run `npm install` and `npm run db:migrate` to install dependencies and create the tables
-4. Run `npm run dev` and open http://localhost:3100
+4. Run `npm run scripture` once to generate the 66 books into `public/scripture` (about 17 MB, git-ignored)
+5. Run `npm run dev` and open http://localhost:3100
 
 ## Notes
 
 - Answers default to OpenRouter's free models; `TOGETHER_API_KEY` is optional and only enables painted covers, read-aloud and scanned-PDF vision.
+- Scripture is read a chapter at a time at `/read/<book>-<chapter>` (for example `/read/jhn-3`), listed at `/bible`. Every chapter has three editions — Bản Truyền Thống 1926 (public domain), Biblica's Contemporary Vietnamese 2015 (CC BY-SA 4.0) and the World English Bible (CC0) — and a verse keeps its id across all three, so a highlight made in one is still there in another. An agent can read a chapter through the MCP server's `read_scripture` tool.
 
 ## Future Tasks
 

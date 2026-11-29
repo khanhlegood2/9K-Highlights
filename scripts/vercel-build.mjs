@@ -34,5 +34,14 @@ if (!url) {
   console.log(`[build] Applied ${statements.length} statements. Tables: ${tables.map((t) => t.table_name).join(", ")}`);
 }
 
+// The scripture files are generated, not committed: 17 MB of text that anyone can
+// rebuild from three pinned commits. Without them /bible and /read/<book>-<n> have
+// nothing to show, so this runs before Next and a failure fails the build.
+const scripture = spawnSync("node", ["scripts/build-scripture.mjs"], { stdio: "inherit" });
+if (scripture.status !== 0) {
+  console.error("[build] Scripture generation failed. The chapter pages would be empty, so the build stops here.");
+  process.exit(scripture.status ?? 1);
+}
+
 const build = spawnSync("npm", ["run", "build"], { stdio: "inherit" });
 process.exit(build.status ?? 1);

@@ -33,3 +33,23 @@ reach `api.neon.tech` (this sandbox cannot).
 - `db.ts` uses the HTTP driver (`@neondatabase/serverless`), which speaks only
   to Neon's endpoints. Pointing `DATABASE_URL` at some other Postgres
   (Supabase, plain RDS) means switching to `pg` first.
+
+## Scripture (`/bible`, `/read/<usfm>-<chapter>`)
+
+The 66 books are **generated, not committed**: `scripts/build-scripture.mjs`
+(`npm run scripture`) downloads three pinned commits, cuts them into one file per
+chapter under `public/scripture/` (git-ignored, ~17 MB), and `npm run vercel:build`
+runs it before `next build`, so a deploy always has them.
+
+- Every chapter file holds all three editions: `vi1926` (Bản Truyền Thống 1926, public
+  domain), `viovcb` (Biblica Open Vietnamese Contemporary Bible 2015, **CC BY-SA 4.0**)
+  and `enweb` (World English Bible, CC0).
+- **A block id is the verse**: `jhn-3-16`. It is built from the USFM code, which is not
+  eBible's file code (`JOH` on disk, `JHN` in every link and anchor). Same id in all
+  three editions, so a highlight, note or gloss survives a change of translation.
+- The CC BY-SA licence requires the copyright notice on the page: it is passed to
+  `Reader` as `attribution` and shown in the footer. Do not move it to `sr-only`.
+- `/read/[id]` serves both the three bundled samples and any chapter; dynamic on
+  purpose, so 1,189 chapters are not pre-rendered into the build.
+- An agent can read a chapter through the existing MCP server (`read_scripture`), so
+  there is one scripture source, not two.
