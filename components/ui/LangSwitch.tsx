@@ -14,6 +14,10 @@ import { t } from "@/lib/strings";
  *
  * The pick is a pinned language, not "auto": pressing EN means English, here and
  * on the other device, which is what the account sync carries across.
+ *
+ * A button with no handler is not a switch: it lit up and changed nothing. Both
+ * halves now write the setting, which is the one place the language lives —
+ * IndexedDB first, then the account, then every page that reads it.
  */
 export function LangSwitch() {
   const lang = useLang();
@@ -37,6 +41,9 @@ export function LangSwitch() {
             aria-pressed={on}
             aria-label={name}
             title={name}
+            onClick={() => {
+              if (!on) setSettings({ lang: key });
+            }}
             className={`inline-flex h-6 min-w-[26px] items-center justify-center rounded-full px-1.5 text-[11.5px] font-semibold uppercase tracking-wide transition-colors ${
               on ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"
             }`}

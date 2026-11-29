@@ -6,6 +6,7 @@ import "./globals.css";
 import { Tooltips } from "@/components/ui/Tooltips";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SyncAgent } from "@/components/account/SyncAgent";
+import { SettingsEffect } from "@/components/ui/SettingsEffect";
 import { OG_IMAGE, SITE_URL } from "@/lib/brand";
 
 const serif = Newsreader({
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClerkProvider appearance={CLERK_APPEARANCE}>
           {children}
           <SyncAgent />
+          <SettingsEffect />
         </ClerkProvider>
         <Tooltips />
         {/* Plausible: cookieless page views, from the production site only, so previews and local runs never count. */}

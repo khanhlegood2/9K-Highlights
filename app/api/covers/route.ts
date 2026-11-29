@@ -1,5 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
 import { saveCover } from "@/lib/db";
+import { readerFrom } from "@/lib/reader";
 import { isTopic } from "@/lib/library";
 import { COVER_USD, paintCover } from "@/lib/paint";
 import { chargeFree, checkFree, needKey } from "@/lib/quota";
@@ -34,7 +34,9 @@ export async function POST(req: Request) {
   if (!r.ok) return Response.json({ error: r.error }, { status: 502 });
   if (free) await chargeFree(free.subject, COVER_USD);
 
-  const { userId } = await auth();
-  if (userId && process.env.DATABASE_URL) await saveCover(userId, id, r.jpeg).catch(() => {});
+  // The cover is filed under the reader id, signed in or not: it is the same
+  // reader's shelf either way, and the account claims that id on sign-in.
+  const reader = await readerFrom(req);
+  if (reader && process.env.DATABASE_URL) await saveCover(reader, id, r.jpeg).catch(() => {});
   return new Response(new Blob([r.jpeg as Uint8Array<ArrayBuffer>]), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" } });
 }

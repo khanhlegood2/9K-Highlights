@@ -11,6 +11,8 @@ import { normalizeUrl } from "@/lib/links";
 import { useStore } from "@/lib/store";
 import { Mark, MarkStack, type AgentMark } from "./AgentMarks";
 import { missingClassics, useClassics } from "./classics-progress";
+import { fill, t } from "@/lib/strings";
+import { useLang } from "@/lib/store";
 import { Glyph } from "./Book";
 
 export type AddTab = "classics" | "links" | "agent";
@@ -24,7 +26,8 @@ export type AddTab = "classics" | "links" | "agent";
  * reader used it, which is when they had just learned what it was for. All three
  * ways in live here now, behind "Add", on every visit.
  */
-export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab: (t: AddTab) => void; onClose: () => void; signedIn: boolean }) {
+export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab: (next: AddTab) => void; onClose: () => void; signedIn: boolean }) {
+  const lang = useLang();
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -44,19 +47,19 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
   return createPortal(
     <div className="fixed inset-0 z-[80]" role="presentation">
       <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.2s both" }} onClick={onClose} />
-      <section role="dialog" aria-modal aria-label="Add to the library" className="add-panel is-wide">
+      <section role="dialog" aria-modal aria-label={t(lang, "addToLibrary")} className="add-panel is-wide">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[22px] leading-tight text-ink">Add to your library</p>
-            <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label="Add">
+            <p className="font-serif text-[22px] leading-tight text-ink">{t(lang, "addToLibrary")}</p>
+            <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label={t(lang, "addArticles")}>
               <button type="button" role="tab" aria-selected={tab === "classics"} onClick={() => onTab("classics")}>
-                Classics
+                {t(lang, "tabClassics")}
               </button>
               <button type="button" role="tab" aria-selected={tab === "links"} onClick={() => onTab("links")}>
-                Paste links
+                {t(lang, "tabLinks")}
               </button>
               <button type="button" role="tab" aria-selected={tab === "agent"} onClick={() => onTab("agent")}>
-                Connect an agent
+                {t(lang, "tabAgent")}
               </button>
             </div>
           </div>
@@ -77,12 +80,13 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
  * holds its place, and the plus turns.
  */
 export function AddButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
+  const lang = useLang();
   return (
     <button type="button" onClick={onClick} className={`lib-add${compact ? " is-compact" : ""}`}>
       <MarkStack size={compact ? 22 : 26} />
       <span className="min-w-0 text-left">
-        <span className="lib-add-title">Add articles</span>
-        {!compact && <span className="lib-add-sub">Classics, links, or an agent</span>}
+        <span className="lib-add-title">{t(lang, "addArticles")}</span>
+        {!compact && <span className="lib-add-sub">{t(lang, "addArticlesSub")}</span>}
       </span>
       {!compact && (
         <span className="lib-add-plus" aria-hidden>
@@ -101,6 +105,7 @@ export function AddButton({ onClick, compact }: { onClick: () => void; compact?:
  * whole row disappearing.
  */
 function Classics({ onDone }: { onDone: () => void }) {
+  const lang = useLang();
   const router = useRouter();
   const { done, total, hydrated } = useClassics();
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
@@ -139,17 +144,25 @@ function Classics({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         <div className="min-w-0">
-          <p className="starter-title">{!hydrated ? "A dozen classics" : left ? (done ? `Shelve ${left} more` : "Start with a few classics") : "All twelve are on your shelf"}</p>
-          <p className="starter-body">Essays people keep coming back to: Hamming, Feynman, Orwell, Graham, Wallace and more.</p>
+          <p className="starter-title">
+            {!hydrated
+              ? t(lang, "dozenClassics")
+              : left
+                ? done
+                  ? fill(t(lang, "shelveMore"), { n: left })
+                  : t(lang, "starterClassicsTitle")
+                : t(lang, "allTwelve")}
+          </p>
+          <p className="starter-body">{t(lang, "starterClassicsBody")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" onClick={shelve} disabled={Boolean(busy) || !left} className="starter-btn">
               {busy ? (
                 <>
-                  <Loader2 size={15} className="animate-spin" /> Shelving {busy.done} of {busy.total}
+                  <Loader2 size={15} className="animate-spin" /> {busy.done} / {busy.total}
                 </>
               ) : left ? (
                 <>
-                  Shelve {left === total ? "them" : left === 1 ? "it" : `${left} more`} <ArrowRight size={15} />
+                  {left === total ? t(lang, "shelveThem") : fill(t(lang, "shelveMore"), { n: left })} <ArrowRight size={15} />
                 </>
               ) : (
                 <>
@@ -159,7 +172,7 @@ function Classics({ onDone }: { onDone: () => void }) {
             </button>
             {hydrated && (
               <span className="starter-note">
-                {done} of {total} on your shelf
+                {fill(t(lang, "onShelfOf"), { done, total })}
               </span>
             )}
           </div>
@@ -174,7 +187,7 @@ function Classics({ onDone }: { onDone: () => void }) {
                   router.push("/library");
                 }}
               >
-                See them
+                {t(lang, "seeThem")}
               </button>
             </p>
           )}

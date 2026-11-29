@@ -110,3 +110,74 @@ create table if not exists agent_tokens (
 );
 
 create index if not exists agent_tokens_user on agent_tokens (user_id);
+
+-- ── Who owns a row ─────────────────────────────────────────────────────────────
+--
+-- Every row used to be owned by a Clerk user id, which meant a reader who had not
+-- signed in had nowhere to keep anything: their work lived in one browser and was
+-- uploaded for the first time the moment they signed in. It is owned by a reader
+-- id now, and that id is a UUID made on the device before the app asks who anyone
+-- is (lib/identity.ts).
+--
+--   reader_id           — the anonymous UUID the browser made on first visit.
+--   user_id             — the Clerk account that later claimed it, or null.
+--   claimed_at          — when the claim happened; the first account to claim a
+--                         UUID owns it, and no second account can take it over.
+--   last_device_at      — when that device last wrote, for spotting a UUID that
+--                         has been carried to another machine.
+--
+-- A signed-in device sends its UUID with every request; the server accepts it only
+-- while no other account has claimed it, so a leaked UUID cannot be used to read
+-- someone's shelf.
+create table if not exists readers (
+  reader_id text primary key,
+  user_id text,
+  created_at timestamptz not null default now(),
+  claimed_at timestamptz,
+  last_device_at timestamptz
+);
+
+create index if not exists readers_user on readers (user_id);
+
+-- Rows written before this table keep user_id and get reader_id = user_id, so a
+-- signed-in reader who already has a shelf finds it exactly where it was.
+-- Written out one table at a time on purpose: scripts/vercel-build.mjs splits this
+-- file on semicolons, so a do-block would be torn apart before Postgres saw it.
+alter table articles add column if not exists reader_id text;
+update articles set reader_id = user_id where reader_id is null;
+alter table articles alter column user_id drop not null;
+
+alter table highlights add column if not exists reader_id text;
+update highlights set reader_id = user_id where reader_id is null;
+alter table highlights alter column user_id drop not null;
+
+alter table glosses add column if not exists reader_id text;
+update glosses set reader_id = user_id where reader_id is null;
+alter table glosses alter column user_id drop not null;
+
+alter table briefs add column if not exists reader_id text;
+update briefs set reader_id = user_id where reader_id is null;
+alter table briefs alter column user_id drop not null;
+
+alter table progress add column if not exists reader_id text;
+update progress set reader_id = user_id where reader_id is null;
+alter table progress alter column user_id drop not null;
+
+alter table settings add column if not exists reader_id text;
+update settings set reader_id = user_id where reader_id is null;
+alter table settings alter column user_id drop not null;
+
+create index if not exists articles_reader on articles (reader_id);
+create index if not exists highlights_reader on highlights (reader_id);
+create index if not exists glosses_reader on glosses (reader_id);
+create index if not exists briefs_reader on briefs (reader_id);
+create index if not exists progress_reader on progress (reader_id);
+create index if not exists settings_reader on settings (reader_id);
+
+-- Painted covers are filed under the reader too (one per text), so the shelf stays
+-- whole when an anonymous reader signs in: the account claims the UUID rather than
+-- replacing it, and the covers come along with everything else.
+alter table covers alter column user_id drop not null;
+alter table covers add column if not exists reader_id text;
+update covers set reader_id = user_id where reader_id is null;
+create index if not exists covers_reader on covers (reader_id);

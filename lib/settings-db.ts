@@ -16,6 +16,7 @@
  */
 
 import { DEFAULT_SETTINGS, SETTINGS_KEY, type Settings } from "./settings";
+import { readerIdNow } from "./reader-id";
 
 const DB_NAME = "gloss";
 const STORE = "settings";
@@ -23,17 +24,22 @@ const KEY = "settings";
 
 let dbp: Promise<IDBDatabase> | null = null;
 
+/** The store the reader's UUID lives in: made in lib/identity.ts, kept with everything else. */
+export const IDENTITY_STORE = "identity";
+
 /**
- * The app's one IndexedDB, at version 3: v1 held texts, v2 added original PDFs,
- * v3 adds settings. Every opener asks for the same version, so whichever page
- * runs first performs the upgrade the others wait for.
+ * The app's one IndexedDB, at version 4: v1 held texts, v2 added original PDFs,
+ * v3 added settings, v4 the reader's UUID — the anonymous id the shelf is filed
+ * under before anyone signs in. Every opener asks for the same version, so
+ * whichever page runs first performs the upgrade the others wait for.
  */
 export function idb(): Promise<IDBDatabase> {
   dbp ??= new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") return reject(new Error("No IndexedDB in this browser."));
-    const req = indexedDB.open(DB_NAME, 3);
+    const req = indexedDB.open(DB_NAME, 4);
     req.onupgradeneeded = () => {
-      for (const name of ["docs", "files", STORE]) if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
+      for (const name of ["docs", "files", STORE, IDENTITY_STORE])
+        if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -106,8 +112,9 @@ export const SETTINGS_ROW = "settings";
 /* ---------- and the account ---------- */
 
 /**
- * Whether this device is signed in and syncing. Set by lib/sync.ts when the
- * account sync starts and stops, so a signed-out reader never calls the route.
+ * Whether this browser is syncing at all. Set by lib/sync.ts when the sync starts
+ * and stops — which now happens on the first visit, before anyone signs in, so a
+ * signed-out reader's language is already filed under their UUID.
  */
 let syncing = false;
 /**
@@ -174,9 +181,10 @@ export function pushSettings(): Promise<void> {
         again = false;
         const data = source?.();
         if (!data) return;
+        const reader = readerIdNow();
         const res = await fetch("/api/sync", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(reader ? { "x-gloss-reader": reader } : {}) },
           body: JSON.stringify({
             changes: { settings: [{ id: SETTINGS_ROW, articleId: SETTINGS_ROW, data }] },
           }),
