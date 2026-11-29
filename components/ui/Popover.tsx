@@ -11,6 +11,7 @@ export function Popover({
   width = 300,
   triggerClass = "",
   tip,
+  tipHint,
   openOn,
 }: {
   label: string;
@@ -21,6 +22,8 @@ export function Popover({
   triggerClass?: string;
   /** The trigger's tooltip; defaults to the label. */
   tip?: string;
+  /** A second, quieter line under the tooltip. */
+  tipHint?: string;
   /** A window event that opens the panel from elsewhere on the page. */
   openOn?: string;
 }) {
@@ -62,6 +65,7 @@ export function Popover({
         type="button"
         aria-label={label}
         data-tip={open ? undefined : tip ?? label}
+        data-tip-hint={open ? undefined : tipHint}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
