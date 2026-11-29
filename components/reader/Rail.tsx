@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useGlosses, useHighlights, useStore } from "@/lib/store";
+import { useGlosses, useHighlights, useLang, useStore } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { useReader } from "./context";
 
 type Geo = { docTop: number; docH: number; blocks: { id: string; top: number; h: number; heading: boolean; fill: number }[] };
@@ -12,6 +13,7 @@ type Geo = { docTop: number; docH: number; blocks: { id: string; top: number; h:
  * Click or drag anywhere to travel.
  */
 export function Rail({ articleEl }: { articleEl: HTMLElement | null }) {
+  const lang = useLang();
   const { ix } = useReader();
   const glosses = useGlosses(ix.article.id);
   const highlights = useHighlights(ix.article.id);
@@ -100,7 +102,7 @@ export function Rail({ articleEl }: { articleEl: HTMLElement | null }) {
     <div
       ref={railRef}
       role="slider"
-      aria-label="Position in the text"
+      aria-label={t(lang, "positionInText")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(Math.max(0, Math.min(1, (view.top + view.h * 0.3) / geo.docH)) * 100)}

@@ -1,6 +1,8 @@
 "use client";
 
-import { ACTION_QUESTIONS, ACTIONS } from "./actions";
+import { actionLabel, actionQuestion } from "./actions";
+import type { Lang } from "./lang";
+import { t } from "./strings";
 import { numberBlocks, slugify, tidyTitle, undash } from "./article";
 import { SAMPLES } from "./samples";
 import { loadDoc, useStore, type Gloss, type Highlight, type Point, type Turn } from "./store";
@@ -14,9 +16,16 @@ import { zip } from "./zip";
 
 const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The first turn answers the gloss itself; after that, user and assistant turns alternate. */
-export function pairsOf(g: Gloss): { q: string; a?: Turn }[] {
-  const pairs: { q: string; a?: Turn }[] = [{ q: capFirst(g.question ?? (g.anchor ? ACTION_QUESTIONS[g.action] : "About the whole text")), a: g.turns[0] }];
+/**
+ * The first turn answers the gloss itself; after that, user and assistant turns alternate.
+ *
+ * A note with no question of its own borrows the words of its action, in the
+ * language it was written in: an English heading over a Vietnamese answer reads
+ * as a machine's idea of bilingual.
+ */
+export function pairsOf(g: Gloss, lang: Lang = "en"): { q: string; a?: Turn }[] {
+  const said = g.turns[0]?.lang ?? lang;
+  const pairs: { q: string; a?: Turn }[] = [{ q: capFirst(g.question ?? (g.anchor ? actionQuestion(said, g.action) : t(said, "aboutWholeText"))), a: g.turns[0] }];
   for (const t of g.turns.slice(1)) {
     if (t.role === "user") pairs.push({ q: capFirst(t.content) });
     else pairs[pairs.length - 1].a = t;
@@ -33,7 +42,15 @@ type Entry = { kind: "gloss"; g: Gloss } | { kind: "hl"; h: Highlight };
 const yaml = (s: string) => JSON.stringify(s);
 const day = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-export function notesMarkdown(meta: NotesMeta, glosses: Gloss[], highlights: Highlight[], place?: Place, opts: { frontmatter?: boolean } = {}): string {
+export function notesMarkdown(
+  meta: NotesMeta,
+  glosses: Gloss[],
+  highlights: Highlight[],
+  place?: Place,
+  opts: { frontmatter?: boolean; lang?: Lang } = {}
+): string {
+  const lang = opts.lang ?? "en";
+  const vi = lang === "vi";
   const pos = (e: Entry): Point | null => (e.kind === "hl" ? e.h.anchor.start : e.g.anchor?.start ?? (e.g.at ? { b: e.g.at, o: 0 } : null));
   const entries: Entry[] = [...glosses.map((g) => ({ kind: "gloss" as const, g })), ...highlights.map((h) => ({ kind: "hl" as const, h }))];
   const created = (e: Entry) => (e.kind === "hl" ? e.h.createdAt : e.g.createdAt);
@@ -62,7 +79,7 @@ export function notesMarkdown(meta: NotesMeta, glosses: Gloss[], highlights: Hig
   const by = [meta.author, meta.published].filter(Boolean).join(", ");
   if (by) lines.push(by);
   if (meta.url && !opts.frontmatter) lines.push(meta.url);
-  lines.push("", `Notes from Game9K, ${day(Date.now())}`, "");
+  lines.push("", vi ? `Ghi chú từ Game9K, ${day(Date.now())}` : `Notes from Game9K, ${day(Date.now())}`, "");
 
   for (const e of entries) {
     if (e.kind === "hl") {
@@ -75,9 +92,9 @@ export function notesMarkdown(meta: NotesMeta, glosses: Gloss[], highlights: Hig
     }
     const g = e.g;
     const n = num(g.anchor?.start.b ?? g.at);
-    lines.push(`## ${g.anchor ? ACTIONS[g.action].label : "Question"}${n ? ` (¶${n})` : ""}`);
+    lines.push(`## ${g.anchor ? actionLabel(g.turns[0]?.lang ?? lang, g.action) : t(lang, "questions")}${n ? ` (¶${n})` : ""}`);
     if (g.anchor) lines.push(`> ${g.anchor.quote.replace(/\n+/g, " ")}`, "");
-    for (const p of pairsOf(g)) {
+    for (const p of pairsOf(g, lang)) {
       lines.push(`**${p.q}**`, "");
       if (p.a?.content) lines.push(undash(p.a.content), "");
       // Web citations as Markdown footnotes, so [1] in the answer still leads somewhere.
@@ -121,7 +138,7 @@ export async function exportAll(): Promise<number> {
     let base = slugify(title);
     for (let k = 2; taken.has(base); k++) base = `${slugify(title)}-${k}`;
     taken.add(base);
-    files.push({ name: `Game9K/${base}.md`, text: notesMarkdown(meta, glosses, st.highlights[id] ?? [], place, { frontmatter: true }) });
+    files.push({ name: `Game9K/${base}.md`, text: notesMarkdown(meta, glosses, st.highlights[id] ?? [], place, { frontmatter: true, lang: st.lang }) });
   }
 
   if (files.length) download(zip(files), `gloss-notes-${new Date().toISOString().slice(0, 10)}.zip`);

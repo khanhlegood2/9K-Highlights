@@ -5,13 +5,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ArrowUpRight, X } from "lucide-react";
 import { blockEl, selectBlock, spanIn } from "@/lib/anchor";
 import { displayArticle, isHeading, readingMinutes, titleClass, type Article } from "@/lib/article";
-import { ARTICLE_QUESTIONS } from "@/lib/actions";
+import { articleQuestions } from "@/lib/actions";
 import { SAMPLE_QUESTIONS } from "@/lib/samples";
 import { fetchBrief } from "@/lib/ask";
 import { BRAND } from "@/lib/brand";
 import { indexArticle } from "@/lib/doc";
 import { fetchText } from "@/lib/sync";
-import { loadDoc, useGlosses, useHighlights, useStore, type Anchor } from "@/lib/store";
+import { loadDoc, useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { applySettings } from "@/lib/settings";
 import { Game9KWordmark } from "@/components/brand/Game9K";
 import { Block, type Mark } from "./Block";
@@ -128,6 +129,7 @@ function ReaderInner({ article }: { article: Article }) {
   const pending = useStore((s) => s.pending);
   const cursor = useStore((s) => s.cursor);
   const focusMode = useStore((s) => s.focusMode);
+  const lang = useLang();
   const notebookOpen = useStore((s) => s.notebookOpen);
   const showNumbers = useStore((s) => s.settings.numbers);
   const showRail = useStore((s) => s.settings.rail);
@@ -573,7 +575,7 @@ function ReaderInner({ article }: { article: Article }) {
                 </div>
               </footer>
 
-              <Composer ref={composerRef} currentBlock={askAnchor} suggestions={SAMPLE_QUESTIONS[article.id] ?? ARTICLE_QUESTIONS} />
+              <Composer ref={composerRef} currentBlock={askAnchor} suggestions={SAMPLE_QUESTIONS[article.id] ?? articleQuestions(lang)} />
             </div>
 
             <div className="rg-gutter" aria-hidden />
@@ -586,7 +588,7 @@ function ReaderInner({ article }: { article: Article }) {
             role="status"
             className="focus-hint pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+32px)] left-1/2 z-40 whitespace-nowrap rounded-full bg-lens px-4 py-2 text-[13px] text-lens-fg shadow-pop"
           >
-            {window.matchMedia("(pointer: coarse)").matches ? "Focus mode. Scroll up for the menu." : "Focus mode. Press F or Esc to leave."}
+            {window.matchMedia("(pointer: coarse)").matches ? t(lang, "focusTouch") : t(lang, "focusKeys")}
           </p>
         )}
 

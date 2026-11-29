@@ -4,7 +4,9 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw } from "lucide-react";
 import { applySettings, DEFAULT_SETTINGS, FACES, MARKERS, PENS, resolveTheme, THEMES, type Settings } from "@/lib/settings";
-import { useStore } from "@/lib/store";
+import { useLang, useStore } from "@/lib/store";
+import { LANGS } from "@/lib/lang";
+import { t } from "@/lib/strings";
 import { Popover, barBtn } from "./Popover";
 import { setLibraryPrefs, useLibraryPrefs } from "@/lib/library-prefs";
 
@@ -122,6 +124,7 @@ let swap: { finished: Promise<void> } | null = null;
  */
 export function SettingsMenu({ compact = false }: { compact?: boolean }) {
   const settings = useStore((s) => s.settings);
+  const lang = useLang();
   const setSettings = useStore((s) => s.setSettings);
   const focusMode = useStore((s) => s.focusMode);
   const setUI = useStore((s) => s.setUI);
@@ -383,6 +386,18 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
 
           {!compact && tab === "answers" && (
             <div className="space-y-4">
+              <div>
+                <p className="mb-2 text-[12.5px] text-ink-3">{t(lang, "language")}</p>
+                <Seg
+                  label={t(lang, "language")}
+                  value={settings.lang}
+                  onChange={(v) => set({ lang: v })}
+                  options={LANGS.map((l) => ({ key: l.key, label: l.key === "auto" ? t(lang, "languageAuto") : l.key === "vi" ? "Tiếng Việt" : "English" }))}
+                />
+                <p className="mt-2 text-[12px] leading-snug text-ink-4">
+                  {settings.lang === "auto" ? t(lang, "languageAutoHint") : settings.lang === "vi" ? LANGS[1].hint : LANGS[2].hint}
+                </p>
+              </div>
               <div>
                 <p className="mb-2 text-[12.5px] text-ink-3">Answer length</p>
                 <Seg

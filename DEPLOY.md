@@ -94,3 +94,35 @@ Then, with a signed-in session in a browser:
    streams into the margin with citations.
 4. **Object storage** — the painted cover for the article appears on the shelf on
    the second device (`/api/covers/[id]`), instead of being painted again.
+
+## 5. Two languages
+
+The reader answers in Vietnamese or English. The switch is in the top bar (the
+`文A` button) and again under Settings → Answers, with three positions:
+
+- **Auto** (default) — the question decides. Ask in Vietnamese and the note
+  comes back in Vietnamese; ask in English and nothing is translated. The quote
+  is only read when a note has no question of its own, because an English text
+  quoted from a Vietnamese reader is still an English text.
+- **Tiếng Việt** / **English** — pinned, regardless of the question.
+
+What changes with it: every answer (`/api/ask`), the brief (`/api/brief`), the
+expenses and limit messages, and the reader's own words — the lens, the cards,
+the notebook, the composer, the export Markdown. What does not: the text being
+read. This is a bilingual *reader*, not a translator.
+
+The instructions that vary per reader sit after the document in the system
+messages, so the cached prefix (the whole text) is unchanged and a Vietnamese
+answer costs the same as an English one.
+
+Check both languages without signing in:
+
+```bash
+curl -s 'https://9k-highlights.vercel.app/api/diag?lang=vi&json=1' | jq '{ok,lang,chars,first}'
+curl -s 'https://9k-highlights.vercel.app/api/diag?lang=en&json=1' | jq '{ok,lang,chars,first}'
+```
+
+`ok: true` with Vietnamese words in `first` is the proof. The reason it is worth
+checking twice: an empty answer is a *silent* failure on a reasoning model (it
+spends the whole budget thinking), so `/api/diag` reports the error instead of a
+receipt with no words.

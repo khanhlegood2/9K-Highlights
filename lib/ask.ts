@@ -6,6 +6,8 @@ import { docPayload, type DocIndex } from "./doc";
 import { uid, useStore, type Anchor, type Gloss, type Turn } from "./store";
 import type { ModelKey, StreamEvent, Usage } from "./models";
 import { MODELS, modelOf } from "./models";
+import { resolveLang, type Lang } from "./lang";
+import { t } from "./strings";
 
 const KEY_STORAGE = "together:api-key";
 
@@ -35,12 +37,30 @@ function lastAssistant(g: Gloss, fn: (t: Turn) => Turn): Gloss {
   return { ...g, turns };
 }
 
+/**
+ * The language one answer comes back in.
+ *
+ * A pinned language decides it. On "auto", the question decides: a note about a
+ * Vietnamese question is written in Vietnamese, and an English quote with no
+ * question of its own is not. The quote is the weakest signal, so it is only
+ * read when there is no question at all.
+ */
+function answerLang(g: Gloss): Lang {
+  const pref = useStore.getState().settings.lang;
+  if (pref === "en" || pref === "vi") return pref;
+  const asked = [...g.turns].reverse().find((x) => x.role === "user")?.content;
+  const quote = g.anchor?.quote;
+  return asked ? resolveLang("auto", asked) : resolveLang("auto", quote);
+}
+
 /** Streams the newest assistant turn of a gloss from /api/ask. */
 async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
   const st = useStore.getState();
   const articleId = ix.article.id;
   const g = (st.glosses[articleId] ?? []).find((x) => x.id === glossId);
   if (!g) return;
+  const lang = answerLang(g);
+  const ui = st.lang;
 
   // History after the first answer: alternating user/assistant, ending with the new user turn.
   const history = g.turns
@@ -54,7 +74,7 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
 
   const ctrl = new AbortController();
   controllers.set(glossId, ctrl);
-  const update = (fn: (t: Turn) => Turn) => useStore.getState().updateGloss(articleId, glossId, (x) => lastAssistant(x, fn));
+  const update = (fn: (turn: Turn) => Turn) => useStore.getState().updateGloss(articleId, glossId, (x) => lastAssistant(x, fn));
 
   try {
     const apiKey = readApiKey();
@@ -70,14 +90,18 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
         thread: { action: g.action, quote: g.anchor?.quote, from, to, at, question: g.question },
         history,
         search: st.settings.search,
+        lang,
       }),
     });
     noteFree(res);
     if (!res.ok || !res.body) {
-      const { error, needKey } = await failure(res);
-      update((t) => ({ ...t, streaming: false, error, needKey }));
+      const { error, needKey } = await failure(res, ui);
+      update((turn) => ({ ...turn, streaming: false, error, needKey }));
       return;
     }
+    // Remember the language it is being written in, so a later language change
+    // re-labels nothing that is already on the page.
+    update((turn) => ({ ...turn, lang }));
     const reader = res.body.getReader();
     const dec = new TextDecoder();
     let buf = "";
@@ -125,11 +149,11 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
     if (raf) cancelAnimationFrame(raf);
     flush();
   } catch (err) {
-    if (ctrl.signal.aborted) update((t) => ({ ...t, streaming: false, error: t.content ? undefined : "Stopped." }));
-    else update((t) => ({ ...t, streaming: false, error: `Connection lost: ${String(err)}` }));
+    if (ctrl.signal.aborted) update((turn) => ({ ...turn, streaming: false, error: turn.content ? undefined : t(ui, "stopped") }));
+    else update((turn) => ({ ...turn, streaming: false, error: `${t(ui, "connectionLost")}: ${String(err)}` }));
   } finally {
     controllers.delete(glossId);
-    update((t) => ({ ...t, streaming: false, searching: false }));
+    update((turn) => ({ ...turn, streaming: false, searching: false }));
   }
 }
 
@@ -190,7 +214,7 @@ export async function fetchBrief(ix: DocIndex) {
     const res = await fetch("/api/brief", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ apiKey: apiKey || undefined, model: modelKey, doc: docPayload(ix) }),
+      body: JSON.stringify({ apiKey: apiKey || undefined, model: modelKey, doc: docPayload(ix), lang: resolveLang(st.settings.lang, ix.article.title) }),
     });
     noteFree(res);
     const j = (await res.json()) as { brief?: BriefData; usage?: Usage; error?: string; code?: string };
@@ -208,12 +232,12 @@ function noteFree(res: Response) {
 }
 
 /** A failed request's message, and whether the fix is the reader's own key. */
-async function failure(res: Response): Promise<{ error: string; needKey: boolean }> {
+async function failure(res: Response, lang: Lang): Promise<{ error: string; needKey: boolean }> {
   try {
     const j = (await res.json()) as { error?: string; code?: string };
-    return { error: j.error ?? `Request failed (${res.status}).`, needKey: j.code === "need_key" };
+    return { error: j.error ?? `${t(lang, "requestFailed")} (${res.status}).`, needKey: j.code === "need_key" };
   } catch {
-    return { error: `Request failed (${res.status}).`, needKey: false };
+    return { error: `${t(lang, "requestFailed")} (${res.status}).`, needKey: false };
   }
 }
 
@@ -251,7 +275,7 @@ export async function streamAsk(
     });
     noteFree(res);
     if (!res.ok || !res.body) {
-      on.error?.((await failure(res)).error);
+      on.error?.((await failure(res, useStore.getState().lang)).error);
       return;
     }
     const reader = res.body.getReader();

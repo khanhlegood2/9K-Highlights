@@ -6,7 +6,8 @@ import { ArrowRight, ChevronDown, RotateCcw } from "lucide-react";
 import { fetchBrief, openKeyMenu } from "@/lib/ask";
 import type { DocIndex } from "@/lib/doc";
 import { MODELS, modelOf } from "@/lib/models";
-import { useStore } from "@/lib/store";
+import { useLang, useStore } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { Answer } from "./Answer";
 import { fmtCost, useReader } from "./context";
 
@@ -199,7 +200,13 @@ function TextShape({ ix, scanning = false, className = "" }: { ix: DocIndex; sca
 
 /** The brief takes a few seconds: say what is happening, and sketch the shape that is coming. */
 function BriefLoading({ ix }: { ix: DocIndex }) {
-  const steps = [`Reading all ${ix.words.toLocaleString()} words`, "Weighing the key claims", "Checking them against the evidence", "Mapping the sections"];
+  const lang = useLang();
+  const steps = [
+    `${t(lang, "readingWords")} ${ix.words.toLocaleString(lang === "vi" ? "vi-VN" : "en-US")}`,
+    t(lang, "weighingClaims"),
+    t(lang, "checkingEvidence"),
+    t(lang, "mappingSections"),
+  ];
   const [step, setStep] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setStep((i) => Math.min(i + 1, steps.length - 1)), 2600);

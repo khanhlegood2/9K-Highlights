@@ -2,8 +2,10 @@
 
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import { ARTICLE_QUESTIONS } from "@/lib/actions";
+import { articleQuestions } from "@/lib/actions";
 import { startGloss } from "@/lib/ask";
+import { useLang } from "@/lib/store";
+import { t } from "@/lib/strings";
 import { useReader } from "./context";
 import { WebSwitch } from "./WebSwitch";
 
@@ -14,10 +16,12 @@ export type ComposerHandle = { focus: () => void };
  * paragraph you were reading when you asked, so it stays where your head was.
  */
 export const Composer = forwardRef<ComposerHandle, { currentBlock: () => string | null; suggestions?: string[] }>(function Composer(
-  { currentBlock, suggestions = ARTICLE_QUESTIONS },
+  { currentBlock, suggestions },
   ref
 ) {
   const { ix } = useReader();
+  const lang = useLang();
+  const starters = suggestions ?? articleQuestions(lang);
   const [q, setQ] = useState("");
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +39,7 @@ export const Composer = forwardRef<ComposerHandle, { currentBlock: () => string 
     <div className="composer focus-hide pointer-events-none sticky bottom-4 z-30 mt-20 sm:bottom-6">
       {focused && !q && (
         <div className="pointer-events-auto mb-2 flex flex-wrap justify-center gap-1.5" style={{ animation: "rise 0.3s var(--ease-out) both" }}>
-          {suggestions.map((s) => (
+          {starters.map((s) => (
             <button
               key={s}
               type="button"
@@ -69,8 +73,8 @@ export const Composer = forwardRef<ComposerHandle, { currentBlock: () => string 
               inputRef.current?.blur();
             }
           }}
-          placeholder="Ask about the whole text"
-          aria-label="Ask anything about the whole text"
+          placeholder={t(lang, "askWholeText")}
+          aria-label={t(lang, "askWholeTextLabel")}
           className="h-9 min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none focus-visible:outline-none placeholder:text-ink-3"
         />
         {!focused && !q && <kbd className="hidden sm:inline">/</kbd>}
@@ -78,8 +82,8 @@ export const Composer = forwardRef<ComposerHandle, { currentBlock: () => string 
         <button
           type="submit"
           disabled={!q.trim()}
-          aria-label="Ask"
-          data-tip="Ask"
+          aria-label={t(lang, "ask")}
+          data-tip={t(lang, "ask")}
           data-tip-kbd={"\u21b5"}
           className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-ink text-bg transition-opacity disabled:opacity-25"
         >
