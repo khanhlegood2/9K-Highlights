@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Check } from "lucide-react";
 import { THEMES, type ThemeKey } from "@/lib/settings";
 import { useLang, useStore } from "@/lib/store";
@@ -60,9 +60,18 @@ export function ThemeGrid({
 }) {
   const lang = useLang();
   const [genre, setGenre] = useState<Genre>("all");
-  const [open, setOpen] = useState(false);
+  // Open by default: a shelf nobody finds is not a shelf. The list is the first
+  // thing in the panel, so the fifty papers are what the panel is for.
+  const [open, setOpen] = useState(true);
 
   const list = useMemo(() => (genre === "all" ? OTHERS : OTHERS.filter((x) => x.genre === genre)), [genre]);
+  const chosen = useRef<HTMLButtonElement>(null);
+
+  // When the panel opens on a preset that is already the reader's, its swatch
+  // should be the one in view, not the first of fifty.
+  useEffect(() => {
+    if (open) chosen.current?.scrollIntoView({ block: "nearest" });
+  }, [open]);
 
   const own = (k: ThemeKey) => () => onPick(k);
   const selected = OTHERS.find((x) => x.key === value);
@@ -112,22 +121,23 @@ export function ThemeGrid({
         ))}
       </div>
 
-      {/* The fifty presets, on request: they are a shelf, not a decision to make twice. */}
+      {/* The fifty presets. Open by default; the row collapses them for anyone
+          who only wants their own five. */}
       <div className="mt-3 border-t border-rule pt-2.5">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between text-left text-[12.5px] text-ink-3 transition-colors hover:text-ink"
+          className="flex w-full items-center justify-between gap-2 text-left text-[12.5px] text-ink-3 transition-colors hover:text-ink"
         >
-          <span>
+          <span className="font-medium text-ink-2">
             {t(lang, "presets")}
-            <span className="ml-1.5 text-ink-4">{OTHERS.length}</span>
+            <span className="ml-1.5 font-normal text-ink-4">{OTHERS.length}</span>
           </span>
-          <span className="text-[11.5px] text-ink-4">{selected ? selected.label : ""}</span>
+          <span className="truncate text-[11.5px] text-ink-4">{open ? t(lang, "showFewer") : selected ? selected.label : ""}</span>
         </button>
 
-        {(open || selected) && (
+        {open && (
           <div className="mt-2">
             <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t(lang, "presets")}>
               {GENRES.map((g) => (
@@ -149,6 +159,7 @@ export function ThemeGrid({
               {list.map((x) => (
                 <button
                   key={x.key}
+                  ref={value === x.key ? chosen : undefined}
                   type="button"
                   onClick={(e) => pickTheme(x.key, e)}
                   aria-pressed={value === x.key}
@@ -165,13 +176,11 @@ export function ThemeGrid({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={own("paper")}
-              className="mt-1.5 text-[11.5px] text-ink-4 transition-colors hover:text-ink"
-            >
-              {t(lang, "backToOwn")}
-            </button>
+            {selected && (
+              <button type="button" onClick={own("paper")} className="mt-1.5 text-[11.5px] text-ink-4 transition-colors hover:text-ink">
+                {t(lang, "backToOwn")}
+              </button>
+            )}
           </div>
         )}
       </div>

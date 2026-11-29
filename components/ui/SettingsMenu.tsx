@@ -3,7 +3,7 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw } from "lucide-react";
-import { applySettings, DEFAULT_SETTINGS, FACES, MARKERS, PENS, resolveTheme, type Settings } from "@/lib/settings";
+import { applySettings, DEFAULT_SETTINGS, FACES, isDarkTheme, MARKERS, PENS, resolveTheme, type Settings } from "@/lib/settings";
 import { ThemeGrid } from "./ThemeGrid";
 import { useLang, useStore } from "@/lib/store";
 import { LANGS } from "@/lib/lang";
@@ -101,7 +101,9 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
     applySettings({ ...useStore.getState().settings });
   };
   const size = (v: number) => set({ size: Math.max(15, Math.min(28, v)) });
-  const dark = resolveTheme(settings.theme) === "night" || resolveTheme(settings.theme) === "ink";
+  // Any dark ground, not just the two that used to be dark: a pen swatch has to
+  // show the tone it will actually write in.
+  const dark = isDarkTheme(resolveTheme(settings.theme));
 
   // A new theme is poured in as a circle that grows out of the swatch you picked.
   const pickTheme = (key: Settings["theme"], e?: MouseEvent<HTMLButtonElement>) => {
@@ -153,7 +155,20 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <Popover label="Appearance and answers" tip="Appearance" width={compact ? 316 : 348} triggerClass={barBtn} trigger={<span className="block translate-y-[0.5px] font-serif text-[18px] leading-none">Aa</span>}>
+    <Popover
+      label={t(lang, "themeTip")}
+      tip={t(lang, "themeTip")}
+      tipHint={t(lang, "themeTipHint")}
+      width={compact ? 320 : 360}
+      triggerClass={`${barBtn} gap-1.5`}
+      trigger={
+        <>
+          <span className="block translate-y-[0.5px] font-serif text-[17px] leading-none">Aa</span>
+          {/* The panel is where themes live; a bar full of icons hid that. */}
+          <span className="text-[12.5px] max-sm:hidden">{t(lang, "theme")}</span>
+        </>
+      }
+    >
       {() => (
         <div>
           {!compact && (

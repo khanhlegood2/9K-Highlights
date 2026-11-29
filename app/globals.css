@@ -1013,6 +1013,11 @@ mark.key .cite {
   box-shadow: var(--shadow-pop);
   animation: pop-in 0.18s var(--ease-out);
   transform-origin: var(--origin, top right);
+  /* A panel with fifty papers in it is taller than a phone: it scrolls itself
+     rather than running off the bottom of the screen. */
+  max-height: calc(100dvh - var(--topbar-h) - 2.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lens {
