@@ -13,10 +13,9 @@ team `KhanhLX2`, linked to `khanhlegood2/9K-Highlights`).
 
 ## What is left, and why
 
-The app 500s on every URL because `ClerkProvider` wraps the whole layout and
-every route calls `auth()`. Clerk throws `Missing publishableKey` at runtime, so
-no page can render until the two Clerk env vars exist. There is no `DATABASE_URL`
-yet either, so account sync and the free-answer allowance have no store.
+The app needed env vars before it could render: `ClerkProvider` wraps the whole layout
+and every route calls `auth()`. Clerk throws `Missing publishableKey` at runtime, so
+no page can render until the two Clerk env vars exist. Answering also needs a model key; without one, `/health` reports `answers ✗`.
 
 ## 1. Neon
 
@@ -54,8 +53,10 @@ the migration fails, which keeps the last good deployment serving.
 | `DATABASE_URL` | Neon (step 1) | for account sync and the free allowance |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk dashboard → API keys | **yes**, the app cannot render without it |
 | `CLERK_SECRET_KEY` | Clerk dashboard → API keys | **yes**, same |
-| `TOGETHER_API_KEY` | api.together.ai/settings/api-keys | for answers on the shared key; readers can paste their own |
+| `OPENROUTER_API_KEY` | openrouter.ai/keys | **answers**, on free models |
+| `TOGETHER_API_KEY` | api.together.ai/settings/api-keys | optional: covers, read-aloud, scanned-PDF vision only |
 | `EXA_API_KEY` | exa.ai | optional, web search |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | plausible.io | optional, analytics (no script loads without it) |
 | `LLAMA_CLOUD_API_KEY` | llamacloud.ai | optional, careful PDF reading |
 
 Then redeploy (env changes only apply to a new deployment).

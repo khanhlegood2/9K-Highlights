@@ -90,7 +90,7 @@ export const ImportBar = forwardRef<HTMLInputElement, Props>(function ImportBar(
             <>
               {" "}
               <button type="button" onClick={openKeyMenu} className="font-medium text-ink underline decoration-rule-strong underline-offset-4">
-                Add your Together key
+                Add your own key
               </button>
             </>
           )}

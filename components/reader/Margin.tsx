@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { anchorToRange, blockEl } from "@/lib/anchor";
 import { MARKERS } from "@/lib/settings";
 import { useStore, type Gloss, type Highlight } from "@/lib/store";
-import { GlossCard, marginStyle } from "./GlossCard";
+import { AnswerCard, marginStyle } from "./GlossCard";
 
 /** Room between notes; one-line notes in a crowded stretch sit close, like a list. */
 const GAP = 16;
@@ -184,7 +184,7 @@ export function Margin({
       </svg>
 
       {glosses.map((g) => (
-        <GlossCard
+        <AnswerCard
           key={g.id}
           ref={(el) => {
             if (el) cards.current.set(g.id, el);

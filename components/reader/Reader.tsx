@@ -13,13 +13,13 @@ import { indexArticle } from "@/lib/doc";
 import { fetchText } from "@/lib/sync";
 import { loadDoc, useGlosses, useHighlights, useStore, type Anchor } from "@/lib/store";
 import { applySettings } from "@/lib/settings";
-import { GlossWordmark } from "@/components/brand/Gloss";
+import { Game9KWordmark } from "@/components/brand/Game9K";
 import { Block, type Mark } from "./Block";
 import { Brief } from "./Brief";
 import { CarefulRead } from "./CarefulRead";
 import { Composer, type ComposerHandle } from "./Composer";
 import { ReaderContext, useMedia, useReader, type ReaderApi } from "./context";
-import { GlossCard } from "./GlossCard";
+import { AnswerCard } from "./GlossCard";
 import { Lens, type OpenHighlight } from "./Lens";
 import { ListenBar } from "./Listen";
 import { SignInNudge } from "@/components/account/SignInNudge";
@@ -78,7 +78,7 @@ export function Reader({ id, initial }: { id: string; initial: Article | null })
     return (
       <main className="grid min-h-dvh place-items-center px-6 text-center">
         <div>
-          <GlossWordmark />
+          <Game9KWordmark />
           <p className="mt-6 font-serif text-[26px] text-ink">This text is not on this device.</p>
           <p className="mt-2 text-[14px] text-ink-3">Imported texts live in the browser that imported them, or in your account when you are signed in.</p>
           <Link href="/" className="mt-6 inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-bg">
@@ -557,9 +557,9 @@ function ReaderInner({ article }: { article: Article }) {
                 </p>
                 {article.source && <p>From {article.source}.</p>}
                 <p className="mt-1">
-                  Glosses are powered by DeepSeek V4.1 Flash, served by{" "}
-                  <a href={BRAND.togetherUrl} target="_blank" rel="noopener noreferrer" className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink">
-                    Together AI
+                  Glosses are answered by free open models on{" "}
+                  <a href={BRAND.openRouterUrl} target="_blank" rel="noopener noreferrer" className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-ink">
+                    OpenRouter
                   </a>
                   .
                 </p>
@@ -652,7 +652,7 @@ function GlossSheet() {
         </button>
       </div>
       <div className="px-3">
-        <GlossCard gloss={g} variant="sheet" active hover={false} entering={false} onActivate={() => {}} />
+        <AnswerCard gloss={g} variant="sheet" active hover={false} entering={false} onActivate={() => {}} />
       </div>
     </div>
   );

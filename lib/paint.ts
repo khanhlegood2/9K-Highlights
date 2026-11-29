@@ -5,7 +5,7 @@
  */
 
 import { TOPIC, type TopicKey } from "./library";
-import { APP_UA } from "./together";
+import { APP_UA } from "./ai";
 
 const MODEL = "black-forest-labs/FLUX.2-dev";
 const SIZE = 640;

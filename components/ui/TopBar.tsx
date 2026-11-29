@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Library } from "lucide-react";
 import { Account } from "@/components/account/Account";
-import { Lockup } from "@/components/brand/Gloss";
+import { Lockup } from "@/components/brand/Game9K";
 import { KeyMenu } from "@/components/ui/KeyMenu";
 import { SettingsMenu } from "@/components/ui/SettingsMenu";
 

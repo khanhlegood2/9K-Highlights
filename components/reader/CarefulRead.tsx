@@ -70,7 +70,7 @@ export function CarefulRead({ article }: { article: Article }) {
           <button type="button" onClick={start} className={link}>
             Read it more carefully
           </button>
-          {!hasKey && <span className="text-ink-4"> · needs your Together key</span>}
+          {!hasKey && <span className="text-ink-4"> · needs a Together key (vision only)</span>}
         </p>
       )}
       {state.kind === "confirm" && (

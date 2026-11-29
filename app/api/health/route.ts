@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { hasHouseKey, houseKey, PROVIDERS } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,14 +24,19 @@ export async function GET(req: Request) {
       process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
         ? { ok: true }
         : { ok: false, error: "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY are not set; every page needs them." },
+    answers: hasHouseKey()
+      ? { ok: true, detail: `Free answers on ${PROVIDERS[houseKey()!.provider].label}.` }
+      : { ok: false, error: "Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY; readers can still answer with their own key." },
+    // Pictures, voice and careful PDFs are Together-only: OpenRouter has no image or TTS models.
     together: process.env.TOGETHER_API_KEY
-      ? { ok: true }
-      : { ok: false, error: "TOGETHER_API_KEY is not set; readers can still answer with their own key." },
+      ? { ok: true, detail: "Covers, read-aloud and careful PDFs available." }
+      : { ok: false, error: "Not set: covers and read-aloud are off. Answers are unaffected." },
     search: process.env.EXA_API_KEY ? { ok: true } : { ok: false, error: "EXA_API_KEY is not set; optional." },
   };
 
   // Everything but web search is needed for the app to work at all.
-  const ready = database.ok && services.clerk.ok && services.together.ok;
+  // Answers are what a visitor needs. Together only adds covers and read-aloud.
+  const ready = database.ok && services.clerk.ok && services.answers.ok;
   if ((req.headers.get("accept") ?? "").includes("text/html")) {
     // 200 for the page: the verdict is in the body, and a browser should still
     // show the table rather than an error screen. JSON keeps 503 for monitors.
@@ -48,9 +54,9 @@ function page(ready: boolean, services: Record<string, Check>): string {
       return `<tr><td>${name}</td><td style="color:${colour};font-weight:600">${mark}</td><td>${s.detail ?? s.error ?? ""}</td></tr>`;
     })
     .join("");
-  return `<!doctype html><meta charset="utf-8"><title>Gloss health</title>
+  return `<!doctype html><meta charset="utf-8"><title>Game9K health</title>
 <body style="font:15px ui-monospace,monospace;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.6">
-<h1 style="font-size:1.2rem">Gloss health</h1>
+<h1 style="font-size:1.2rem">Game9K health</h1>
 <p style="font-size:1.1rem">${ready ? "✓ ready" : "✗ not ready"}</p>
 <table cellpadding="6" style="border-collapse:collapse;width:100%">${rows}</table>
 <p style="color:#666;font-size:.85rem">No secret is shown, only whether it is set. <a href="/api/health">JSON</a></p>
