@@ -166,7 +166,7 @@ const EN = {
   tabLinks: "Paste links",
   tabAgent: "Connect an agent",
   shelfHint: "Click a spine to take it down. Arrow keys walk the shelf.",
-  scriptureShelfHint: "The 66 books stand at the end of the shelf, in order. Open one and it opens where you left off.",
+  scriptureShelfHint: "The 66 books stand first on the shelf, in order. Open one and it opens where you left off.",
   scriptureExLibris: "Bundled with Game9K",
   // A book in your hands: the same panel serves a text and a volume of the canon.
   openTheBook: "Open the book",
@@ -419,7 +419,7 @@ const VI: Dict = {
   tabLinks: "Dán liên kết",
   tabAgent: "Kết nối agent",
   shelfHint: "Bấm vào gáy sách để lấy xuống. Phím mũi tên đi dọc kệ.",
-  scriptureShelfHint: "66 sách Kinh Thánh đứng ở cuối kệ, theo đúng thứ tự. Mở ra là mở đúng chỗ bạn đọc dở.",
+  scriptureShelfHint: "66 sách Kinh Thánh đứng đầu kệ, theo đúng thứ tự. Mở ra là mở đúng chỗ bạn đọc dở.",
   scriptureExLibris: "Đi kèm Game9K",
   openTheBook: "Mở sách",
   startReading: "Bắt đầu đọc",
