@@ -207,3 +207,56 @@ alter table covers drop constraint if exists covers_pkey;
 alter table covers alter column user_id drop not null;
 create unique index if not exists covers_reader_id on covers (reader_id, id);
 create index if not exists covers_reader on covers (reader_id);
+
+-- ---------- shared notes: a note anyone with the link may read ----------
+
+-- A gloss or a highlight is private until its reader publishes it. Publication is
+-- its own table rather than a column on glosses, because a gloss row is rewritten
+-- by every sync push (data jsonb, whole object) and a flag living in there would be
+-- clobbered by whichever device synced last; and because a published note has to
+-- stay readable by a stranger, whose request never resolves to a reader at all.
+--
+-- `slug` is the public id. It is random and 22 characters, not the note's own id:
+-- an id that appears in a private URL must not become a public one by a toggle.
+create table if not exists publications (
+  slug text primary key,
+  reader_id text not null,        -- whose note it is
+  user_id text not null,          -- the account that published it; anonymous readers cannot
+  kind text not null,             -- 'gloss' or 'highlight'
+  source_id text not null,        -- the gloss/highlight id in that reader's shelf
+  article_id text not null,
+  title text not null,            -- the text's title, so a public page needs no shelf read
+  author text not null,           -- the publisher's display name at publish time
+  snapshot jsonb not null,        -- the note as it was published: quote, question, turns
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  revoked boolean not null default false
+);
+
+-- One live publication per note, so publishing twice updates rather than piles up.
+create unique index if not exists publications_live_source
+  on publications (user_id, kind, source_id) where not revoked;
+create index if not exists publications_recent on publications (created_at desc) where not revoked;
+create index if not exists publications_article on publications (article_id) where not revoked;
+
+-- Likes: one per reader per note. The reader is the UUID, which may have no account.
+create table if not exists publication_likes (
+  slug text not null,
+  reader_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (slug, reader_id)
+);
+
+-- Comments: public to read, signed-in to write. No anonymous comments, and no
+-- editing: a comment is what it said when it was said.
+create table if not exists publication_comments (
+  id text primary key,
+  slug text not null,
+  reader_id text not null,
+  user_id text not null,
+  author text not null,
+  body text not null,
+  created_at timestamptz not null default now(),
+  deleted boolean not null default false
+);
+create index if not exists publication_comments_slug on publication_comments (slug, created_at) where not deleted;

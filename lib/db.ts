@@ -224,3 +224,209 @@ export async function shelveForUser(userId: string, item: { id: string }, doc: u
     [userId, item.id, JSON.stringify(item), JSON.stringify(doc)]
   );
 }
+
+/* ---------- shared notes ---------- */
+
+/**
+ * A note its reader has published. Read by strangers, so it carries everything a
+ * public page needs — the author's name and the moment — and never the shelf.
+ *
+ * The snapshot is a copy, not a pointer: a published note keeps the words it was
+ * published with. Editing the note afterwards does not silently rewrite what
+ * other people already read and discussed; publishing again does.
+ */
+/** The note itself, cut down by the publish route to exactly what a public page draws. */
+export type NoteSnapshot = {
+  quote?: string;
+  question?: string;
+  action?: string;
+  at?: string;
+  color?: string;
+  text?: string;
+  turns?: { role: string; content: string }[];
+};
+
+export type Publication = {
+  slug: string;
+  kind: "gloss" | "highlight";
+  sourceId: string;
+  articleId: string;
+  title: string;
+  author: string;
+  snapshot: NoteSnapshot;
+  createdAt: string;
+  updatedAt: string;
+  /** Whether the reader asking owns it — false for everyone when nobody is signed in. */
+  mine: boolean;
+  likes: number;
+  liked: boolean;
+  comments: number;
+};
+
+/** 22 characters of randomness: long enough not to be guessed, short enough for a URL. */
+export function publicationSlug(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 22);
+}
+
+type PubRow = {
+  slug: string; kind: string; source_id: string; article_id: string; title: string;
+  author: string; snapshot: unknown; created_at: string; updated_at: string;
+  likes: string | number; comments: string | number; liked: boolean; mine: boolean;
+};
+
+const pubFrom = (r: PubRow): Publication => ({
+  slug: r.slug,
+  kind: r.kind === "highlight" ? "highlight" : "gloss",
+  sourceId: r.source_id,
+  articleId: r.article_id,
+  title: r.title,
+  author: r.author,
+  snapshot: (r.snapshot ?? {}) as NoteSnapshot,
+  createdAt: new Date(r.created_at).toISOString(),
+  updatedAt: new Date(r.updated_at).toISOString(),
+  mine: Boolean(r.mine),
+  likes: Number(r.likes ?? 0),
+  liked: Boolean(r.liked),
+  comments: Number(r.comments ?? 0),
+});
+
+/**
+ * Publish a note, or update it if the reader already published this one.
+ *
+ * `userId` is the account, and it is required: an anonymous reader has a shelf
+ * (a UUID) but no name to be credited by, so the route refuses before this is
+ * reached. The author's name is frozen at publish time — a reader who changes
+ * their Clerk name does not rewrite the past.
+ */
+export async function publishNote(p: {
+  readerId: string;
+  userId: string;
+  kind: "gloss" | "highlight";
+  sourceId: string;
+  articleId: string;
+  title: string;
+  author: string;
+  snapshot: NoteSnapshot;
+  slug: string;
+}): Promise<string> {
+  const sql = db();
+  // The live row if there is one, so a second publish keeps its link.
+  const existing = (await sql.query(
+    `select slug from publications where user_id = $1 and kind = $2 and source_id = $3 and not revoked`,
+    [p.userId, p.kind, p.sourceId]
+  )) as { slug: string }[];
+  if (existing.length) {
+    await sql.query(
+      `update publications set title = $2, author = $3, snapshot = $4, updated_at = now() where slug = $1`,
+      [existing[0].slug, p.title, p.author, JSON.stringify(p.snapshot)]
+    );
+    return existing[0].slug;
+  }
+  await sql.query(
+    `insert into publications (slug, reader_id, user_id, kind, source_id, article_id, title, author, snapshot)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [p.slug, p.readerId, p.userId, p.kind, p.sourceId, p.articleId, p.title, p.author, JSON.stringify(p.snapshot)]
+  );
+  return p.slug;
+}
+
+/** Take a note down. The row stays, revoked, so a link that was shared stops working but is not reused. */
+export async function unpublishNote(userId: string, slug: string): Promise<void> {
+  await db().query("update publications set revoked = true, updated_at = now() where slug = $1 and user_id = $2", [slug, userId]);
+}
+
+/** The live publications a reader owns for one text, so the notes can show their toggle. */
+export async function publicationsFor(userId: string, articleId: string): Promise<{ kind: string; sourceId: string; slug: string }[]> {
+  const rows = (await db().query(
+    "select kind, source_id, slug from publications where user_id = $1 and article_id = $2 and not revoked",
+    [userId, articleId]
+  )) as { kind: string; source_id: string; slug: string }[];
+  return rows.map((r) => ({ kind: r.kind, sourceId: r.source_id, slug: r.slug }));
+}
+
+const PUB_COLUMNS = (viewer: string | null) => `
+  p.slug, p.kind, p.source_id, p.article_id, p.title, p.author, p.snapshot, p.created_at, p.updated_at,
+  (select count(*) from publication_likes l where l.slug = p.slug) as likes,
+  exists(select 1 from publication_likes l where l.slug = p.slug and l.reader_id = $1) as liked,
+  (select count(*) from publication_comments c where c.slug = p.slug and not c.deleted) as comments,
+  ($2::text is not null and p.user_id = $2) as mine`;
+
+/** One published note by its public slug, or null. No account is needed to ask. */
+export async function getPublication(slug: string, viewer: { readerId: string; userId: string | null } | null): Promise<Publication | null> {
+  const rows = (await db().query(
+    `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p where p.slug = $3 and not p.revoked`,
+    [viewer?.readerId ?? "", viewer?.userId ?? null, slug]
+  )) as PubRow[];
+  return rows.length ? pubFrom(rows[0]) : null;
+}
+
+/** What has been published lately, newest first. The reader is only used for "mine" and "liked". */
+export async function recentPublications(viewer: { readerId: string; userId: string | null } | null, limit = 30): Promise<Publication[]> {
+  const rows = (await db().query(
+    `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p
+     where not p.revoked order by p.created_at desc limit $3`,
+    [viewer?.readerId ?? "", viewer?.userId ?? null, Math.min(Math.max(limit, 1), 100)]
+  )) as PubRow[];
+  return rows.map(pubFrom);
+}
+
+/** Every live publication of one text, for the reader who is reading it. */
+export async function publicationsOfArticle(articleId: string, viewer: { readerId: string; userId: string | null } | null): Promise<Publication[]> {
+  const rows = (await db().query(
+    `select ${PUB_COLUMNS(viewer?.readerId ?? null)} from publications p
+     where not p.revoked and p.article_id = $3 order by p.created_at desc limit 100`,
+    [viewer?.readerId ?? "", viewer?.userId ?? null, articleId]
+  )) as PubRow[];
+  return rows.map(pubFrom);
+}
+
+/**
+ * Like, or take the like back. A reader may like their own note: the count is a
+ * count, and refusing would make an owner's own view of it ambiguous.
+ */
+export async function toggleLike(slug: string, readerId: string): Promise<{ liked: boolean; likes: number }> {
+  const sql = db();
+  const gone = await sql.query(
+    "delete from publication_likes where slug = $1 and reader_id = $2 returning slug",
+    [slug, readerId]
+  );
+  if (!gone.length) {
+    await sql.query(
+      `insert into publication_likes (slug, reader_id) values ($1, $2)
+       on conflict (slug, reader_id) do nothing`,
+      [slug, readerId]
+    );
+  }
+  const [count] = (await sql.query("select count(*) as n from publication_likes where slug = $1", [slug])) as { n: string }[];
+  return { liked: !gone.length, likes: Number(count.n) };
+}
+
+export type Comment = { id: string; author: string; body: string; createdAt: string; mine: boolean };
+
+export async function addComment(c: {
+  slug: string; id: string; readerId: string; userId: string; author: string; body: string;
+}): Promise<Comment> {
+  await db().query(
+    `insert into publication_comments (id, slug, reader_id, user_id, author, body)
+     values ($1, $2, $3, $4, $5, $6)`,
+    [c.id, c.slug, c.readerId, c.userId, c.author, c.body]
+  );
+  return { id: c.id, author: c.author, body: c.body, createdAt: new Date().toISOString(), mine: true };
+}
+
+export async function commentsOf(slug: string, userId: string | null): Promise<Comment[]> {
+  const rows = (await db().query(
+    `select id, author, body, created_at, ($2::text is not null and user_id = $2) as mine
+     from publication_comments where slug = $1 and not deleted order by created_at asc limit 500`,
+    [slug, userId]
+  )) as { id: string; author: string; body: string; created_at: string; mine: boolean }[];
+  return rows.map((r) => ({ id: r.id, author: r.author, body: r.body, createdAt: new Date(r.created_at).toISOString(), mine: Boolean(r.mine) }));
+}
+
+/** A comment's own author may withdraw it; nobody else can. */
+export async function deleteComment(userId: string, id: string): Promise<boolean> {
+  const rows = await db().query("update publication_comments set deleted = true where id = $1 and user_id = $2 returning id", [id, userId]);
+  return rows.length > 0;
+}

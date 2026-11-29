@@ -205,6 +205,37 @@ Times, line by line.
 - Presets from the theme server may suggest other faces (`fontDisplay`/`fontBody`);
   check their subsets the same way before adopting one.
 
+## Shared notes (`/p/<slug>`)
+
+A note is private until its reader publishes it. Public means anyone with the
+link reads it — no account, no cookie, no reader id — with the author's name and
+the date on it. Private is the default and needs no explaining.
+
+- **Reading is open, writing needs an account.** That split is deliberate: a
+  stranger may read a note and see its likes; liking, commenting, publishing and
+  withdrawing all need `reader.userId`. A reader with only a UUID is refused with
+  `needAccount`, because a public note carries a name and there is none to carry.
+- **A publication is a copy, not a pointer.** `publications.snapshot` holds the
+  words as they were published. A private note id must never become a public one
+  by a toggle, so the public id is its own random `slug`, not the note's id.
+- **Publication is its own table, not a column on `glosses`.** A gloss row is
+  rewritten whole by every sync push, so a flag inside `data jsonb` would be
+  clobbered by whichever device synced last — and a public note must stay
+  readable by a request that resolves to no reader at all.
+- **Unpublishing revokes, never deletes**, so a link that was shared stops
+  working and its slug is never reused. `publications_live_source` allows one
+  live publication per note per account, and still allows publishing again after
+  a revoke.
+- `/api/shared` GET lists the reader's own public notes (three fields, for the
+  switch); POST publishes or unpublishes. One fetch per text feeds every note in
+  the margin, through `sharedOf`/`setShared` on `ReaderApi`.
+- `/api/publications` and `/api/publications/[slug]` are public. They read the
+  publication only; nothing about a viewer's shelf is consulted.
+- Both publish and comment are rate-limited per account *and* per address, so
+  several accounts on one network cannot flood a note either.
+- A deployment with no `DATABASE_URL` has published nothing, and the public
+  routes say so rather than failing: the shelf already works without a database.
+
 ## Every reader has a UUID before they have an account
 
 The rule, learned from `khanhlegood3/ai-doctor-admin` (`docs/UID_RULE_AUDIT.md`)
