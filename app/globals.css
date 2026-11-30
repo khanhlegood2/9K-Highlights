@@ -1406,11 +1406,147 @@ mark.key .cite {
   left: 0;
   right: 0;
   top: 0;
-  display: flex;
-  gap: 10px;
-  padding: 2px 0 2px 0;
+  padding: 2px 0;
   transition: transform 0.42s var(--ease-out);
   will-change: transform;
+}
+
+/* The card is the button: the whole card opens the note, and it reads as a card
+   only when it is under the pointer or open, so the column stays quiet. */
+.pr-card {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background-color 0.18s var(--ease-out);
+}
+
+.pr-card:hover,
+.pr-card:focus-visible,
+.pr-card.is-open {
+  background: color-mix(in oklab, var(--bg-raised) 70%, transparent);
+}
+
+.pr-card:focus-visible {
+  outline: 2px solid var(--rubric);
+  outline-offset: -2px;
+}
+
+/* The panel opens in the column itself, under the card that opened it: the same
+   side of the page as the mark, so the two can be read together, and never on
+   top of the words. It floats over the cards below instead of pushing them, so
+   every other card keeps the line it belongs to. */
+/* Each mark is its own stacking context (transform), so an open one has to be
+   lifted wholesale: without this the cards below paint over its panel. Above the
+   composer (z-30), which the panel must not be read through. */
+.pr-mark.is-open {
+  z-index: 40;
+}
+
+.pr-panel {
+  position: absolute;
+  left: -6px;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  /* As tall as the room under the card, never taller: the note is read where it
+     opens, not by scrolling the page away from the line it belongs to. */
+  max-height: var(--panel-room, min(52vh, 460px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--bg-raised);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.35), 0 2px 8px -2px rgb(0 0 0 / 0.12);
+  animation: rise 0.18s var(--ease-out) both;
+}
+
+.pr-panel:focus-visible,
+.pr-panel:focus {
+  outline: none;
+}
+
+.pr-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.pr-panel-who {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* The name gets its own line, so a long one is never cut to "Khánh …" — in a
+   column this narrow that is the only thing on the card that identifies who. */
+.pr-panel-meta {
+  display: flex;
+  gap: 8px;
+  margin: -4px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--ink-4);
+}
+
+.pr-panel-meta + .pr-panel-body,
+.pr-panel-meta + .pr-panel-wait {
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+
+.pr-panel-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -4px -6px -4px 0;
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-4);
+}
+
+.pr-panel-x:hover {
+  background: var(--sunk, rgb(0 0 0 / 0.05));
+  color: var(--ink);
+}
+
+/* The note's own words: a size down from the page, since the column is narrow
+   and the panel is a comparison, not the reading. */
+.pr-panel-body {
+  font-size: 14.5px;
+}
+
+.pr-panel-body :is(p, li) {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.pr-panel-body blockquote,
+.pr-panel-body .font-serif {
+  font-size: 14.5px;
+}
+
+.pr-panel-actions {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px;
+}
+
+.pr-panel-wait {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--ink-3);
 }
 
 /* The tick: a short rule level with the top of the passage, the same height as

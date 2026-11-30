@@ -5,7 +5,8 @@ import { useLang } from "@/lib/store";
 import { t } from "@/lib/strings";
 import type { Article } from "@/lib/article";
 import { anchorToRange } from "@/lib/anchor";
-import { useShareMarks, type ShareMark } from "@/lib/share-markers";
+import { usePublicNote, useShareMarks, type ShareMark } from "@/lib/share-markers";
+import { SharedNoteActions, SharedNoteBody, fmtWhen, type SharedNote } from "@/components/shared/SharedNote";
 
 /**
  * The far column: what other readers highlighted, level with the lines they
@@ -54,6 +55,14 @@ export function ReadersColumn({
   const cards = useRef(new Map<string, HTMLElement>());
   const [placed, setPlaced] = useState<Record<string, Placed>>({});
   const [height, setHeight] = useState(0);
+  // Which note is open, whole, and where its card is: the panel is drawn in the
+  // column, level with the card that opened it, the way the margin expands a
+  // note in place. One at a time — two open notes on one page is a comparison
+  // nobody asked for.
+  const [open, setOpen] = useState<{ slug: string; note: SharedNote | null; room: number } | null>(null);
+  const [loading, setLoading] = useState<string | null>(null);
+  const loadNote = usePublicNote();
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const raf = useRef(0);
   // Cards already in their place: from then on they move smoothly with the page,
   // and one that scrolls into view appears beside its line rather than sliding.
@@ -104,6 +113,65 @@ export function ReadersColumn({
     }
   }, [marks, placed]);
 
+  // The panel gets the room between its card and the bottom of the window, and
+  // nothing more, so it never runs off the screen: the note is read where it
+  // opens, beside the line it belongs to, not by scrolling the page away. It is
+  // measured in the layout pass and again on scroll and resize, since the card
+  // moves with the words.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const el = cards.current.get(open.slug);
+      if (!el) return;
+      // The composer floats over the page's foot; the note stops above it.
+      const composer = document.querySelector(".composer");
+      const foot = composer ? Math.min(window.innerHeight, composer.getBoundingClientRect().top - 8) : window.innerHeight;
+      const room = Math.max(200, Math.round(foot - el.getBoundingClientRect().bottom - 20));
+      setOpen((cur) => (cur && Math.abs(cur.room - room) > 1 ? { ...cur, room } : cur));
+    };
+    measure();
+    // Focus goes into the note, so a keyboard or screen-reader user is where the
+    // new text is; closing it puts them back on the card that opened it.
+    panelRef.current?.focus({ preventScroll: true });
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [open?.slug]);
+
+  const closeNote = useCallback(() => {
+    const from = open?.slug;
+    setOpen(null);
+    if (from) cards.current.get(from)?.querySelector("button")?.focus({ preventScroll: true });
+  }, [open?.slug]);
+
+  const openNote = useCallback(
+    async (m: ShareMark) => {
+      if (open?.slug === m.slug) {
+        closeNote();
+        return;
+      }
+      setOpen({ slug: m.slug, note: null, room: 0 });
+      setLoading(m.slug);
+      const body = (await loadNote(m.slug)) as { note?: SharedNote } | null;
+      setLoading(null);
+      setOpen((cur) => (cur?.slug === m.slug ? { ...cur, note: body?.note ?? null } : cur));
+    },
+    [open?.slug, loadNote, closeNote]
+  );
+
+  // Escape closes it, the way Escape closes the margin's own note.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeNote();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, closeNote]);
+
   const schedule = useCallback(() => {
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(compute);
@@ -152,20 +220,57 @@ export function ReadersColumn({
               if (el) cards.current.set(m.slug, el);
               else cards.current.delete(m.slug);
             }}
-            className="pr-mark"
+            className={`pr-mark${open?.slug === m.slug ? " is-open" : ""}`}
             style={{
               transform: `translateY(${Math.round(p?.top ?? 0)}px)`,
               visibility: p ? undefined : "hidden",
               transition: settled.current.has(m.slug) ? undefined : "none",
             }}
           >
-            <span className="pr-tick" aria-hidden />
-            <span className="pr-body">
-              <span className="pr-who">{m.author || t(lang, "readers")}</span>
-              {m.line && <span className="pr-line">{m.line}</span>}
-              <span className="pr-quote">{m.saidIn ?? m.anchor.quote}</span>
-              {m.elsewhere && <span className="pr-other">{t(lang, "readersInOtherEdition")}</span>}
-            </span>
+            <button
+              type="button"
+              className={`pr-card${open?.slug === m.slug ? " is-open" : ""}`}
+              aria-expanded={open?.slug === m.slug}
+              aria-label={`${m.author || t(lang, "readers")}: ${m.line || m.anchor.quote}`}
+              onClick={() => void openNote(m)}
+            >
+              <span className="pr-tick" aria-hidden />
+              <span className="pr-body">
+                <span className="pr-who">{m.author || t(lang, "readers")}</span>
+                {m.line && <span className="pr-line">{m.line}</span>}
+                <span className="pr-quote">{m.saidIn ?? m.anchor.quote}</span>
+                {m.elsewhere && <span className="pr-other">{t(lang, "readersInOtherEdition")}</span>}
+              </span>
+            </button>
+
+            {open?.slug === m.slug && (
+              <div ref={panelRef} tabIndex={-1} className="pr-panel" role="dialog" aria-label={t(lang, "readers")} style={{ ["--panel-room" as string]: `${open.room || 360}px` }}>
+                <div className="pr-panel-head">
+                  <span className="pr-panel-who">{m.author || t(lang, "readers")}</span>
+                  <button type="button" className="pr-panel-x" aria-label={t(lang, "collapse")} onClick={closeNote}>
+                    &times;
+                  </button>
+                </div>
+                {(m.when || m.n !== undefined) && (
+                  <p className="pr-panel-meta">
+                    {m.when && <span>{fmtWhen(m.when, lang)}</span>}
+                    {m.n !== undefined && <span>{`\u00b6${m.n}`}</span>}
+                  </p>
+                )}
+                {open.note ? (
+                  <>
+                    <div className="pr-panel-body">
+                      <SharedNoteBody note={open.note} />
+                    </div>
+                    <div className="pr-panel-actions">
+                      <SharedNoteActions note={open.note} onGone={closeNote} />
+                    </div>
+                  </>
+                ) : (
+                  <p className="pr-panel-wait">{loading === m.slug ? t(lang, "readersLoading") : t(lang, "readersGone")}</p>
+                )}
+              </div>
+            )}
           </div>
         );
       })}
