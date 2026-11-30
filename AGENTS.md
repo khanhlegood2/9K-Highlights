@@ -293,6 +293,21 @@ the date on it. Private is the default and needs no explaining.
     (`Gloss.from`) and the publish route stores them, so a remix of a remix keeps
     one name: the person who wrote it. The "keep the page in step" effect never
     sends these — words change, provenance does not.
+- **A shared line can become your own highlight — if the words are still there.**
+  "Highlight this line" finds the note's quote in *this reader's* copy of the text
+  (`lib/locate.ts`, reached through `loadDoc`) and marks it with
+  `store.addHighlightFrom`, then opens `/read/<id>?hl=<new id>`.
+  - **It needs an account**, unlike copying: a highlight lives on a shelf, and the
+    point is that it is the same shelf on every device. The sign-in round trip
+    returns to `/p/<slug>?highlight=1`, and the island makes the mark on arrival.
+  - **It refuses to guess.** `locate` folds case, quotes, dashes and whitespace,
+    then accepts a match only if the whole quote — or one of its sentences, or its
+    first twelve words — occurs *exactly once*. Two placements with nothing to
+    choose between them resolve to nothing, and the reader is told the line has
+    moved rather than being given a mark on the wrong sentence. A quote that runs
+    across a paragraph break is marked to the end of the paragraph it began in.
+  - The note quotes words, never the shelf's anchor: an anchor is private to the
+    reader who made it, so the quote is the only address a stranger can be given.
 - POST publishes or unpublishes. One fetch per text feeds every note in the
   margin, through `sharedOf`/`setShared` on `ReaderApi`.
 - `/api/publications` and `/api/publications/[slug]` are public. They read the

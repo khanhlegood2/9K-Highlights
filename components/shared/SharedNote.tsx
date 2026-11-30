@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BookmarkPlus, Check, Heart, MessageSquare, Trash2 } from "lucide-react";
 import { Answer, unmark } from "@/components/reader/Answer";
 import { fill, t } from "@/lib/strings";
+import { HighlightThis } from "./HighlightThis";
 import { useLang, useStore } from "@/lib/store";
 
 /** The shape the server sends; see Publication in lib/db.ts. */
@@ -318,6 +319,7 @@ export function SharedNoteActions({ note, onGone }: { note: SharedNote; onGone?:
         </span>
       )}
       <SharedRemix note={note} />
+      <HighlightThis note={note} />
       {note.mine && (
         <button
           type="button"

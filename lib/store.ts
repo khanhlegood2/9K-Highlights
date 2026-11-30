@@ -177,6 +177,12 @@ type State = Persisted &
       turns: { role: "user" | "assistant"; content: string }[];
     }) => Gloss;
     hasRemix: (sourceSlug: string) => boolean;
+    /**
+     * A highlight made from a quoted line someone else shared: the same mark the
+     * reader would have dragged themselves, at the place the words are.
+     * Returns the new highlight, or the one already there on that line.
+     */
+    addHighlightFrom: (h: { articleId: string; blockId: string; quote: string; start: number; end: number; color?: Marker }) => Highlight;
     updateGloss: (articleId: string, id: string, fn: (g: Gloss) => Gloss) => void;
     removeGloss: (articleId: string, id: string) => void;
     addHighlight: (h: Highlight) => void;
@@ -315,6 +321,28 @@ export const useStore = create<State>((set, get) => ({
 
   hasRemix: (sourceSlug) =>
     Object.values(get().glosses).some((list) => list.some((g) => g.from?.slug === sourceSlug)),
+
+  addHighlightFrom: (h) => {
+    // The same line marked twice is one mark: a reader who lands here from two
+    // shared notes should not find a stack of highlights on one sentence.
+    const existing = (get().highlights[h.articleId] ?? []).find(
+      (x) => x.anchor.start.b === h.blockId && x.anchor.start.o === h.start
+    );
+    if (existing) return existing;
+    const made: Highlight = {
+      id: uid(),
+      articleId: h.articleId,
+      anchor: {
+        start: { b: h.blockId, o: h.start },
+        end: { b: h.blockId, o: h.end },
+        quote: h.quote,
+      },
+      color: h.color ?? "yellow",
+      createdAt: Date.now(),
+    };
+    get().addHighlight(made);
+    return made;
+  },
 
   updateGloss: (articleId, id, fn) =>
     set((st) => ({
