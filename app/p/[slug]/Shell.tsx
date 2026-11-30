@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { fmtWhen, SharedComments, SharedNoteActions, SharedNoteBody, type SharedComment, type SharedNote } from "@/components/shared/SharedNote";
+import {
+  fmtWhen,
+  SharedComments,
+  SharedCredit,
+  SharedNoteActions,
+  SharedNoteBody,
+  type SharedComment,
+  type SharedNote,
+} from "@/components/shared/SharedNote";
 import { useLang } from "@/lib/store";
 import { fill, t } from "@/lib/strings";
 
@@ -13,7 +21,16 @@ import { fill, t } from "@/lib/strings";
  * stranger with JavaScript off still reads the note. Only what needs a session
  * (like, comment, take it down) runs here.
  */
-export function Shell({ note, comments }: { note: SharedNote; comments: SharedComment[] }) {
+export function Shell({
+  note,
+  comments,
+  copies,
+}: {
+  note: SharedNote;
+  comments: SharedComment[];
+  /** Live notes that say they were copied from this one; drawn by the server. */
+  copies: { slug: string; author: string; said: string }[];
+}) {
   const lang = useLang();
   const [gone, setGone] = useState(false);
   const body = note.snapshot.question || note.snapshot.quote || note.title;
@@ -26,6 +43,7 @@ export function Shell({ note, comments }: { note: SharedNote; comments: SharedCo
         {" · "}
         {fmtWhen(note.createdAt, lang)}
       </p>
+      <SharedCredit remix={note.remix} copies={copies} />
 
       <div className="mt-6">
         {gone ? (

@@ -300,6 +300,12 @@ export type Publication = {
   likes: number;
   liked: boolean;
   comments: number;
+  /**
+   * Set when this note is a copy of someone else's: where it came from, by whom.
+   * Credit, not ownership — the source may since have been taken down, and the
+   * copy keeps saying whose words these were.
+   */
+  remix?: { slug: string; author: string };
 };
 
 /** 22 characters of randomness: long enough not to be guessed, short enough for a URL. */
@@ -313,6 +319,7 @@ type PubRow = {
   slug: string; kind: string; source_id: string; article_id: string; title: string;
   author: string; snapshot: unknown; created_at: string; updated_at: string;
   likes: string | number; comments: string | number; liked: boolean; mine: boolean;
+  remix_of?: string | null; remix_author?: string | null;
 };
 
 const pubFrom = (r: PubRow): Publication => ({
@@ -329,6 +336,7 @@ const pubFrom = (r: PubRow): Publication => ({
   likes: Number(r.likes ?? 0),
   liked: Boolean(r.liked),
   comments: Number(r.comments ?? 0),
+  ...(r.remix_of ? { remix: { slug: r.remix_of, author: r.remix_author || "A Game9K reader" } } : null),
 });
 
 /**
@@ -349,6 +357,9 @@ export async function publishNote(p: {
   author: string;
   snapshot: NoteSnapshot;
   slug: string;
+  /** Where this copy came from, when it is a remix. Frozen at publish time. */
+  remixOf?: string | null;
+  remixAuthor?: string | null;
 }): Promise<string> {
   const sql = db();
   // The live row if there is one, so a second publish keeps its link.
@@ -357,6 +368,8 @@ export async function publishNote(p: {
     [p.userId, p.kind, p.sourceId]
   )) as { slug: string }[];
   if (existing.length) {
+    // A note already published keeps its attribution: whatever it was copied from
+    // when it first went out stays on it, even though this save no longer says so.
     await sql.query(
       `update publications set title = $2, author = $3, snapshot = $4, updated_at = now() where slug = $1`,
       [existing[0].slug, p.title, p.author, JSON.stringify(p.snapshot)]
@@ -364,9 +377,12 @@ export async function publishNote(p: {
     return existing[0].slug;
   }
   await sql.query(
-    `insert into publications (slug, reader_id, user_id, kind, source_id, article_id, title, author, snapshot)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [p.slug, p.readerId, p.userId, p.kind, p.sourceId, p.articleId, p.title, p.author, JSON.stringify(p.snapshot)]
+    `insert into publications (slug, reader_id, user_id, kind, source_id, article_id, title, author, snapshot, remix_of, remix_author)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [
+      p.slug, p.readerId, p.userId, p.kind, p.sourceId, p.articleId, p.title, p.author,
+      JSON.stringify(p.snapshot), p.remixOf ?? null, p.remixAuthor ?? null,
+    ]
   );
   return p.slug;
 }
@@ -477,6 +493,7 @@ export async function publicationsOfOwner(userId: string, articleId: string): Pr
 
 const PUB_COLUMNS = (viewer: string | null) => `
   p.slug, p.kind, p.source_id, p.article_id, p.title, p.author, p.snapshot, p.created_at, p.updated_at,
+  p.remix_of, p.remix_author,
   (select count(*) from publication_likes l where l.slug = p.slug) as likes,
   exists(select 1 from publication_likes l where l.slug = p.slug and l.reader_id = $1) as liked,
   (select count(*) from publication_comments c where c.slug = p.slug and not c.deleted) as comments,
@@ -553,6 +570,22 @@ export async function addComment(c: {
     [c.id, c.slug, c.readerId, c.userId, c.author, c.body]
   );
   return { id: c.id, author: c.author, body: c.body, createdAt: new Date().toISOString(), mine: true };
+}
+
+/**
+ * The live notes that say they were copied from this one, newest first.
+ *
+ * Read from the copies, not from the original: a copy is a publication like any
+ * other, and this is only an index of attribution. A copy whose source has since
+ * been taken down still lists itself here — it is the original that is 404 now.
+ */
+export async function remixesOf(slug: string): Promise<Publication[]> {
+  const rows = (await db().query(
+    `select ${PUB_COLUMNS(null)} from publications p
+     where not p.revoked and p.remix_of = $3 order by p.created_at asc limit 40`,
+    ["", null, slug]
+  )) as PubRow[];
+  return rows.map(pubFrom);
 }
 
 export async function commentsOf(slug: string, userId: string | null): Promise<Comment[]> {

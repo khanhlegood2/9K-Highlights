@@ -160,11 +160,17 @@ export default async function OpengraphImage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const note = await getPublication(slug, null).catch(() => null);
 
-  // A taken-down or mistyped note has no words to draw. The landing card is the
-  // honest answer: the link is dead, and the picture should not outlive it.
-  if (!note) return new Response(null, { status: 404 });
+  // A taken-down or mistyped note has no words to draw, and no words are invented
+  // for it: the card is the site's own, with the same reason the page gives when it
+  // is opened — nothing is written here. A picture is still returned, because a
+  // crawler that gets no image draws a broken thumbnail, and the page it links to
+  // already answers 404 with a sentence.
+  const subject: CardNote = note ?? {
+    title: "Game9K",
+    author: "Game9K",
+    createdAt: new Date().toISOString(),
+    snapshot: { question: "This note is not public any more." },
+  };
 
-  const options = { ...size, fonts: await faces() };
-
-  return new ImageResponse(card(note), options);
+  return new ImageResponse(card(subject), { ...size, fonts: await faces() });
 }

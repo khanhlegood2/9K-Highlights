@@ -8,12 +8,13 @@
  * from the server. The only local knowledge is whether this browser has liked it.
  */
 
+import Link from "next/link";
 import { Show, SignInButton } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
-import { Heart, MessageSquare, Trash2 } from "lucide-react";
+import { BookmarkPlus, Check, Heart, MessageSquare, Trash2 } from "lucide-react";
 import { Answer, unmark } from "@/components/reader/Answer";
 import { fill, t } from "@/lib/strings";
-import { useLang } from "@/lib/store";
+import { useLang, useStore } from "@/lib/store";
 
 /** The shape the server sends; see Publication in lib/db.ts. */
 export type SharedNote = {
@@ -36,6 +37,8 @@ export type SharedNote = {
   likes: number;
   liked: boolean;
   comments: number;
+  /** Set when this note is a copy: the public note it was copied from, and by whom. */
+  remix?: { slug: string; author: string };
 };
 
 export type SharedComment = { id: string; author: string; body: string; createdAt: string; mine: boolean };
@@ -98,6 +101,138 @@ export function SharedNoteBody({ note }: { note: SharedNote }) {
         <p className="text-[14px] text-ink-3">{t(lang, "sharedEmpty")}</p>
       )}
     </article>
+  );
+}
+
+/**
+ * "Keep a copy": put someone else's public note on this shelf.
+ *
+ * The copy itself is made on the server, from the publication — the page never
+ * sends the words back — and it arrives here as a gloss the reader can open in the
+ * margin like any of their own. It is signed-out friendly: a shelf needs no
+ * account, and only *publishing* does. A signed-out reader who copies is offered
+ * the account when they try to publish it, which is the same rule as everywhere
+ * else rather than a second one.
+ */
+export function SharedRemix({ note }: { note: SharedNote }) {
+  const lang = useLang();
+  const [state, setState] = useState<"idle" | "busy" | "kept" | "own">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  const keep = useCallback(async () => {
+    if (state === "busy" || state === "kept") return;
+    setState("busy");
+    setError(null);
+    try {
+      const res = await fetch("/api/shared", {
+        method: "POST",
+        headers: { "content-type": "application/json", [READER_HEADER]: readerId() },
+        body: JSON.stringify({ remix: note.slug }),
+      });
+      const body = await res.json();
+      if (res.status === 409 && body?.own) {
+        setState("own");
+        return;
+      }
+      if (!res.ok) throw new Error(body?.error ?? t(lang, "sharedRemixFailed"));
+
+      // Onto the shelf. The gloss the reader sees is the same note, credited; the
+      // server's copy has its own link, and this one keeps pointing at it so a
+      // reader who later publishes their own version credits the right person.
+      useStore.getState().addRemix({
+        sourceSlug: note.slug,
+        sourceAuthor: note.author,
+        articleId: note.articleId,
+        question: note.snapshot.question,
+        turns: (note.snapshot.turns ?? []).filter((tn) => tn.role === "user" || tn.role === "assistant") as {
+          role: "user" | "assistant";
+          content: string;
+        }[],
+      });
+      setState("kept");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setState("idle");
+    }
+  }, [lang, note, state]);
+
+  if (note.mine && state === "idle") return null;
+
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => void keep()}
+        disabled={state === "busy" || state === "kept"}
+        data-tip={state === "own" ? t(lang, "sharedRemixOwnTip") : t(lang, "sharedRemixTip")}
+        className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors ${
+          state === "kept"
+            ? "border-[var(--rubric-line)] text-rubric-text"
+            : "border-rule text-ink-2 hover:border-rule-strong hover:text-ink"
+        } disabled:opacity-70`}
+      >
+        {state === "kept" ? <Check size={14} strokeWidth={2.2} aria-hidden /> : <BookmarkPlus size={14} strokeWidth={2} aria-hidden />}
+        {state === "busy"
+          ? t(lang, "sharedRemixBusy")
+          : state === "kept"
+            ? t(lang, "sharedRemixKept")
+            : state === "own"
+              ? t(lang, "sharedRemixOwn")
+              : t(lang, "sharedRemix")}
+      </button>
+      {error && (
+        <span role="alert" className="text-[11.5px] text-rubric-text">
+          {error}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Where a remixed note came from, and who has copied this one.
+ *
+ * Both are server-drawn: a crawler and a stranger with JavaScript off should see
+ * the credit exactly as a signed-in reader does, because credit is the whole point
+ * of a remix. The link only exists while the original does; a copy outlives the
+ * note it came from, and says so in words rather than in a dead link.
+ */
+export function SharedCredit({ remix, copies }: { remix?: { slug: string; author: string }; copies: { slug: string; author: string; said: string }[] }) {
+  const lang = useLang();
+  return (
+    <>
+      {remix && (
+        <p className="mt-1.5 text-[13px] text-ink-3" data-copy="credit">
+          {/* The template wraps the link: "{name}" is the author's name, and the
+              name itself is the way to the note it came from. */}
+          {fill(t(lang, "sharedKeptFrom"), { name: "\u0000" }).split("\u0000")[0]}
+          <Link
+            href={`/p/${remix.slug}`}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-2 transition-colors hover:text-ink"
+          >
+            {remix.author}
+          </Link>
+          {fill(t(lang, "sharedKeptFrom"), { name: "\u0000" }).split("\u0000")[1] ?? ""}
+        </p>
+      )}
+      {copies.length > 0 && (
+        <details className="mt-6 border-t border-rule pt-3" data-copy="copies">
+          <summary className="cursor-pointer list-none text-[13px] text-ink-3 transition-colors hover:text-ink">
+            {fill(t(lang, "sharedRemixes"), { n: String(copies.length) })}
+          </summary>
+          <ul className="mt-2.5 space-y-2">
+            {copies.map((c) => (
+              <li key={c.slug} className="text-[13px] leading-snug text-ink-2">
+                <Link href={`/p/${c.slug}`} className="underline decoration-rule-strong underline-offset-2 transition-colors hover:text-ink">
+                  {c.said}
+                </Link>
+                <span className="ml-1.5 text-[12.5px] text-ink-4">— {c.author}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }
 
@@ -182,6 +317,7 @@ export function SharedNoteActions({ note, onGone }: { note: SharedNote; onGone?:
           {note.comments}
         </span>
       )}
+      <SharedRemix note={note} />
       {note.mine && (
         <button
           type="button"

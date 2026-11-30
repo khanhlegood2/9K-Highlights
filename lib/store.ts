@@ -43,6 +43,11 @@ export type Turn = {
 export type Gloss = {
   id: string;
   articleId: string;
+  /**
+   * Set when the note is a copy of a public one: whose words these are. The note
+   * keeps saying so in the margin, and publishing a remix credits them again.
+   */
+  from?: { slug: string; author: string };
   /** Anchored to a selection... */
   anchor?: Anchor;
   /** ...or asked about the whole text from a reading position (a block id). */
@@ -159,6 +164,19 @@ type State = Persisted &
     setSettings: (s: Partial<Settings>) => void;
     setUI: (u: Partial<UI>) => void;
     addGloss: (g: Gloss) => void;
+    /**
+     * A note copied from someone else's public one, put on this shelf. It is an
+     * ordinary gloss from here on — the reader can ask more of it, and publish it
+     * as their own words under it — except that it carries who wrote it.
+     */
+    addRemix: (r: {
+      sourceSlug: string;
+      sourceAuthor: string;
+      articleId: string;
+      question?: string;
+      turns: { role: "user" | "assistant"; content: string }[];
+    }) => Gloss;
+    hasRemix: (sourceSlug: string) => boolean;
     updateGloss: (articleId: string, id: string, fn: (g: Gloss) => Gloss) => void;
     removeGloss: (articleId: string, id: string) => void;
     addHighlight: (h: Highlight) => void;
@@ -276,6 +294,27 @@ export const useStore = create<State>((set, get) => ({
       activeGloss: g.id,
       enteringGloss: g.id,
     })),
+
+  addRemix: (r) => {
+    // One copy per source: a reader who presses twice gets the copy they made the
+    // first time, not two identical notes in the margin.
+    const existing = (get().glosses[r.articleId] ?? []).find((g) => g.from?.slug === r.sourceSlug);
+    if (existing) return existing;
+    const g: Gloss = {
+      id: uid(),
+      articleId: r.articleId,
+      action: "ask",
+      question: r.question,
+      turns: r.turns.map((t) => ({ role: t.role, content: t.content })),
+      createdAt: Date.now(),
+      from: { slug: r.sourceSlug, author: r.sourceAuthor },
+    };
+    set((st) => ({ glosses: { ...st.glosses, [g.articleId]: [...(st.glosses[g.articleId] ?? []), g] } }));
+    return g;
+  },
+
+  hasRemix: (sourceSlug) =>
+    Object.values(get().glosses).some((list) => list.some((g) => g.from?.slug === sourceSlug)),
 
   updateGloss: (articleId, id, fn) =>
     set((st) => ({

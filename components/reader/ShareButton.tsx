@@ -89,6 +89,10 @@ export function ShareSwitch({
       sourceId: gloss.id,
       articleId: gloss.articleId,
       title,
+      // A copied note stays a copy when it is published: the original is credited
+      // here, once, and the page keeps saying whose words these were even if the
+      // original is later taken down.
+      ...(gloss.from ? { remixOf: gloss.from.slug, remixAuthor: gloss.from.author } : null),
       // No name: the server takes it from the account on a first publish, and keeps
       // the name already on the note when the note is only being kept in step.
       note: {
@@ -112,6 +116,9 @@ export function ShareSwitch({
   const lastSent = useRef<string | null>(null);
   useEffect(() => {
     if (!slug) return;
+    // Only words keep a page in step. `remixOf`/`remixAuthor` describe where the
+    // note came from, and they do not change by editing it: sending them here would
+    // re-send a copy's attribution on every open of a published remix.
     const body = noteBody(slug);
     const stamp = JSON.stringify(body);
     if (lastSent.current === null) {
