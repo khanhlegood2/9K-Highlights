@@ -89,12 +89,16 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
         tucked ? "-translate-y-full" : ""
       } ${scrolled ? "border-b border-rule bg-bg/85 backdrop-blur-md" : "border-b border-transparent"}`}
     >
-      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-4 px-4 sm:px-6">
+      {/* On a phone the bar's pieces are tight: the lockup gives up its air, and the
+          tools' gap tightens, before anything is allowed past the right edge. */}
+      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Lockup />
 
-        {/* Always a spacer; the running title shows in it from tablet width up. */}
+        {/* Always a spacer; the running title shows in it once the bar is wide enough. */}
         <div className={`flex min-w-0 flex-1 justify-center transition-opacity duration-300 ${pastTitle ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          <div className="hidden h-9 min-w-0 max-w-[560px] items-center gap-2 text-[13.5px] md:flex">
+          {/* The running title needs ~141px of the bar; below 900px the tools leave
+              it less than that, so it waits rather than shrinking to a stub. */}
+          <div className="hidden h-9 min-w-0 max-w-[560px] items-center gap-2 text-[13.5px] min-[900px]:flex">
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -119,15 +123,24 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
           </div>
         </div>
 
-        <nav aria-label="Reader tools" className="flex items-center gap-1">
+        {/* Nine tools used to run off a 390px screen: the switch and the two menus
+            keep their place, and the ones that repeat a control already in the bar
+            step aside on the narrowest screens. */}
+        <nav aria-label="Reader tools" className="flex shrink-0 items-center gap-1 max-sm:gap-0.5">
           <span className="hidden sm:block">
             <button type="button" className={barBtn} onClick={() => setUI({ shortcutsOpen: true })} aria-label={t(lang, "shortcuts")} data-tip={t(lang, "shortcuts")} data-tip-kbd="?">
               <Keyboard size={17} strokeWidth={1.8} />
             </button>
           </span>
-          <ListenButton from={listenFrom} />
-          <LangSwitch />
-          <LangMenu />
+          <span className="max-sm:hidden">
+            <ListenButton from={listenFrom} />
+          </span>
+          <span className="max-sm:hidden">
+            <LangSwitch />
+          </span>
+          <span className="max-sm:hidden">
+            <LangMenu />
+          </span>
           <SettingsMenu />
           <KeyMenu />
           <button
