@@ -15,7 +15,7 @@
  * edition. Only an exact match is drawn, never a guess.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { blockText, type Article } from "./article";
 import { locate, type Located } from "./locate";
 import { useStore } from "./store";
@@ -35,6 +35,8 @@ function readerId(): string {
 export type ShareMark = {
   slug: string;
   author: string;
+  /** When it was published, as the server said it: the panel shows the date. */
+  when: string;
   /** When it was published, for ordering inside one passage. */
   at: number;
   /** The author's own first line: what they asked, or what they noted. */
@@ -45,6 +47,8 @@ export type ShareMark = {
   saidIn?: string;
   /** True when the note's own words are in another edition: the mark is the verse. */
   elsewhere: boolean;
+  /** The paragraph number of the passage on this page, when it has one. */
+  n?: number;
 };
 
 /** A published note, cut to what placing it needs. */
@@ -136,6 +140,31 @@ async function otherEditions(articleId: string): Promise<Article[]> {
   }
 }
 
+/**
+ * One public note, whole, as its own page would read it.
+ *
+ * The column lists just enough to place a mark — a name, a line, a passage. The
+ * panel that opens on a click is the note itself, so the words come from the
+ * publication rather than from the shelf: this is a copy, and it reads the same
+ * for every reader.
+ */
+export function usePublicNote() {
+  const [cache] = useState(() => new Map<string, Promise<unknown>>());
+  return useCallback(
+    (slug: string) => {
+      let hit = cache.get(slug);
+      if (!hit) {
+        hit = fetch(`/api/publications/${encodeURIComponent(slug)}`, { headers: { [READER_HEADER]: readerId() } })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        cache.set(slug, hit);
+      }
+      return hit;
+    },
+    [cache]
+  );
+}
+
 export function useShareMarks(article: Article): ShareMark[] {
   const [marks, setMarks] = useState<ShareMark[]>([]);
   const on = useStore((s) => s.settings.shareMarks);
@@ -202,7 +231,9 @@ function mark(n: Note, anchor: Located, elsewhere: boolean): ShareMark {
   return {
     slug: n.slug,
     author: n.author ?? "",
+    when: n.createdAt ?? "",
     at: n.createdAt ? Date.parse(n.createdAt) || 0 : 0,
+    n: anchor.n,
     // A highlight with no words of its own says nothing twice: the card shows the
     // passage, never the passage again as its own description.
     line: (n.question?.trim() || n.text?.trim().split("\n")[0] || "").slice(0, 140),
