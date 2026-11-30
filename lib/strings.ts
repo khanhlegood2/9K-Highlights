@@ -304,6 +304,14 @@ const EN = {
   sharedKeptFromTip: "Open the note this was copied from",
   sharedRemixes: "{n} kept a copy",
   sharedRemixesTip: "Notes other readers copied from this one, and what they are",
+  sharedHighlight: "Highlight this line",
+  sharedHighlightTip: "Mark the same passage on your own shelf and open it",
+  sharedHighlightNeedsAccount: "A highlight lives on an account, so you keep it on every device. Sign in to mark this line.",
+  sharedHighlightBusy: "Finding the line…",
+  sharedHighlightMissing: "The line has moved",
+  sharedHighlightNoText: "Open the text first",
+  sharedHighlightMissingTip: "This text no longer has these words where the note found them, so nothing was marked. The whole text is one tap away.",
+  sharedHighlightNoTextTip: "Marking a line needs the text itself on your shelf. Open it, and the line is waiting.",
   sharedFrom: "from {name}",
 } as const;
 
@@ -598,6 +606,14 @@ const VI: Dict = {
   sharedKeptFromTip: "Mở ghi chú gốc mà bản này được sao từ đó",
   sharedRemixes: "{n} người đã lưu một bản",
   sharedRemixesTip: "Những ghi chú người khác sao từ ghi chú này",
+  sharedHighlight: "Đánh dấu dòng này",
+  sharedHighlightTip: "Đánh dấu đúng đoạn ấy trên kệ của bạn rồi mở ra",
+  sharedHighlightNeedsAccount: "Đánh dấu nằm trong tài khoản để bạn giữ được nó trên mọi thiết bị. Đăng nhập để đánh dấu dòng này.",
+  sharedHighlightBusy: "Đang tìm dòng ấy…",
+  sharedHighlightMissing: "Dòng ấy đã dời chỗ",
+  sharedHighlightNoText: "Mở văn bản trước đã",
+  sharedHighlightMissingTip: "Văn bản này không còn những lời ấy ở đúng chỗ ghi chú tìm thấy, nên không đánh dấu gì cả. Mở văn bản chỉ cách một lần bấm.",
+  sharedHighlightNoTextTip: "Muốn đánh dấu thì văn bản phải có trên kệ. Mở nó ra, dòng ấy vẫn đang chờ.",
   sharedFrom: "từ {name}",
 };
 
