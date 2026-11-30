@@ -31,6 +31,8 @@ import { SignInNudge } from "@/components/account/SignInNudge";
 import { Margin } from "./Margin";
 import { Notebook } from "./Notebook";
 import { Peek, Shortcuts, Toast } from "./Overlays";
+import { ReadersColumn, ReadersUnderlay } from "./ReadersColumn";
+import { forgetShelf, useShareMarks } from "@/lib/share-markers";
 import { Rail } from "./Rail";
 import { TopBar } from "./TopBar";
 
@@ -191,6 +193,11 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
   // Only the notes the server described: one this page published a moment ago has a
   // link and no author or date yet, and belongs in the margin, not in this list.
   const listed = shared.filter((n) => n.excerpt);
+  // Other readers' highlights, placed on the lines they marked. The column is at
+  // the far right and the wash is under the words; both come from the same list,
+  // and both are off together when a reader turns them off.
+  const readers = useShareMarks(article);
+  const shareMarks = readers.length > 0;
   useEffect(() => {
     let live = true;
     fetch(`/api/shared?article=${encodeURIComponent(article.id)}`)
@@ -218,14 +225,18 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         peekTimer.current = setTimeout(() => setPeekState({ n, rect }), 220);
       },
       sharedOf: (kind, sourceId) => shared.find((x) => x.kind === kind && x.sourceId === sourceId)?.slug ?? null,
-      setShared: (kind, sourceId, slug) =>
+      setShared: (kind, sourceId, slug) => {
+        // The far column's shelf is a list of other readers' notes, so publishing
+        // one's own changes it: drop it, and it is fetched again on the next mount.
+        forgetShelf(article.id);
         setSharedList((list) =>
           slug
             ? [...list.filter((x) => !(x.kind === kind && x.sourceId === sourceId)), { kind, sourceId, slug }]
             : list.filter((x) => !(x.kind === kind && x.sourceId === sourceId))
-        ),
+        );
+      },
     }),
-    [ix, article.title, jumpToBlock, shared]
+    [ix, article.title, jumpToBlock, shared, article.id]
   );
 
   /* ---------------- marks per block ---------------- */
@@ -543,7 +554,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         <TopBar currentN={current ? ix.numbers.get(current) ?? null : null} pastTitle={pastTitle} listenFrom={askAnchor} />
 
         <main className="relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
-          <div className="reader-grid">
+          <div className={`reader-grid${shareMarks && !focusMode ? " has-readers" : ""}`}>
             <div className="rg-rail relative">
               <div className="sticky top-[calc(var(--topbar-h)+28px)] h-[calc(100dvh-var(--topbar-h)-64px)]">{withRail && showRail && <Rail articleEl={articleEl} />}</div>
             </div>
@@ -622,7 +633,8 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                 </div>
               </header>
 
-              <div ref={setArticleEl} className="prose-read" onClick={onTextClick} onMouseOver={onTextOver} onMouseLeave={() => setUI({ hoverGloss: null })}>
+              <div ref={setArticleEl} className="prose-read relative" onClick={onTextClick} onMouseOver={onTextOver} onMouseLeave={() => setUI({ hoverGloss: null })}>
+                {shareMarks && <ReadersUnderlay marks={readers} articleEl={articleEl} />}
                 {article.blocks.map((b) => (
                   <Block
                     key={b.id}
@@ -669,6 +681,9 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
 
             <div className="rg-gutter" aria-hidden />
             <div className="rg-margin min-w-0">{wide && <Margin glosses={glosses} notes={notes} articleEl={articleEl} gutter={gutter} onOpenNote={openNote} />}</div>
+            <div className="rg-readers min-w-0">
+              {shareMarks && <ReadersColumn article={article} marks={readers} articleEl={articleEl} />}
+            </div>
           </div>
         </main>
 

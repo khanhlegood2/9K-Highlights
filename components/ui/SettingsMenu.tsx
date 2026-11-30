@@ -2,7 +2,7 @@
 
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw } from "lucide-react";
+import { AlignJustify, AlignLeft, Focus, Headphones, Map as MapIcon, Minus, Paintbrush, Pilcrow, Plus, RotateCcw, Users } from "lucide-react";
 import { applySettings, DEFAULT_SETTINGS, FACES, isDarkTheme, MARKERS, PENS, resolveTheme, type Settings } from "@/lib/settings";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeGrid } from "./ThemeGrid";
@@ -244,6 +244,9 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
                     <Chip label="Map" icon={<MapIcon size={14} />} on={settings.rail} onChange={(v) => set({ rail: v })} />
                     <Chip label="Focus" icon={<Focus size={14} />} on={focusMode} onChange={(v) => setUI({ focusMode: v })} />
                     <Chip label="Listen" icon={<Headphones size={14} />} on={settings.listen} onChange={(v) => set({ listen: v })} />
+                    {/* Other readers' highlights: the far column, and the wash under
+                        the words. One switch, because they are one thing. */}
+                    <Chip label="Readers" icon={<Users size={14} />} on={settings.shareMarks} onChange={(v) => set({ shareMarks: v })} />
                   </div>
                 </>
               )}
