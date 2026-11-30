@@ -373,6 +373,18 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
     return () => clearTimeout(t);
   }, [toast]);
 
+  /**
+   * A sheet opening is the reader's answer to the hint: step aside rather than
+   * sit on top of the words they just asked for.
+   */
+  useEffect(() => {
+    if (!notebookOpen && !activeGloss) return;
+    setToast((cur) => (cur?.kind === "hint" ? null : cur));
+    try {
+      if (!localStorage.getItem("gloss:hinted")) localStorage.setItem("gloss:hinted", "1");
+    } catch {}
+  }, [notebookOpen, activeGloss]);
+
   const dismissHint = () => {
     try {
       localStorage.setItem("gloss:hinted", "1");

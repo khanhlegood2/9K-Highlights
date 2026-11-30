@@ -111,14 +111,20 @@ function ChapterBar({
           </Link>
         )}
       </span>
-      <div role="group" aria-label={lang === "vi" ? "Bản dịch" : "Translation"} className="flex w-full items-center gap-0.5 rounded-full border border-rule p-0.5 sm:w-auto">
+      <div
+        role="group"
+        aria-label={lang === "vi" ? "Bản dịch" : "Translation"}
+        // Three editions in one row on a phone: the row never wraps, and the
+        // longest label gives up its width rather than turning into two lines.
+        className="flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded-full border border-rule p-0.5 sm:w-auto"
+      >
         {(Object.keys(TONGUE_LABEL) as Tongue[]).map((k) => (
           <button
             key={k}
             type="button"
             aria-pressed={tongue === k}
             onClick={() => setTongue(k)}
-            className={`flex-1 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors sm:flex-none ${
+            className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors sm:flex-none sm:px-3 ${
               tongue === k ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"
             }`}
           >
