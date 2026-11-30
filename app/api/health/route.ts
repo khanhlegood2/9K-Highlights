@@ -33,6 +33,8 @@ export async function GET(req: Request) {
       ? { ok: true, detail: "Covers, read-aloud and careful PDFs available." }
       : { ok: false, error: "Not set: covers and read-aloud are off. Answers are unaffected." },
     search: process.env.EXA_API_KEY ? { ok: true } : { ok: false, error: "EXA_API_KEY is not set; optional." },
+    // Reported but not required: a failed card costs a preview picture, not an answer.
+    cards: await checkCards(),
   };
 
   // Everything but web search is needed for the app to work at all.
@@ -62,6 +64,38 @@ function page(ready: boolean, services: Record<string, Check>): string {
 <table cellpadding="6" style="border-collapse:collapse;width:100%">${rows}</table>
 <p style="color:#666;font-size:.85rem">No secret is shown, only whether it is set. <a href="/api/health">JSON</a></p>
 </body>`;
+}
+
+/**
+ * Do the shared notes' own social cards still draw, in this deployment?
+ *
+ * The card is a PNG made at request time by satori and a wasm renderer, from bytes
+ * read off the filesystem — three things that can break in a serverless bundle
+ * while every page around them keeps rendering. It is checked here, next to the
+ * database, because a broken card is invisible in a browser and only shows up as a
+ * grey rectangle in someone's chat.
+ *
+ * It draws a fixed note rather than a real one: the check must not depend on there
+ * being a live publication, and running the same picture every time is what makes
+ * "did it draw?" a fair question. The bytes are counted, never returned.
+ */
+async function checkCards(): Promise<Check> {
+  try {
+    const { default: OpengraphImage, size } = await import("@/app/p/[slug]/opengraph-image");
+    const res = await OpengraphImage({ params: Promise.resolve({ slug: "__health__" }) });
+    // An unknown slug is answered by the drawing itself (see the route: it draws a
+    // stand-in rather than a 404), so a non-image here means the renderer failed.
+    if (!(res instanceof Response)) return { ok: false, error: "The card route did not answer with an image." };
+    const bytes = (await res.arrayBuffer()).byteLength;
+    if (!res.ok || bytes < 1000) {
+      return { ok: false, error: `The card route answered ${res.status} with ${bytes} bytes.` };
+    }
+    return { ok: true, detail: `${size.width}×${size.height} PNG, ${Math.round(bytes / 1024)} KB, drawn on request.` };
+  } catch (e) {
+    // The message, not the stack: enough to see which half failed (fonts, wasm,
+    // the renderer) without turning the health page into a log.
+    return { ok: false, error: e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 300) : "The card renderer failed." };
+  }
 }
 
 async function checkDatabase(): Promise<Check> {

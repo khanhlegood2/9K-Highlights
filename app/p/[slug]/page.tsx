@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getPublication, commentsOf } from "@/lib/db";
+import { getPublication, commentsOf, remixesOf } from "@/lib/db";
 import { SITE_URL } from "@/lib/brand";
 import { Shell } from "./Shell";
 
@@ -58,6 +58,13 @@ export default async function SharedNotePage({ params }: Props) {
   const note = await getPublication(slug, null).catch(() => null);
   if (!note) notFound();
   const comments = await commentsOf(slug, null).catch(() => []);
+  // Who has copied this note, drawn here rather than fetched: the credit and the
+  // copies are part of what the page says, and a crawler reads them too.
+  const copies = (await remixesOf(slug).catch(() => [])).map((c) => ({
+    slug: c.slug,
+    author: c.author,
+    said: (c.snapshot.question || c.snapshot.quote || c.snapshot.text || c.title).slice(0, 90),
+  }));
 
   return (
     <main className="mx-auto w-full max-w-[680px] px-6 pb-24 pt-10 sm:px-8">
@@ -70,7 +77,7 @@ export default async function SharedNotePage({ params }: Props) {
           {note.title}
         </Link>
       </p>
-      <Shell note={note} comments={comments} />
+      <Shell note={note} comments={comments} copies={copies} />
     </main>
   );
 }

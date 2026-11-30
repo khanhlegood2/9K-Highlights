@@ -1,4 +1,4 @@
-import { ownsPublication, publicationsFor, publishNote, publicationSlug, republishNote, unpublishNote } from "@/lib/db";
+import { getPublication, ownsPublication, publicationsFor, publishNote, publicationSlug, republishNote, unpublishNote } from "@/lib/db";
 import { claimedReader } from "@/lib/reader";
 import { allow, clientId } from "@/lib/ratelimit";
 
@@ -71,6 +71,15 @@ export async function POST(req: Request) {
     unpublish?: string;
     /** The note's existing public link, when this is an edit rather than a first publish. */
     slug?: string;
+    /**
+     * A public note this reader wants their own copy of. The server copies the
+     * words — the client never sends them — so a remix cannot be made to say
+     * something the original does not.
+     */
+    remix?: string;
+    /** A note on this shelf that was copied from someone else's: who to credit. */
+    remixOf?: string;
+    remixAuthor?: string;
   };
   try {
     body = await req.json();
@@ -83,6 +92,40 @@ export async function POST(req: Request) {
     const gone = await unpublishNote(body.unpublish.slice(0, 40), reader);
     if (!gone) return Response.json({ error: "That note is not yours to take down." }, { status: 403 });
     return Response.json({ ok: true, slug: null });
+  }
+
+  // Copy someone else's note onto this shelf.
+  //
+  // The words come from the publication, not from the request: the copy is the
+  // original's, credited to its author, under a slug of its own. The note's own id
+  // here is `remix:<original slug>`, so pressing this twice does not pile up
+  // copies — it finds the one made the first time, exactly as a second publish of
+  // one of your own notes keeps its link.
+  if (typeof body.remix === "string" && body.remix) {
+    const source = await getPublication(body.remix.slice(0, 40), null);
+    if (!source) return Response.json({ error: "That note is not public any more." }, { status: 404 });
+    // A copy of your own note is not a remix: it is the note, and it is already
+    // here. Say so rather than making a second page of the same words.
+    if (await ownsPublication(source.slug, reader)) {
+      return Response.json({ error: "This note is already yours.", own: true, slug: source.slug }, { status: 409 });
+    }
+    // A copy of a copy credits whoever wrote the words, not whoever passed them
+    // on: otherwise a chain of remixes ends up naming the wrong person. The source's
+    // own `remix` is exactly that, already resolved when it was made.
+    const slug = await publishNote({
+      readerId: reader.readerId,
+      userId: reader.userId,
+      kind: source.kind,
+      sourceId: `remix:${source.slug}`.slice(0, 120),
+      articleId: source.articleId,
+      title: source.title,
+      author: await accountName(reader.userId),
+      snapshot: source.snapshot,
+      slug: publicationSlug(),
+      remixOf: source.remix?.slug ?? source.slug,
+      remixAuthor: source.remix?.author ?? source.author,
+    });
+    return Response.json({ ok: true, slug, remixOf: source.remix?.slug ?? source.slug });
   }
 
   const kind = body.kind === "highlight" ? "highlight" : body.kind === "gloss" ? "gloss" : null;
@@ -139,6 +182,9 @@ export async function POST(req: Request) {
     author,
     snapshot,
     slug: publicationSlug(),
+    // Publishing a copy keeps the copy a copy: the credit travels with the words.
+    remixOf: cap(body.remixOf, 40) || null,
+    remixAuthor: cap(body.remixAuthor, 60) || null,
   });
   return Response.json({ ok: true, slug });
 }

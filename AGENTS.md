@@ -278,6 +278,21 @@ the date on it. Private is the default and needs no explaining.
   - The words on the card go through `lib/og-card.ts`, which only ever cuts: a
     claim, one sentence of the answer, the date in English. Nothing is written for
     the note that the note does not say.
+- **A copy credits its source, and keeps crediting it.** "Keep a copy" on a public
+  note POSTs `{ remix: <slug> }`; the *server* copies the words from the
+  publication (`snapshot` never travels from the browser), credits the author into
+  `remix_of`/`remix_author`, and stores it under `sourceId = "remix:<slug>"` so the
+  live-unique index makes a second press find the first copy instead of piling up.
+  - Copying is shelf work, so it needs no account; publishing the copy does, like
+    everything else. A reader's own note is refused with `409 { own: true }`.
+  - Credit is resolved at copy time: a copy of a copy stores the *original*
+    author, so a chain of remixes never credits the middleman.
+  - The original may be taken down; the copy keeps its words and still says whose
+    they were. `/p/<slug>` lists the live copies that name it, drawn on the server.
+  - Publishing a copied note sends `remixOf`/`remixAuthor` from the shelf
+    (`Gloss.from`) and the publish route stores them, so a remix of a remix keeps
+    one name: the person who wrote it. The "keep the page in step" effect never
+    sends these — words change, provenance does not.
 - POST publishes or unpublishes. One fetch per text feeds every note in the
   margin, through `sharedOf`/`setShared` on `ReaderApi`.
 - `/api/publications` and `/api/publications/[slug]` are public. They read the

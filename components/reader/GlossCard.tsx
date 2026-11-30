@@ -6,7 +6,7 @@ import { ArrowUp, Check, ChevronsDownUp, Copy, CornerDownRight, ExternalLink, Ro
 import { actionLabel } from "@/lib/actions";
 import { followUp, openKeyMenu, retry, stopGloss } from "@/lib/ask";
 import { useLang, useStore, type Gloss, type Turn } from "@/lib/store";
-import { t } from "@/lib/strings";
+import { fill, t } from "@/lib/strings";
 import { undash } from "@/lib/article";
 import Link from "next/link";
 import { Answer, keyLine, Sources, unmark } from "./Answer";
@@ -250,6 +250,14 @@ export const AnswerCard = forwardRef<HTMLElement, Props>(function AnswerCard({ g
         <p className="mb-2.5 line-clamp-2 border-l-2 border-[var(--rubric-line)] pl-2.5 font-serif text-[15px] leading-snug text-ink-3">{gloss.anchor.quote}</p>
       )}
       {gloss.question && <p className="mb-1.5 text-[14px] font-medium leading-snug text-ink">{gloss.question}</p>}
+
+      {/* A copied note says whose words it is, right where it is read: credit is
+          part of the note, not a footnote on the public page only. */}
+      {gloss.from && (
+        <p className="mb-2 text-[12px] leading-snug text-ink-4" data-tip={t(lang, "sharedKeptFromTip")}>
+          {fill(t(lang, "sharedKeptFrom"), { name: gloss.from.author })}
+        </p>
+      )}
 
       <div className="gloss-body">
         <TurnBody t={first} />

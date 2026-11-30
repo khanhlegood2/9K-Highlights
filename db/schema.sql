@@ -238,6 +238,13 @@ create table if not exists publications (
   revoked boolean not null default false
 );
 
+-- Where a note was copied from, when it is a remix of someone else's note.
+-- Two columns rather than a foreign key: the source may be taken down later, and
+-- credit has to survive that, so the slug, the name and the link are kept as they
+-- were at the moment of copying.
+alter table publications add column if not exists remix_of text;
+alter table publications add column if not exists remix_author text;
+
 -- One live publication per note, so publishing twice updates rather than piles up.
 create unique index if not exists publications_live_source
   on publications (user_id, kind, source_id) where not revoked;
