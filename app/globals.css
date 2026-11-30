@@ -346,7 +346,8 @@ kbd,
 .reader-grid > .rg-rail,
 .reader-grid > .rg-numgap,
 .reader-grid > .rg-gutter,
-.reader-grid > .rg-margin {
+.reader-grid > .rg-margin,
+.reader-grid > .rg-readers {
   display: none;
 }
 
@@ -362,7 +363,7 @@ kbd,
 
 @media (min-width: 720px) {
   .reader-grid {
-    grid-template-columns: 52px minmax(0, var(--m));
+    grid-template-columns: 52px minmax(0, var(--m)) minmax(0, 0px);
   }
   .reader-grid > .rg-numgap {
     display: block;
@@ -371,7 +372,7 @@ kbd,
 
 @media (min-width: 1080px) {
   .reader-grid {
-    grid-template-columns: 56px minmax(0, var(--m)) 52px 300px;
+    grid-template-columns: 56px minmax(0, var(--m)) 52px 300px minmax(0, 0px);
   }
   .reader-grid > .rg-gutter,
   .reader-grid > .rg-margin {
@@ -381,11 +382,46 @@ kbd,
 
 @media (min-width: 1260px) {
   .reader-grid {
-    grid-template-columns: 28px 76px minmax(0, var(--m)) 64px 340px;
+    grid-template-columns: 28px 76px minmax(0, var(--m)) 64px 340px minmax(0, 0px);
   }
   .reader-grid > .rg-rail {
     display: block;
   }
+}
+
+/* The readers' column, at the far right, past the reader's own margin.
+   It appears only where there is room for a margin and a column of its own
+   beside it: at 1360 the reading column keeps a 36rem measure, and the column
+   is 230px wide, which is what a name, a line and its passage need. Below that
+   the two would be one thing, so the track stays at zero and the marks live in
+   the wash under the words alone. */
+@media (min-width: 1360px) {
+  .reader-grid.has-readers {
+    grid-template-columns: 28px 76px minmax(0, 36rem) 52px 300px 230px;
+    column-gap: 26px;
+  }
+  .reader-grid.has-readers > .rg-readers {
+    display: block;
+  }
+}
+
+@media (min-width: 1500px) {
+  .reader-grid.has-readers {
+    grid-template-columns: 28px 76px minmax(0, 42rem) 52px 300px 230px;
+    column-gap: 30px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .reader-grid.has-readers {
+    grid-template-columns: 28px 76px minmax(0, 42rem) 64px 340px 248px;
+    column-gap: 34px;
+  }
+}
+
+/* Off means gone, not empty: no track, no reserved space. */
+.reader-grid:not(.has-readers) > .rg-readers {
+  display: none !important;
 }
 
 /* ---------- the reading face ---------- */
@@ -650,7 +686,7 @@ kbd,
 .focus-mode .reader-grid {
   grid-template-columns: minmax(0, var(--m));
 }
-.focus-mode .reader-grid > :is(.rg-rail, .rg-numgap, .rg-gutter, .rg-margin) {
+.focus-mode .reader-grid > :is(.rg-rail, .rg-numgap, .rg-gutter, .rg-margin, .rg-readers) {
   display: none;
 }
 /* Important: these elements also carry display utilities, which outrank this layer. */
@@ -1345,10 +1381,161 @@ mark.key .cite {
 }
 
 @media (max-width: 1899px) {
-  .nb-open .rg-margin {
+  .nb-open .rg-margin,
+  .nb-open .rg-readers {
     opacity: 0;
     pointer-events: none;
   }
+}
+
+/* The readers' column: a rail of quiet cards level with the lines other readers
+   marked. Deliberately not the margin's voice — no left rule in the reader's
+   colour, no card, a name at the top — because a glance should tell whose note
+   this is before a word of it is read. */
+.rg-readers {
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.pr-col {
+  position: relative;
+  height: 100%;
+}
+
+.pr-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  gap: 10px;
+  padding: 2px 0 2px 0;
+  transition: transform 0.42s var(--ease-out);
+  will-change: transform;
+}
+
+/* The tick: a short rule level with the top of the passage, the same height as
+   the column's own hairlines, so the eye can follow it across the gutter. */
+.pr-tick {
+  flex: none;
+  width: 2px;
+  align-self: flex-start;
+  height: 13px;
+  margin-top: 4px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ink-4) 70%, transparent);
+}
+
+.pr-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pr-who {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-line {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.38;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pr-quote {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pr-other {
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-style: italic;
+  color: var(--ink-4);
+}
+
+/* What the column is, once, at its head: a reader should know whose marks these
+   are without having to guess from the ink. */
+.pr-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-left: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  border-left: 1px solid var(--rule);
+}
+
+.pr-head-n {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Nothing yet: said once, quietly, where the column would be. */
+.pr-empty {
+  margin-top: calc(var(--read-size) * 3);
+  padding: 2px 0 0 12px;
+  border-left: 1px solid var(--rule);
+}
+
+.pr-empty-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+.pr-empty-note {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-4);
+}
+
+/* Under the words: a wash, never a mark, so the reader's own colour keeps the
+   page. Drawn as ranges so a highlight that runs over a line break is one wash
+   with two rectangles, not two highlights. */
+.pr-under {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pr-wash {
+  position: absolute;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink-4) 11%, transparent);
+}
+
+/* On night grounds the same wash has to go lighter, not darker. */
+[data-theme="night"] .pr-wash {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
 }
 
 .nb-clamp {

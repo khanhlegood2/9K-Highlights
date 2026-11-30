@@ -53,6 +53,12 @@ export type Settings = {
   rail: boolean;
   /** Read aloud. Off by default: when on, a listen button joins the reader's top bar. */
   listen: boolean;
+  /**
+   * Other readers' highlights, in a column of their own beside the margin and
+   * underlined faintly on the page. On by default: a public note is meant to be
+   * found. Never on for a reader who turns it off.
+   */
+  shareMarks: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -72,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   numbers: false,
   rail: true,
   listen: false,
+  shareMarks: true,
 };
 
 /**
