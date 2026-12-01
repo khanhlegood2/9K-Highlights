@@ -63,13 +63,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ReadPage({ params }: Props) {
   const { id } = await params;
-  // Three texts ship with the app; everything else here is a chapter of scripture.
+  // Three texts ship with the app; everything else here is a chapter of scripture
+  // or a text of the reader's own.
   const sample = sampleById(id);
   if (sample) return <Reader id={id} initial={sample} />;
   const at = parseChapterId(id);
   const t = await toc();
   const book = at && t ? bookByUsfm(t, at.usfm) : null;
-  if (!at || !book || !t || at.chapter < 1 || at.chapter > book.chapters.length) notFound();
+
+  // Not a chapter: an imported PDF, a pasted page, a text picked up on another
+  // device. Only the reader can say which — it lives in their browser or their
+  // account — so the server ships the shell and the reader looks it up. That is
+  // what this route did before the canon was added, and 404ing here hid every
+  // imported text behind "Nothing written here".
+  if (!at || !book || !t || at.chapter < 1 || at.chapter > book.chapters.length) {
+    // A chapter of a book that exists, whose text did not get generated, is a
+    // broken build and not a reader's text: that one is still a 404.
+    if (at && t && bookByUsfm(t, at.usfm)) notFound();
+    return <Reader id={id} initial={null} />;
+  }
 
   let text: ChapterText | null = null;
   try {

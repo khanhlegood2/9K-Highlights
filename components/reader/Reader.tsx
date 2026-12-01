@@ -27,6 +27,7 @@ import { ReaderContext, useMedia, useReader, type ReaderApi } from "./context";
 import { AnswerCard } from "./GlossCard";
 import { Lens, type OpenHighlight } from "./Lens";
 import { ListenBar } from "./Listen";
+import { useAuth } from "@clerk/nextjs";
 import { SignInNudge } from "@/components/account/SignInNudge";
 import { Margin } from "./Margin";
 import { Notebook } from "./Notebook";
@@ -50,6 +51,12 @@ export function Reader({
 }) {
   const [article, setArticle] = useState<Article | null>(initial);
   const [missing, setMissing] = useState(false);
+  // The account is only known once Clerk has loaded. A text fetched as a guest
+  // because the scan ran a moment too early is tried once more when the account
+  // arrives, or it would be missing on a device that holds it in its account.
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  const accountKnown = authLoaded && Boolean(isSignedIn);
+  const accountTried = useRef(false);
   const hydrate = useStore((s) => s.hydrate);
   // A text renamed on the shelf keeps its new name here too.
   const renamed = useStore((s) => s.library.find((x) => x.id === id)?.title);
@@ -65,6 +72,20 @@ export function Reader({
         .then((a) => (a ? setArticle(a) : setMissing(true)));
     }
   }, [hydrate, id, initial]);
+
+  useEffect(() => {
+    // Only after a failed first look, and only once: this is the second look with
+    // the account in hand, not a retry loop.
+    if (!accountKnown || !missing || accountTried.current) return;
+    accountTried.current = true;
+    void loadDoc(id)
+      .then((a) => a ?? fetchText(id))
+      .then((a) => {
+        if (!a) return;
+        setMissing(false);
+        setArticle(a);
+      });
+  }, [accountKnown, missing, id]);
 
   // The same chapter in another translation arrives as a new `initial` with the same
   // id, and every block id is the verse, so the marks stay put while the words change.
