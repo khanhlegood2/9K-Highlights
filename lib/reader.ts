@@ -22,12 +22,30 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export const isReaderId = (v: string) => UUID.test(v);
 
 /**
+ * The account behind this request, or none.
+ *
+ * Clerk is optional — proxy.ts skips it entirely when it has no secret key — and
+ * auth() throws rather than returning null when its middleware did not run. A
+ * deployment without Clerk, a preview, a request the middleware passed over: all
+ * of those mean "no account", not "this request failed". Treating them as
+ * failures turned a text held by the browser that asked for it into a 500.
+ */
+async function account(): Promise<string | null> {
+  try {
+    const { userId } = await auth();
+    return userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The reader behind this request, or null when it brought neither a UUID nor an
  * account. A device that has not made its UUID yet is not "everyone": it gets
  * nothing rather than somebody else's rows.
  */
 export async function readerFrom(req: Request): Promise<Reader | null> {
-  const { userId } = await auth();
+  const userId = await account();
   const raw = req.headers.get(READER_HEADER)?.trim() ?? "";
   const readerId = isReaderId(raw) ? raw : userId ?? "";
   if (!readerId) return null;
