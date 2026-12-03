@@ -43,5 +43,16 @@ if (scripture.status !== 0) {
   process.exit(scripture.status ?? 1);
 }
 
+// The cross-references are generated too: 331 KB built from one pinned commit,
+// and they are read against the toc the scripture build just wrote (a citation
+// to a chapter this Bible does not have is dropped there). So this runs after
+// scripture and before Next. A failure leaves the reader without links between
+// chapters, which is a smaller fault than a deploy with none — it does not stop
+// the build, but it says so loudly.
+const xref = spawnSync("node", ["scripts/build-xref.mjs"], { stdio: "inherit" });
+if (xref.status !== 0) {
+  console.error("[build] Cross-reference generation failed: chapters will open without links between them.");
+}
+
 const build = spawnSync("npm", ["run", "build"], { stdio: "inherit" });
 process.exit(build.status ?? 1);
