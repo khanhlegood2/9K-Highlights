@@ -10,6 +10,7 @@
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "themes": "node scripts/build-themes.mjs",
     "vercel:build": "node scripts/vercel-build.mjs",
+    "xref": "node scripts/build-xref.mjs",
     "scripture": "node scripts/build-scripture.mjs"
   },
   "dependencies": {
