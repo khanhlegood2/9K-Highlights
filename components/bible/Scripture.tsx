@@ -41,7 +41,7 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
   const nt = shown.filter(isNewTestament);
 
   return (
-    <main className="mx-auto w-full max-w-[1080px] px-5 pb-24 pt-[calc(var(--topbar-h)+28px)] sm:px-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1080px] px-5 pb-24 pt-[calc(var(--topbar-h)+28px)] sm:px-8">
       <header className="mb-10">
         <p className="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink-3">
           <span aria-hidden className="size-1.5 rounded-full bg-[var(--rubric)]" />
@@ -118,6 +118,7 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
               const here = last?.usfm === book.usfm && last.chapter === n;
               return (
                 <Link
+                  prefetch={false}
                   key={n}
                   href={`/read/${chapterId(book.usfm, n)}`}
                   title={`${verses} ${lang === "vi" ? "câu" : "verses"}`}

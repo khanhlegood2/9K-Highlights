@@ -1,5 +1,6 @@
 "use client";
 
+import { afterPaint } from "./schedule";
 import type { KeyWhy } from "./key-need";
 import { create } from "zustand";
 import type { Action } from "./actions";
@@ -283,7 +284,7 @@ export const useStore = create<State>((set, get) => ({
         void storeSettings(next);
       }
     });
-    void migrateDocs();
+    afterPaint(() => { void migrateDocs(); }, 2000);
   },
 
   setSettings: (s) => {

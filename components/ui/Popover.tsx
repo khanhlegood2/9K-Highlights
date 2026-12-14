@@ -80,7 +80,7 @@ export function Popover({
         <div
           role="dialog"
           aria-label={label}
-          className={`pop absolute z-[60] p-4 ${side === "above" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+8px)]"} ${align === "right" ? "right-0" : "left-0"}`}
+          className={`popover-panel pop absolute z-[60] p-4 ${side === "above" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+8px)]"} ${align === "right" ? "right-0" : "left-0"}`}
           style={{ width, ["--origin" as string]: `${side === "above" ? "bottom" : "top"} ${align === "right" ? "right" : "left"}` }}
         >
           {children(() => setOpen(false))}

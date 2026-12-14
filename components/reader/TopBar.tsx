@@ -96,7 +96,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
     >
       {/* On a phone the bar's pieces are tight: the lockup gives up its air, and the
           tools' gap tightens, before anything is allowed past the right edge. */}
-      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
+      <div className="reader-toolbar mx-auto flex h-full max-w-[1440px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Lockup />
 
         {/* Always a spacer; the running title shows in it once the bar is wide enough. */}

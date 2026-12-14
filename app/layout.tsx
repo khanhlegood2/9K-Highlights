@@ -16,9 +16,9 @@ import {
 } from "next/font/google";
 import { BOOT_SCRIPT } from "@/lib/settings";
 import "./globals.css";
-import { Tooltips } from "@/components/ui/Tooltips";
+import "./mobile.css";
+import { ClientRuntime } from "@/components/ui/ClientRuntime";
 import { ClerkProvider } from "@clerk/nextjs";
-import { SyncAgent } from "@/components/account/SyncAgent";
 import { SettingsEffect } from "@/components/ui/SettingsEffect";
 import { OG_IMAGE, SITE_URL } from "@/lib/brand";
 
@@ -134,12 +134,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>
+        <a href="#main-content" className="skip-link">Skip to content / Đến nội dung</a>
         <ClerkProvider appearance={CLERK_APPEARANCE}>
           {children}
-          <SyncAgent />
+          <ClientRuntime />
           <SettingsEffect />
         </ClerkProvider>
-        <Tooltips />
         {/* Plausible: cookieless page views, from the production site only, so previews and local runs never count. */}
         {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
           <Script defer data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} src="https://plausible.io/js/script.js" strategy="afterInteractive" />

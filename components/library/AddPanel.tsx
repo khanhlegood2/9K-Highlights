@@ -79,23 +79,7 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
  * do it for you. On hover the marks fan out to the right from Grok, which
  * holds its place, and the plus turns.
  */
-export function AddButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
-  const lang = useLang();
-  return (
-    <button type="button" onClick={onClick} className={`lib-add${compact ? " is-compact" : ""}`}>
-      <MarkStack size={compact ? 22 : 26} />
-      <span className="min-w-0 text-left">
-        <span className="lib-add-title">{t(lang, "addArticles")}</span>
-        {!compact && <span className="lib-add-sub">{t(lang, "addArticlesSub")}</span>}
-      </span>
-      {!compact && (
-        <span className="lib-add-plus" aria-hidden>
-          <Plus size={15} strokeWidth={2.2} />
-        </span>
-      )}
-    </button>
-  );
-}
+export { AddButton } from "./AddButton";
 
 /* ---------- classics ---------- */
 

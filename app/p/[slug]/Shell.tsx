@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   fmtWhen,
   SharedComments,
-  SharedCredit,
   SharedNoteActions,
   SharedNoteBody,
-  type SharedComment,
   type SharedNote,
 } from "@/components/shared/SharedNote";
 import { useLang } from "@/lib/store";
@@ -23,13 +21,10 @@ import { fill, t } from "@/lib/strings";
  */
 export function Shell({
   note,
-  comments,
-  copies,
+  credit,
 }: {
   note: SharedNote;
-  comments: SharedComment[];
-  /** Live notes that say they were copied from this one; drawn by the server. */
-  copies: { slug: string; author: string; said: string }[];
+  credit: ReactNode;
 }) {
   const lang = useLang();
   const [gone, setGone] = useState(false);
@@ -43,7 +38,7 @@ export function Shell({
         {" · "}
         {fmtWhen(note.createdAt, lang)}
       </p>
-      <SharedCredit remix={note.remix} copies={copies} />
+      {credit}
 
       <div className="mt-6">
         {gone ? (
@@ -54,7 +49,7 @@ export function Shell({
             <div className="mt-5">
               <SharedNoteActions note={note} onGone={() => setGone(true)} />
             </div>
-            <SharedComments slug={note.slug} initialCount={comments.length} />
+            <SharedComments slug={note.slug} />
           </>
         )}
       </div>

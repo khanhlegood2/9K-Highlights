@@ -22,11 +22,12 @@ export function TopBar({ here, onLibrary, dock = false }: { here?: "library" | "
   // commonest case here — had a Vietnamese page under an English menu.
   const lang = useLang();
   return (
-    <header className="relative z-20 mx-auto flex h-[var(--topbar-h)] w-full max-w-[1400px] shrink-0 items-center justify-between px-5 max-[380px]:px-4 sm:px-8">
+    <header className="site-header relative z-20 mx-auto flex h-[var(--topbar-h)] w-full max-w-[1400px] shrink-0 items-center justify-between px-5 max-[380px]:px-4 sm:px-8">
       <Lockup />
       <nav aria-label="Main" className="flex items-center gap-1 max-[380px]:gap-0">
         <Link
           href="/library"
+          aria-label={t(lang, "headerLibrary")}
           aria-current={here === "library" ? "page" : undefined}
           onClick={(e) => {
             if (!onLibrary) return;
@@ -40,6 +41,7 @@ export function TopBar({ here, onLibrary, dock = false }: { here?: "library" | "
         </Link>
         <Link
           href="/bible"
+          aria-label={t(lang, "headerScripture")}
           aria-current={here === "bible" ? "page" : undefined}
           className="mr-1 inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium text-ink-2 transition-colors hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:text-ink max-sm:w-9 max-sm:justify-center max-sm:px-0"
         >

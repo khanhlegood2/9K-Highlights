@@ -25,7 +25,7 @@ export function Account({ compact = false }: { compact?: boolean }) {
             data-tip={compact ? "Sign in" : tip}
             data-tip-hint={kept ? `Sign in to keep ${kept === 1 ? "it" : `all ${kept}`} on every device` : compact ? tip : undefined}
           >
-            {compact ? <UserRound size={15} strokeWidth={1.9} /> : "Sign in"}
+            {compact ? <UserRound size={15} strokeWidth={1.9} /> : <><UserRound className="sm:hidden" size={17} strokeWidth={1.9} /><span className="max-sm:hidden">Sign in</span></>}
           </button>
         </SignInButton>
       </Show>

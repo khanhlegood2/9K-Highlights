@@ -1,0 +1,81 @@
+/* Project mobile-first finish. Existing themes own the palette and typography. */
+:root {
+  --touch-target: 44px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
+
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.skip-link:focus-visible { transform: none; }
+
+.page-pending { min-height: 100dvh; }
+.pending-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 16px 20px; }
+.pending-nav a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+.pending-body { max-width: 48rem; margin: 32px auto; padding: 0 20px; }
+.pending-lines { display: grid; gap: 18px; margin-top: 24px; }
+.pending-lines > div { height: 16px; border-radius: 6px; }
+.pending-lines .pending-title { height: 48px; width: 76%; margin-bottom: 24px; }
+.scripture-pending { width: 100%; min-height: 124px; margin-block: 24px; }
+
+@media (pointer: coarse) and (max-width: 767px) {
+  :root { --topbar-h: 96px; }
+
+  /* Two intentional rows beat a row of tiny hit areas at 320px. This also leaves
+     a stable height while the account button initializes. */
+  .site-header { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding-block: 6px; }
+  .site-header > div:first-child { height: 32px; }
+  .site-header nav { width: 100%; justify-content: space-between; gap: 0; }
+  .site-header nav > span { margin-right: 0; }
+  .reader-toolbar { flex-wrap: wrap; align-content: center; gap: 0; }
+  .reader-toolbar > div:first-child { flex-basis: 100%; height: 32px; }
+  .reader-toolbar > div:nth-child(2) { display: none; }
+  .reader-toolbar nav { width: 100%; justify-content: space-between; }
+
+  /* Standalone controls only. Inline prose links keep their natural line box. */
+  button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  nav a, .sql-go, .lib-chips a, .chapter-bar a {
+    min-height: var(--touch-target);
+  }
+  nav button, nav a, .chapter-bar a, .chapter-bar button { min-width: var(--touch-target); }
+  .sign-in, .sign-in.is-compact { min-width: var(--touch-target); width: var(--touch-target); height: var(--touch-target); padding: 0; justify-content: center; }
+  .popover-panel {
+    position: fixed;
+    inset-inline: 12px;
+    top: calc(var(--topbar-h) + 8px);
+    bottom: auto;
+    width: auto !important;
+    max-height: calc(100dvh - var(--topbar-h) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .popover-panel button { min-width: var(--touch-target); }
+  .popover-panel .settings-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .popover-panel .settings-row > div { flex-wrap: wrap; }
+  .popover-panel .own-theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .edition-switch button { padding-inline: 6px; font-size: 12px; }
+  .lib-sort { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .lib-sort button { flex-shrink: 0; }
+  .lib-chips { scroll-padding-inline: 16px; }
+  .lib-chips button { flex-shrink: 0; }
+  .composer { bottom: calc(12px + var(--safe-bottom)); }
+  .sheet { padding-bottom: var(--safe-bottom); }
+  .prose-read { overflow-wrap: break-word; }
+  .prose-read table { max-width: 100%; }
+  .pending-body { margin-top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none !important; }
+  .landing, .library { transition: none !important; }
+}

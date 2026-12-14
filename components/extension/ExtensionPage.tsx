@@ -69,7 +69,7 @@ export function ExtensionPage() {
   return (
     <div className="relative z-[1] flex min-h-dvh flex-col">
       <TopBar dock={false} />
-      <main className="ext-main">
+      <main id="main-content" tabIndex={-1} className="ext-main">
         <section className="ext-copyside">
           <h1 className="ext-title">{ready ? "Gloss is installed and ready" : "Explain any article right on the page"}</h1>
           <p className="ext-lede">

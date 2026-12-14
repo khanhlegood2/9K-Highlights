@@ -19,10 +19,15 @@ import { tagName, topicName } from "@/lib/library-words";
 import type { Lang } from "@/lib/lang";
 import { useLang, useStore } from "@/lib/store";
 import { watchShelf } from "@/lib/sync";
-import { AddButton, AddPanel, type AddTab } from "./AddPanel";
-import { Arrivals, type Wave } from "./Arrivals";
+import dynamic from "next/dynamic";
+import { AddButton } from "./AddButton";
+import type { AddTab } from "./AddPanel";
+const AddPanel = dynamic(() => import("./AddPanel").then((m) => m.AddPanel));
+import type { Wave } from "./Arrivals";
+const Arrivals = dynamic(() => import("./Arrivals").then((m) => m.Arrivals));
 import { Glyph } from "./Book";
-import { BookOpen, type Origin } from "./BookOpen";
+import type { Origin } from "./BookOpen";
+const BookOpen = dynamic(() => import("./BookOpen").then((m) => m.BookOpen));
 import { Shelf } from "./Shelf";
 import { Starter } from "./Starter";
 import { TopicGrid, TopicPage } from "./Topics";
@@ -356,7 +361,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
         <TopBar here="library" onLibrary={() => go({ view: topic ? "topics" : view })} />
       </div>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-32 sm:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1180px] px-4 pb-32 sm:px-8">
         {!T && (
           <section className="lib-hero">
             <div className="lib-hero-row">

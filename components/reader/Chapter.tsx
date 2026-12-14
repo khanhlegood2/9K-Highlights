@@ -37,7 +37,7 @@ export function Chapter({
   const file = chapterPath(book.code, chapter);
   // A cold start arrives with the file already in hand; stepping to another chapter
   // fetches that one, and the page keeps showing the old text until it lands.
-  const { text: fetched } = useChapter<ChapterText>(file);
+  const { text: fetched } = useChapter<ChapterText>(file, text);
   const body = fetched ?? text;
 
   // Remembered for the canon page: "Continue · Giăng 3".
@@ -85,7 +85,7 @@ function ChapterBar({
   const next =
     chapter < book.chapters.length ? { usfm: book.usfm, n: chapter + 1 } : book.num < toc.books.length ? { usfm: toc.books[book.num].usfm, n: 1 } : null;
   return (
-    <div className="focus-hide mb-8 flex flex-wrap items-center gap-x-3 gap-y-3">
+    <div className="chapter-bar focus-hide mb-8 flex flex-wrap items-center gap-x-3 gap-y-3">
       <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3">
         <Flame size={13} className="text-[var(--rubric)]" aria-hidden />
         {lang === "vi" ? "Kinh Thánh" : "Scripture"}
@@ -116,7 +116,7 @@ function ChapterBar({
         aria-label={lang === "vi" ? "Bản dịch" : "Translation"}
         // Three editions in one row on a phone: the row never wraps, and the
         // longest label gives up its width rather than turning into two lines.
-        className="flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded-full border border-rule p-0.5 sm:w-auto"
+        className="edition-switch flex w-full min-w-0 items-center gap-0.5 overflow-hidden rounded-full border border-rule p-0.5 sm:w-auto"
       >
         {(Object.keys(TONGUE_LABEL) as Tongue[]).map((k) => (
           <button
@@ -124,7 +124,7 @@ function ChapterBar({
             type="button"
             aria-pressed={tongue === k}
             onClick={() => setTongue(k)}
-            className={`flex-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors sm:flex-none sm:px-3 ${
+            className={`min-w-0 flex-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors sm:flex-none sm:px-3 ${
               tongue === k ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"
             }`}
           >

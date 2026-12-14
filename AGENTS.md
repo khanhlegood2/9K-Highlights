@@ -22,9 +22,10 @@ reach `api.neon.tech` (this sandbox cannot).
   good deployment serving.
 - `DATABASE_URL` unset → the migration is skipped and the app still builds;
   everything except account sync works signed out.
-- `ClerkProvider` wraps every page and every API route calls `auth()`, so
-  `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` are required for
-  the app to render at all.
+- Public content must remain usable without waiting for server auth. Account
+  features require a correctly configured Clerk instance
+  (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY`); do not make those
+  credentials a prerequisite for rendering the public home or Scripture.
 - Answers run on OpenRouter's free models (`OPENROUTER_API_KEY`), with a
   fallback chain in `lib/ai.ts` so a retired or rate-limited slug does not fail
   the question. `TOGETHER_API_KEY` is optional and only adds covers, read-aloud
@@ -367,3 +368,19 @@ and a setting pulled from another device lands on the page already open.
 The library speaks Vietnamese too: its words are in `lib/strings.ts`, and topic and
 tag names go through `lib/library-words.ts` (`lib/library.ts` stays untranslated
 data, because the server-side classifier reads it).
+
+
+## Progressive loading and mobile/design quality
+
+Use the repository Skills when changing route loading or UI:
+
+- `.agents/skills/progressive-loading/SKILL.md`
+- `.agents/skills/mobile-first/SKILL.md`
+- `.agents/skills/design-audit/SKILL.md`
+
+Architecture and honest benchmark limitations: `docs/PROGRESSIVE_LOADING.md`.
+Design rubric, provisional score and remaining warnings: `docs/DESIGN_AUDIT.md`.
+Run `npm run test:progressive` and `npm run audit:mobile` against a production
+server (Playwright Chromium required). Phones 320/360/390 come before 768/1440.
+Never confuse a passing technical guard with a full visual/accessibility score.
+Never globally cache private/account data or revoked public notes for speed.

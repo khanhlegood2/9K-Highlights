@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { KeyRound } from "lucide-react";
 import { LOW_FREE, readApiKey, validateKey } from "@/lib/ask";
+import { afterPaint } from "@/lib/schedule";
+import { invalidateKeyStatus, loadKeyStatus } from "@/lib/key-status";
 import { BRAND } from "@/lib/brand";
 import { Popover, barBtn } from "./Popover";
 
@@ -50,35 +52,36 @@ export function KeyMenu({ side, triggerClass = barBtn }: { side?: "below" | "abo
   const [house, setHouse] = useState<boolean | null>(null);
   const [free, setFree] = useState<Free | null>(null);
 
+  const { userId } = useAuth();
+  const account = userId ?? "guest";
+  // Every consumer shares the request, but not its component lifetime.
+  const live = useRef(true);
+  const activeAccount = useRef(account);
+  activeAccount.current = account;
   const refresh = useCallback(() => {
-    fetch("/api/key")
-      .then((r) => r.json())
-      .then((j: { house?: boolean; free?: Free | null }) => {
-        setHouse(Boolean(j.house));
-        setFree(j.free ?? null);
-      })
-      .catch(() => setHouse(false));
-  }, []);
-
-  // Asked again when the reader signs in or out, since a signed-in reader gets more free reading.
-  const { isSignedIn } = useAuth();
-  const seen = useRef(isSignedIn);
-  useEffect(() => {
-    if (isSignedIn === undefined) return;
-    if (seen.current !== undefined && seen.current !== isSignedIn) refresh();
-    seen.current = isSignedIn;
-  }, [isSignedIn, refresh]);
+    void loadKeyStatus(account).then((j) => {
+      if (!live.current || activeAccount.current !== account || !j) return;
+      setHouse(j.house);
+      setFree(j.free);
+    });
+  }, [account]);
 
   useEffect(() => {
     try {
       setKey(readApiKey());
     } catch {}
-    refresh();
+    live.current = true;
+    setHouse(null);
+    setFree(null);
+    const cancel = afterPaint(refresh);
     // Every answer on the shared key reports what is left.
-    const onFree = (e: Event) => setFree((f) => (f ? { ...f, left: (e as CustomEvent<number>).detail } : f));
+    const onFree = (e: Event) => {
+      invalidateKeyStatus(account);
+      setFree((f) => (f ? { ...f, left: (e as CustomEvent<number>).detail } : f));
+    };
     window.addEventListener("gloss:free", onFree);
-    return () => window.removeEventListener("gloss:free", onFree);
-  }, [refresh]);
+    return () => { live.current = false; cancel(); window.removeEventListener("gloss:free", onFree); };
+  }, [refresh, account]);
 
   const state: KeyState = key ? "own" : house === false || free?.left === 0 ? "out" : free && free.left <= LOW_FREE ? "low" : "free";
   const left = key ? null : house === false ? 0 : free ? free.left : null;
