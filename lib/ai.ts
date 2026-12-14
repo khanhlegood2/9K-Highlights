@@ -23,6 +23,20 @@ export { MODELS, DEFAULT_MODEL, isModelKey, costFor, modelOf } from "./models";
 export type { ModelKey, Provider, StreamEvent, Usage } from "./models";
 
 export const APP_UA = "Game9K/0.1";
+export const RESTING = "Free answers are resting right now. Add your own API key to keep going.";
+
+/** A shared credential was refused before inference; never log the credential. */
+export function sharedKeyDown(status: number, provider: Provider = "together"): boolean {
+  if (![401, 402, 403].includes(status)) return false;
+  console.error(`${provider} turned away the shared key (${status}).`);
+  return true;
+}
+
+type Refusal = { text: string; refused: true; busy?: boolean; code?: "need_key"; reason?: "everyone" };
+function refusal(status: number, body: string, provider: Provider, shared: boolean): Refusal {
+  if (shared && sharedKeyDown(status, provider)) return { text: RESTING, refused: true, code: "need_key", reason: "everyone" };
+  return { text: errorMessage(status, body, provider), refused: true, ...(status === 429 || status === 503 ? { busy: true } : {}) };
+}
 
 export const PROVIDERS: Record<Provider, { url: string; url_models: string; env: string; label: string }> = {
   openrouter: {
@@ -184,12 +198,12 @@ export async function* streamChat(req: {
       });
     } catch (e) {
       if (req.signal?.aborted) return;
-      lastError = { type: "error", text: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}` };
+      lastError = { type: "error", text: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}`, refused: true };
       continue;
     }
 
     if (!res.ok || !res.body) {
-      lastError = { type: "error", text: errorMessage(res.status, await res.text().catch(() => ""), provider) };
+      lastError = { type: "error", ...refusal(res.status, await res.text().catch(() => ""), provider, !own) };
       if (retriable(res.status) && key !== plan[plan.length - 1]) continue;
       yield lastError;
       return;
@@ -365,7 +379,7 @@ export async function completeJSON<T>(req: {
   signal?: AbortSignal;
   /** Let the model reason before it answers, for checking a text against itself. Its thinking spends from maxTokens. */
   thinking?: boolean;
-}): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string }> {
+}): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string; refused?: boolean; busy?: boolean; code?: "need_key" }> {
   const model: ModelEntry = MODELS[req.model];
   const own = req.apiKey?.trim();
   const house = houseKey();
@@ -397,10 +411,13 @@ export async function completeJSON<T>(req: {
       }),
     });
   } catch (e) {
-    return { ok: false, error: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}` };
+    return { ok: false, error: `Could not reach ${PROVIDERS[provider].label}: ${String(e)}`, refused: !req.signal?.aborted };
   }
   const body = await res.text();
-  if (!res.ok) return { ok: false, error: errorMessage(res.status, body, provider) };
+  if (!res.ok) {
+    const { text, ...flags } = refusal(res.status, body, provider, !own);
+    return { ok: false, error: text, ...flags };
+  }
 
   try {
     const j = JSON.parse(body) as {

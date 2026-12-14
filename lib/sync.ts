@@ -168,6 +168,7 @@ export function startSync(userId: string) {
       const changes: Partial<Record<Collection, OutRow[]>> = {};
       for (const r of batch) (changes[r.c] ??= []).push(r.row);
       const res = await readerFetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ changes }) });
+      if (await noAccounts(res)) stopped = true;
       if (!res.ok) throw new Error(`push ${res.status}`);
       for (const r of batch) {
         if (r.key === null) delete base.seen[r.c][r.row.id];
@@ -193,6 +194,7 @@ export function startSync(userId: string) {
     // a 500 with an HTML body, say — must stop here rather than be read as "the
     // reader has no books". Nothing is applied, and the shelf that is on screen
     // stays on screen until the server can answer.
+    if (await noAccounts(res)) stopped = true;
     if (!res.ok) throw new Error(`pull ${res.status}`);
     const body = await readJson<{ now: string; changes: RemoteChanges }>(res);
     if (!body.changes || typeof body.changes !== "object") throw new Error(body.error ?? "pull had no changes");
@@ -286,5 +288,15 @@ export async function fetchText(id: string): Promise<Article | null> {
     return doc;
   } catch {
     return null;
+  }
+}
+
+/** The server has no database (a local run), so there is nothing to sync with: not a passing outage, which also answers 503. */
+async function noAccounts(res: Response): Promise<boolean> {
+  if (res.status !== 503) return false;
+  try {
+    return ((await res.clone().json()) as { code?: string }).code === "no_db";
+  } catch {
+    return false;
   }
 }

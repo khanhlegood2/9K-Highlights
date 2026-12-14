@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Link2, Loader2, Library as LibraryIcon, Plus } from "lucide-react";
-import { CLASSICS, classicCover } from "@/lib/classics";
+import { CLASSICS, classicThumb } from "@/lib/classics";
 import { fill, t } from "@/lib/strings";
 import { useLang } from "@/lib/store";
 import { useClassics } from "./classics-progress";
@@ -48,7 +48,7 @@ export function Starter({ count, signedIn, onAdd }: { count: number; signedIn: b
         <div className="starter-fan" aria-hidden>
           {CLASSICS.slice(0, 5).map((c, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={c.key} src={classicCover(c)} alt="" style={{ ["--i" as string]: i }} />
+            <img key={c.key} src={classicThumb(c)} alt="" style={{ ["--i" as string]: i }} />
           ))}
         </div>
         <div className="min-w-0">

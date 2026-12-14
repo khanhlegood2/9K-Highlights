@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 import { tidyTitle } from "@/lib/article";
-import { SAMPLES } from "@/lib/samples";
+import { SAMPLE_META as SAMPLES } from "@/lib/sample-meta";
 import { useLang, useStore } from "@/lib/store";
 import { todaysReview } from "@/lib/review";
 import { DailyHighlight } from "./DailyHighlight";

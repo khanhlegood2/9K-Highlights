@@ -17,3 +17,7 @@ public/xref.json
 
 # Ad-hoc jsdom harnesses for the UI, not part of the app.
 .arena
+
+# Browser extension build output.
+extension/dist
+extension/dist-local

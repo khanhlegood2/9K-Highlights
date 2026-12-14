@@ -29,7 +29,7 @@ async function scripture() {
 }
 
 export default async function Home() {
-  const [{ userId }, word, asked] = await Promise.all([auth(), scripture(), headers()]);
+  const [{ userId }, word, asked] = await Promise.all([auth().catch(() => ({ userId: null })), scripture(), headers()]);
   // This app is read in Vietnamese first, so the verse and its label arrive in the
   // language the browser asked for rather than in English and then swapping.
   const defaultLang: "vi" | "en" = (asked.get("accept-language") ?? "").trim().toLowerCase().startsWith("vi") ? "vi" : "en";

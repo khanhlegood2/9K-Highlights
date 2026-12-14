@@ -1,7 +1,7 @@
 import { buildMessages, isLengthKey, webBlock, type DocPayload, type ThreadPayload } from "@/lib/prompts";
 import { DEFAULT_MODEL, hasHouseKey, isModelKey, streamChat, type ChatMessage, type StreamEvent } from "@/lib/ai";
 import { ACTIONS } from "@/lib/actions";
-import { chargeFree, checkFree, estimateUsd, NEED_KEY_EN, NEED_KEY_VI, needKey } from "@/lib/quota";
+import { holdFree, chargeFree, checkFree, estimateUsd, NEED_KEY_EN, NEED_KEY_VI, needKey } from "@/lib/quota";
 import { MODELS, type Usage } from "@/lib/models";
 import { allow, clientId } from "@/lib/ratelimit";
 import { searchEnabled, searchQuery, WEB_TOOL, webSearch } from "@/lib/search";
@@ -84,10 +84,14 @@ async function answer(req: Request) {
   const encoder = new TextEncoder();
   const send = (e: StreamEvent) => encoder.encode(`data: ${JSON.stringify(e)}\n\n`);
 
+  const release = free ? holdFree(free.subject) : () => {};
+  if (!release) return needKey({ ...free!, ok: false, reason: "burst" });
   const stream = new ReadableStream({
     async start(controller) {
       let web: string | undefined;
       let searchUsd = 0;
+      // Together turned the request away before reading anything: nothing to charge.
+      let refused = false;
       // A search and two model calls make one answer, so their usage is added up into one receipt.
       let usage: Usage | null = null;
       const add = (u: Usage) =>
@@ -109,7 +113,10 @@ async function answer(req: Request) {
         for await (const ev of streamChat({ messages, model, apiKey, maxTokens, signal: req.signal, ...(tools !== "none" ? { tools: [WEB_TOOL], toolChoice: tools === "offer" ? "auto" : "none" } : {}) })) {
           if (ev.type === "tool") call = ev;
           else if (ev.type === "usage") add(ev.usage);
-          else if (ev.type !== "done") controller.enqueue(send(ev));
+          else if (ev.type !== "done") {
+            if (ev.type === "error") refused ||= Boolean(ev.refused);
+            controller.enqueue(send(ev));
+          }
         }
         return call;
       };
@@ -144,8 +151,15 @@ async function answer(req: Request) {
         if (!req.signal.aborted)
           controller.enqueue(send({ type: "error", text: lang === "vi" ? `Luồng bị lỗi: ${String(e)}` : `Stream failed: ${String(e)}` }));
       } finally {
-        controller.close();
-        if (free) await chargeFree(free.subject, ((usage as Usage | null)?.costUsd ?? estimateUsd(docChars, MODELS[model].inPerM)) + searchUsd);
+        // Charged before closing: when the reader has gone, closing throws and nothing after it runs.
+        try {
+          if (free) await chargeFree(free.subject, ((usage as Usage | null)?.costUsd ?? (refused ? 0 : estimateUsd(docChars, MODELS[model].inPerM))) + searchUsd);
+        } finally {
+          release();
+          try {
+            controller.close();
+          } catch {}
+        }
       }
     },
   });

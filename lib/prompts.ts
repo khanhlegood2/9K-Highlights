@@ -18,6 +18,8 @@ export type ThreadPayload = {
   to?: number;
   at?: number;
   question?: string;
+  /** The selection was made on Gloss's simpler rewrite of the text, not the author's words. */
+  view?: "plain" | "five";
 };
 
 /**
@@ -96,9 +98,12 @@ export function firstTurn(t: ThreadPayload, lang: Lang = "en"): string {
   const vi = lang === "vi";
   if (t.quote) {
     const loc = where(t);
+    const version = !t.view ? "" : vi
+      ? " (từ bản diễn giải đơn giản; nguyên văn của tác giả ở phần văn bản phía trên)"
+      : ` (from your ${t.view === "five" ? "explain-like-I'm-five" : "plain English"} rewrite; the author's own words are in the text above)`;
     const head = vi
-      ? `Người đọc đã chọn đoạn này${loc ? ` ở ${loc}` : ""}:\n«${t.quote.trim()}»`
-      : `The reader selected this${loc ? ` in ${loc}` : ""}:\n«${t.quote.trim()}»`;
+      ? `Người đọc đã chọn đoạn này${loc ? ` ở ${loc}` : ""}${version}:\n«${t.quote.trim()}»`
+      : `The reader selected this${loc ? ` in ${loc}` : ""}${version}:\n«${t.quote.trim()}»`;
     if (t.action === "ask") {
       const q = t.question?.trim() || (vi ? "Tôi nên hiểu gì ở đây?" : "What should I understand here?");
       return vi ? `${head}\n\nCâu hỏi của họ: ${q}` : `${head}\n\nTheir question: ${q}`;
