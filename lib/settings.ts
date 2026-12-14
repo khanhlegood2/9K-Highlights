@@ -184,4 +184,4 @@ export const BOOT_SCRIPT =
   // own word-breaking get it right from the first paint.
   `e.lang=s.lang==="vi"?"vi":s.lang==="en"?"en":(navigator.language||"en").toLowerCase().indexOf("vi")===0?"vi":"en";` +
   `var L={tight:1.5,normal:1.64,loose:1.82},M={narrow:28,normal:32,wide:37};` +
-  `if(s.leading)e.style.setProperty("--leading",L[s.leading]);if(s.width)e.style.setProperty("--measure-k",M[s.width])}catch(x){}`;
+  `if(s.leading)e.style.setProperty("--leading",L[s.leading]);if(s.width)e.style.setProperty("--measure-k",M[s.width]);var d=localStorage.getItem("gloss:v1")||"",p=localStorage.getItem("gloss:library")||"";if(/"(highlights|progress)":\\{"|"library":\\[\\{/.test(d)||/"hiddenSamples":\\["/.test(p))e.dataset.returning="1"}catch(x){}`;

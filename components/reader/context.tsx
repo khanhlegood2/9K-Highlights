@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import type { DocIndex } from "@/lib/doc";
+import type { Simpler } from "@/lib/simple";
 
 export type ReaderApi = {
   ix: DocIndex;
@@ -17,6 +18,8 @@ export type ReaderApi = {
    * so after the switch is pressed. The list is fetched once per text by the
    * reader and handed down, so a margin of twenty notes makes one request.
    */
+  view: () => { texts: Map<string, string>; shownAs: (blockId: string) => Simpler | undefined };
+  focus: () => string | null;
   sharedOf: (kind: "gloss" | "highlight", sourceId: string) => string | null;
   setShared: (kind: "gloss" | "highlight", sourceId: string, slug: string | null) => void;
 };

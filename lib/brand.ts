@@ -1,6 +1,8 @@
 /** Every outbound URL in one place. */
 export const BRAND = {
   name: "Game9K",
+  repo: "khanhlegood2/9K-Highlights",
+  repoUrl: "https://github.com/khanhlegood2/9K-Highlights",
   /** The free host answers everything; Together still serves covers, voice and vision. */
   openRouterUrl: "https://openrouter.ai",
   togetherUrl: "https://togetherai.link/?utm_source=game9k&utm_medium=referral&utm_campaign=example-app",

@@ -1,5 +1,7 @@
 "use client";
 
+import { keyWhy, type KeyWhy } from "./key-need";
+import { badReply, LOST } from "./trouble";
 import type { Action } from "./actions";
 import type { BriefData } from "./article";
 import { docPayload, type DocIndex } from "./doc";
@@ -10,11 +12,11 @@ import { resolveLang, type Lang } from "./lang";
 import { t } from "./strings";
 import { readJson } from "./json";
 
-const KEY_STORAGE = "together:api-key";
+const KEY_STORAGE = "ai:api-key";
 
 export function readApiKey(): string {
   try {
-    return localStorage.getItem(KEY_STORAGE) ?? "";
+    return localStorage.getItem(KEY_STORAGE) ?? localStorage.getItem("together:api-key") ?? "";
   } catch {
     return "";
   }
@@ -88,7 +90,7 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
         model: modelKey,
         length: st.settings.length,
         doc: docPayload(ix, g.anchor?.start.b ?? g.at),
-        thread: { action: g.action, quote: g.anchor?.quote, from, to, at, question: g.question },
+        thread: { action: g.action, quote: g.anchor?.quote, from, to, at, question: g.question, view: g.anchor?.view },
         history,
         search: st.settings.search,
         lang,
@@ -96,8 +98,8 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
     });
     noteFree(res);
     if (!res.ok || !res.body) {
-      const { error, needKey } = await failure(res, ui);
-      update((turn) => ({ ...turn, streaming: false, error, needKey }));
+      const { error, needKey, why } = await failure(res, ui);
+      update((turn) => ({ ...turn, streaming: false, error, needKey, why }));
       return;
     }
     // Remember the language it is being written in, so a later language change
@@ -143,7 +145,7 @@ async function stream(ix: DocIndex, glossId: string, modelKey: ModelKey) {
         else if (e.type === "usage") update((t) => ({ ...t, usage: e.usage }));
         else if (e.type === "error") {
           flush();
-          update((t) => ({ ...t, streaming: false, error: e.text }));
+          update((t) => ({ ...t, streaming: false, error: e.text, needKey: e.code === "need_key", why: keyWhy(e) }));
         }
       }
     }
@@ -220,11 +222,14 @@ export async function fetchBrief(ix: DocIndex) {
     noteFree(res);
     const j = await readJson<{ brief?: BriefData; usage?: Usage; error?: string; code?: string }>(res);
     if (j.brief) useStore.getState().setBrief(id, { status: "ready", data: j.brief, usage: j.usage, modelKey, at: Date.now() });
-    else useStore.getState().setBrief(id, { status: "error", error: j.error ?? "Could not write the gloss.", needKey: j.code === "need_key" });
-  } catch (e) {
-    useStore.getState().setBrief(id, { status: "error", error: `Connection lost: ${String(e)}` });
+    else useStore.getState().setBrief(id, { status: "error", error: j.error ?? "Could not write the gloss.", needKey: j.code === "need_key", why: keyWhy(j) });
+  } catch {
+    useStore.getState().setBrief(id, { status: "error", error: LOST });
   }
 }
+
+/** Below this share of today's free reading, Gloss says it is running low. */
+export const LOW_FREE = 0.25;
 
 /** Tell the key menu how many free answers are left today, when the server says. */
 function noteFree(res: Response) {
@@ -233,26 +238,39 @@ function noteFree(res: Response) {
 }
 
 /** A failed request's message, and whether the fix is the reader's own key. */
-async function failure(res: Response, lang: Lang): Promise<{ error: string; needKey: boolean }> {
+async function failure(res: Response, lang: Lang): Promise<{ error: string; needKey: boolean; why?: KeyWhy }> {
   try {
     const j = (await res.json()) as { error?: string; code?: string };
-    return { error: j.error ?? `${t(lang, "requestFailed")} (${res.status}).`, needKey: j.code === "need_key" };
+    return { error: j.error ?? `${t(lang, "requestFailed")} (${res.status}).`, needKey: j.code === "need_key", why: keyWhy(j) };
   } catch {
     return { error: `${t(lang, "requestFailed")} (${res.status}).`, needKey: false };
   }
 }
 
 /** Open the key menu in the top bar, from anywhere. */
+/** Picks up everything that stopped for want of a key, once one is saved: the margin's notes, the brief, the reading levels. */
+export function resumeAfterKey(ix: DocIndex) {
+  const st = useStore.getState();
+  for (const g of st.glosses[ix.article.id] ?? []) {
+    const last = g.turns[g.turns.length - 1];
+    if (last?.role === "assistant" && last.needKey && !last.streaming) retry(ix, g.id);
+  }
+  const b = st.briefs[ix.article.id];
+  if (b?.status === "error" && b.needKey) void fetchBrief(ix);
+}
+
 export function openKeyMenu() {
   window.dispatchEvent(new Event("gloss:key"));
 }
 
-export async function validateKey(key: string): Promise<boolean> {
+/** Whether Together takes a key: "bad" when it turned it away, "busy" after too many checks in a minute, "lost" when nobody could say. */
+export async function validateKey(key: string): Promise<"ok" | "bad" | "busy" | "lost"> {
   try {
     const res = await fetch("/api/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: key }) });
-    return ((await res.json()) as { ok?: boolean }).ok === true;
+    const j = (await res.json()) as { ok?: boolean; busy?: boolean; lost?: boolean };
+    return j.ok ? "ok" : j.busy ? "busy" : j.lost ? "lost" : "bad";
   } catch {
-    return false;
+    return "lost";
   }
 }
 
@@ -297,7 +315,7 @@ export async function streamAsk(
         } else if (e.type === "error") on.error?.(e.text);
       }
     }
-  } catch (e) {
-    if (!signal?.aborted) on.error?.(`Connection lost: ${String(e)}`);
+  } catch {
+    if (!signal?.aborted) on.error?.(LOST);
   }
 }

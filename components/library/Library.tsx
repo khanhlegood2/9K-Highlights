@@ -7,10 +7,9 @@ import { ChevronLeft, ChevronRight, LayoutGrid, Library as LibraryIcon, Search, 
 import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
-import { SAMPLE_SHELF } from "@/lib/classics";
 import { isScripture, SORTS, sortBooks, sortTopics, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideBook, hideSample, useLibraryPrefs } from "@/lib/library-prefs";
-import { SAMPLES } from "@/lib/samples";
+import { SAMPLE_META as SAMPLES } from "@/lib/sample-meta";
 import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
 import { scriptureSpine, scriptureKey } from "@/lib/scripture-shelf";
 import { applySettings } from "@/lib/settings";
@@ -27,6 +26,8 @@ import { BookOpen, type Origin } from "./BookOpen";
 import { Shelf } from "./Shelf";
 import { Starter } from "./Starter";
 import { TopicGrid, TopicPage } from "./Topics";
+
+const SAMPLE_SHELF = Object.fromEntries(SAMPLES.map((a) => [a.id, a]));
 
 type View = "shelf" | "topics";
 
@@ -197,7 +198,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
       author: a.author ?? "",
       year: Number(a.published?.match(/\d{4}/)?.[0]) || undefined,
       topic: SAMPLE_SHELF[a.id]?.topic ?? "unsorted",
-      minutes: readingMinutes(wordCount(a)),
+      minutes: readingMinutes(a.words),
       dek: a.dek,
       tags: [],
       favorite: false,

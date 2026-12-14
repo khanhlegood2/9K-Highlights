@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { BookOpen, Library } from "lucide-react";
+import { Dock } from "@/components/ui/Dock";
+import { ExtensionCta } from "@/components/ui/ExtensionCta";
 import { Account } from "@/components/account/Account";
 import { Lockup } from "@/components/brand/Game9K";
 import { KeyMenu } from "@/components/ui/KeyMenu";
@@ -11,10 +13,11 @@ import { t } from "@/lib/strings";
 import { useLang } from "@/lib/store";
 
 /**
- * The bar across the top of the home page and the library: the same pieces in
- * the same places on both, so moving between them never shifts anything.
+ * The bar across the top of the home page, the library and the extension's
+ * page: who made it on the left, and on the right the repository, the
+ * extension and the account. The page's settings wait in the corner dock.
  */
-export function TopBar({ here, onLibrary }: { here?: "library" | "bible"; onLibrary?: () => void }) {
+export function TopBar({ here, onLibrary, dock = false }: { here?: "library" | "bible"; onLibrary?: () => void; dock?: boolean }) {
   // The bar was built with English labels, so a Vietnamese reader — the
   // commonest case here — had a Vietnamese page under an English menu.
   const lang = useLang();
@@ -48,8 +51,10 @@ export function TopBar({ here, onLibrary }: { here?: "library" | "bible"; onLibr
         </span>
         <SettingsMenu compact />
         <KeyMenu />
+        <ExtensionCta compact />
         <Account />
       </nav>
+      {dock && <Dock compact />}
     </header>
   );
 }

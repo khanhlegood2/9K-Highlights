@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Keyboard, NotebookPen } from "lucide-react";
 import { Account } from "@/components/account/Account";
 import { Lockup } from "@/components/brand/Game9K";
+import { ExtensionCta } from "@/components/ui/ExtensionCta";
+import { useDocked } from "@/components/ui/Dock";
 import { KeyMenu } from "@/components/ui/KeyMenu";
 import { LangMenu } from "@/components/ui/LangMenu";
 import { LangSwitch } from "@/components/ui/LangSwitch";
@@ -13,6 +15,7 @@ import { barBtn } from "@/components/ui/Popover";
 import { useGlosses, useHighlights, useLang, useStore } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { useReader } from "./context";
+import { SimpleButton } from "./Simple";
 
 export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number | null; pastTitle: boolean; listenFrom: () => string | null }) {
   const { ix, jumpTo } = useReader();
@@ -27,6 +30,8 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
   const setUI = useStore((s) => s.setUI);
   const brief = useStore((s) => s.briefs[ix.article.id]);
   const count = useGlosses(ix.article.id).length + useHighlights(ix.article.id).length;
+  // On a phone there is no corner dock: its settings sit in the bar.
+  const docked = useDocked();
 
   // Tuck away while reading down, come back the moment the reader scrolls up.
   // The progress hairline is written straight to the DOM: no re-render per frame.
@@ -127,6 +132,7 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
             keep their place, and the ones that repeat a control already in the bar
             step aside on the narrowest screens. */}
         <nav aria-label="Reader tools" className="flex shrink-0 items-center gap-1 max-sm:gap-0.5">
+          <SimpleButton />
           <span className="hidden sm:block">
             <button type="button" className={barBtn} onClick={() => setUI({ shortcutsOpen: true })} aria-label={t(lang, "shortcuts")} data-tip={t(lang, "shortcuts")} data-tip-kbd="?">
               <Keyboard size={17} strokeWidth={1.8} />
@@ -141,11 +147,10 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
           <span className="max-sm:hidden">
             <LangMenu />
           </span>
-          <SettingsMenu />
-          <KeyMenu />
+          {!docked && <><SettingsMenu /><KeyMenu /></>}
           <button
             type="button"
-            className={`${barBtn} !px-3 ${notebookOpen ? "bg-sunk text-ink" : ""}`}
+            className={`${barBtn} relative !px-3 ${notebookOpen ? "bg-sunk text-ink" : ""}`}
             onClick={() => setUI({ notebookOpen: !notebookOpen })}
             aria-pressed={notebookOpen}
             aria-label={t(lang, "notebook")}
@@ -155,10 +160,14 @@ export function TopBar({ currentN, pastTitle, listenFrom }: { currentN: number |
             <NotebookPen size={16} strokeWidth={1.8} />
             <span className="hidden sm:inline">{t(lang, "notebook")}</span>
             {count > 0 && (
-              <span className="min-w-[18px] rounded-full bg-[var(--rubric)] px-1.5 text-center text-[11px] font-semibold leading-[18px] tabular-nums text-white">{count}</span>
+              // On a phone the count sits on the icon's corner: beside it, it would push the account button off the screen.
+              <span className="min-w-[18px] rounded-full bg-[var(--rubric)] px-1.5 text-center text-[11px] font-semibold leading-[18px] tabular-nums text-white max-sm:absolute max-sm:right-0 max-sm:top-0 max-sm:min-w-[15px] max-sm:px-1 max-sm:text-[10px] max-sm:leading-[15px]">{count}</span>
             )}
           </button>
-          <Account />
+          <ExtensionCta compact />
+          <span className="ml-1.5 max-sm:ml-0.5">
+            <Account compact={!docked} />
+          </span>
         </nav>
       </div>
       <span ref={barRef} aria-hidden className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-[var(--rubric)] opacity-80" style={{ transform: "scaleX(0)" }} />

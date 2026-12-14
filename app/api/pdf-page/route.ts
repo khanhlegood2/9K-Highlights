@@ -1,5 +1,5 @@
 import { chargeFree, checkFree, needKey } from "@/lib/quota";
-import { APP_UA, PROVIDERS, providerFor } from "@/lib/ai";
+import { APP_UA, sharedKeyDown, PROVIDERS, providerFor } from "@/lib/ai";
 
 /** Vision for scanned pages is Together-only: OpenRouter’s free models do not take images. */
 const TOGETHER_URL = PROVIDERS.together.url;
@@ -92,6 +92,7 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "Could not reach the page reader." }, { status: 502 });
   }
+  if (free && sharedKeyDown(res.status)) return needKey({ ...free, ok: false, reason: "everyone" });
   if (!res.ok || !res.body) {
     let msg = `The page reader answered ${res.status}.`;
     try {

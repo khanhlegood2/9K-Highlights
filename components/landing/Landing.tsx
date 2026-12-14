@@ -8,7 +8,7 @@ import { wordCount, type Article } from "@/lib/article";
 import { importFromFile, importFromText, importFromUrl, keep, looksLikeUrl } from "@/lib/import";
 import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { normalizeUrl } from "@/lib/links";
-import { SAMPLES } from "@/lib/samples";
+import { SAMPLE_META as SAMPLES } from "@/lib/sample-meta";
 import type { ScriptureToc } from "@/lib/scripture";
 import { applySettings } from "@/lib/settings";
 import { useStore } from "@/lib/store";
@@ -236,7 +236,7 @@ export function Landing({
       title: a.title,
       byline: [a.author?.split(" ").slice(-1)[0], a.published].filter(Boolean).join(", "),
       dek: a.dek,
-      words: wordCount(a),
+      words: a.words,
       pct: p(a.id),
       glosses: g(a.id),
       sample: true,

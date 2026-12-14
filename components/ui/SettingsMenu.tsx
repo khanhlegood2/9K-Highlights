@@ -89,7 +89,7 @@ let swap: { finished: Promise<void> } | null = null;
  * Type, colour and answers in one small panel. Every change applies to the
  * page underneath immediately, so the page itself is the preview.
  */
-export function SettingsMenu({ compact = false }: { compact?: boolean }) {
+export function SettingsMenu({ compact = false, side, triggerClass = barBtn, glyph = 18 }: { compact?: boolean; side?: "below" | "above"; triggerClass?: string; glyph?: number }) {
   const settings = useStore((s) => s.settings);
   const lang = useLang();
   const setSettings = useStore((s) => s.setSettings);
@@ -161,7 +161,8 @@ export function SettingsMenu({ compact = false }: { compact?: boolean }) {
       tip={t(lang, "themeTip")}
       tipHint={t(lang, "themeTipHint")}
       width={compact ? 320 : 360}
-      triggerClass={`${barBtn} gap-1.5`}
+      side={side}
+      triggerClass={`${triggerClass} gap-1.5`}
       trigger={
         <>
           <span className="block translate-y-[0.5px] font-display text-[17px] leading-none">Aa</span>

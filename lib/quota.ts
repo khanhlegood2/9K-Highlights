@@ -9,11 +9,13 @@
  * Signed-out readers are counted by a hash of their address. Without a
  * database (local dev), it falls back to a per-instance tally.
  */
+import "server-only";
 
 import { createHash } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "./db";
 import { allow, clientId } from "./ratelimit";
+import { RESTING } from "./ai";
 
 /** Dollars a day on the shared key: per reader, and across all readers. */
 export const FREE_USD = { anon: 0.1, user: 0.2 } as const;
@@ -69,9 +71,37 @@ export async function checkFreeUser(userId: string, burst = 60): Promise<FreeSta
   return check({ subject: `free:user:${userId}`, limit: FREE_USD.user, signedIn: true }, burst);
 }
 
+/**
+ * Requests on the shared key still running, per reader. A cost lands only when its request ends,
+ * so many started at once could spend far past the allowance before the first one is counted.
+ * Per instance, like the burst guard; the clients never run more than a few at a time.
+ */
+const running = new Map<string, number>();
+const MAX_RUNNING = 8;
+
+/**
+ * Counts a request on the shared key as running until the returned function is
+ * called (once is enough; more are ignored). Null when this reader already has
+ * as many running as they may: the route answers as for a burst.
+ */
+export function holdFree(subject: string): (() => void) | null {
+  if ((running.get(subject) ?? 0) >= MAX_RUNNING) return null;
+  running.set(subject, (running.get(subject) ?? 0) + 1);
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    const n = (running.get(subject) ?? 1) - 1;
+    if (n > 0) running.set(subject, n);
+    else running.delete(subject);
+  };
+}
+
 async function check(w: { subject: string; limit: number; signedIn: boolean }, burst: number): Promise<FreeState> {
-  // A burst guard, so a script cannot fire many requests before their costs land.
-  if (!allow(`burst:${w.subject}`, burst, 60_000)) return { ok: false, left: 1, signedIn: w.signedIn, subject: w.subject, reason: "burst" };
+  // A burst guard, so a script cannot fire many requests before their costs land. Each limit
+  // counts on its own: a text being rewritten in many small pieces must not use up the
+  // allowance for the question the reader asks next.
+  if (!allow(`burst:${burst}:${w.subject}`, burst, 60_000)) return { ok: false, left: 1, signedIn: w.signedIn, subject: w.subject, reason: "burst" };
   const s = await spent(w.subject);
   const left = Math.max(0, 1 - s.mine / w.limit);
   if (s.all >= FREE_USD_ALL) return { ok: false, left, signedIn: w.signedIn, subject: w.subject, reason: "everyone" };
@@ -132,5 +162,5 @@ export function needKey(state: FreeState | null, message?: string, w: NeedKeyWor
   const error =
     message ??
     (!state ? w.noKey : state.reason === "everyone" ? w.resting : state.signedIn ? w.signedIn : w.signedOut);
-  return Response.json({ error, code: "need_key", signIn: Boolean(state && !state.signedIn && state.reason === "reader") }, { status: state ? 429 : 401, headers: { "X-Free-Left": "0" } });
+  return Response.json({ error, code: "need_key", reason: state?.reason === "everyone" ? "everyone" : state ? "reader" : "start", signIn: Boolean(state && !state.signedIn && state.reason === "reader") }, { status: state ? 429 : 401, headers: { "X-Free-Left": "0" } });
 }

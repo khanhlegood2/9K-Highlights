@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyWhy } from "./key-need";
 import { create } from "zustand";
 import type { Action } from "./actions";
 import type { Article, BriefData } from "./article";
@@ -20,7 +21,11 @@ import {
 
 /** A point in the text: block id and a character offset into its plain text. */
 export type Point = { b: string; o: number };
-export type Anchor = { start: Point; end: Point; quote: string };
+/**
+ * `view`: made on a simpler version of the text, so its offsets count that
+ * version's words. It is marked only while that version is showing.
+ */
+export type Anchor = { start: Point; end: Point; quote: string; view?: "plain" | "five" };
 
 export type Turn = {
   role: "user" | "assistant";
@@ -32,6 +37,7 @@ export type Turn = {
   lang?: Lang;
   /** The reader needs their own key to continue: free answers are spent, or there is no shared key. */
   needKey?: boolean;
+  why?: KeyWhy;
   /** Looking things up on the web before the answer starts. */
   searching?: boolean;
   /** The web results this answer may cite as [1], [2]. */
@@ -72,7 +78,7 @@ export const useLang = (): Lang => useStore((s) => s.lang);
 export type BriefState =
   | { status: "loading" }
   | { status: "ready"; data: BriefData; usage?: Usage; modelKey?: ModelKey; at: number }
-  | { status: "error"; error: string; needKey?: boolean };
+  | { status: "error"; error: string; needKey?: boolean; why?: KeyWhy };
 
 export type { Settings } from "./settings";
 

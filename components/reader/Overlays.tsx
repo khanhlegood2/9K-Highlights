@@ -33,6 +33,8 @@ const KEYS: [string, string][] = [
   ["[  ]", "Previous and next gloss"],
   ["B", "Game9K this text"],
   ["N", "Notebook"],
+  ["E", "Next reading level (Shift+E for previous)"],
+  ["W", "Underline hard words"],
   ["F", "Focus mode"],
   ["Esc", "Close or step back"],
   ["?", "This list"],
@@ -61,7 +63,7 @@ export function Shortcuts() {
           {KEYS.map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-4 py-2.5">
               <dt className="flex gap-1">
-                {k.includes(",") || k.length > 6
+                {/\S \S/.test(k)
                   ? <span className="text-[13px] text-ink-2">{k}</span>
                   : k.split("  ").map((x) => <kbd key={x}>{x}</kbd>)}
               </dt>

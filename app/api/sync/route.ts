@@ -1,4 +1,4 @@
-import { isCollection, pullRows, pushRows, schemaGaps, touchReader, type Collection, type PushRow } from "@/lib/db";
+import { noDb, isCollection, pullRows, pushRows, schemaGaps, touchReader, type Collection, type PushRow } from "@/lib/db";
 import { claimedReader } from "@/lib/reader";
 
 export const runtime = "nodejs";
@@ -18,6 +18,8 @@ type InRow = { id: string; articleId: string; data: unknown; deleted?: boolean; 
 export async function GET(req: Request) {
   // The anonymous UUID is enough to sync: a reader who has not signed in still
   // keeps their shelf in the account, under the id their device made.
+  const off = noDb();
+  if (off) return off;
   const reader = await claimedReader(req);
   if (!reader) return Response.json({ error: "No reader identified." }, { status: 401 });
   await touchReader(reader).catch(() => {});
@@ -32,6 +34,8 @@ export async function GET(req: Request) {
 
 /** Push: upsert the rows a device changed. */
 export async function POST(req: Request) {
+  const off = noDb();
+  if (off) return off;
   const reader = await claimedReader(req);
   if (!reader) return Response.json({ error: "No reader identified." }, { status: 401 });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return Response.json({ error: "Too large." }, { status: 413 });
