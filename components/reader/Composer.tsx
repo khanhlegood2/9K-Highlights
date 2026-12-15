@@ -78,6 +78,12 @@ export const Composer = forwardRef<ComposerHandle, { currentBlock: () => string 
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
+            // Enter confirms an IME candidate before it submits a question.
+            // WebKit may report compositionend before keydown; 229 covers that.
+            if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) {
+              e.preventDefault();
+              return;
+            }
             if (e.key === "Escape") {
               e.stopPropagation();
               inputRef.current?.blur();

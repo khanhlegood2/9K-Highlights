@@ -396,3 +396,15 @@ suites; `.github/workflows/reader-quality.yml` runs them on PRs without secrets.
 Use `npm run profile:loading -- --runs=3` separately, never concurrently with
 other browser workloads; distinguish shell FCP, real LCP candidates, and total
 observed script traffic from initial JS. See the follow-up in performance docs.
+
+
+### Contrast and mobile input guards
+
+Run `npm run audit:contrast` for computed text tokens across all themes/pens;
+change the theme generator, not its generated CSS. Validate serialized hex on
+raised/sunk/pill and inverted hover surfaces, not just base paper. Muted hints,
+licence attribution and placeholders are text, not exempt decoration. A token
+matrix pass is not full WCAG compliance. `npm run test:mobile-input` covers short
+portrait/landscape, narrow fine pointers and synthetic composition Enter, but not
+a real virtual keyboard. Keep existing coarse-pointer 16px field sizing and
+browser zoom. Both suites run under `check:ui` and real-font PR CI.

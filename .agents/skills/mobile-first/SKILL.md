@@ -21,7 +21,8 @@ to redesign the app into a game or import another application's design wholesale
    Inline prose links are a separate WCAG spacing/inline exception, not buttons.
    Keep adjacent targets separated; do not satisfy the size check with overlaps.
 4. Use the existing tokens for color, text, measure, radius and shadows. Keep
-   input text at least 16px on phones to avoid focus zoom. Respect safe-area insets
+   input text at least 16px on phones to avoid focus zoom, even with a fine pointer.
+   Never disable browser zoom. Respect safe-area insets
    and the virtual keyboard; bottom composer must not hide the active passage.
 5. Give icon controls accessible names, a visible focus state, keyboard escape
    and meaningful loading/error feedback. Use the skip link and a focusable main.
@@ -35,7 +36,10 @@ to redesign the app into a game or import another application's design wholesale
    actual background inertness, Escape, opener return and scroll cleanup.
 7. Validate light/dark, English/Vietnamese, modal open/close, translation switch,
    local text import and notebook. Check touch + mouse, not just viewport width.
-8. Run `npm run audit:mobile` and `npm run test:progressive`. Inspect screenshots
+8. Run `npm run test:mobile-input`, `npm run audit:contrast`,
+   `npm run audit:mobile` and `npm run test:progressive`. Test short landscape
+   and IME confirmation Enter separately from submit; synthetic events are not a
+   real keyboard certification. Inspect screenshots
    manually: a 100 technical guard score is **not** a 100 design or WCAG score.
    Browser emulation does not replace iOS/Android device/keyboard testing.
 
