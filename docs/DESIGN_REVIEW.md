@@ -7,6 +7,8 @@
 Branch preview (updates when this branch is pushed):
 
 - [Genesis 1 — chapter layout](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/gen-1)
+- [Short chapter — end navigation](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/3jn-1)
+- [Long book title / next-book boundary](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/deu-34)
 - [John 3 — another book / translation](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/jhn-3)
 - [Ada Lovelace — ordinary article](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/ada-lovelace)
 - [Library — regression comparison](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/library)
@@ -24,7 +26,10 @@ it uses the documented temporary font fixture, unlike the real-font deployment.
    preceded by a large repeated author/source/AI card stack. Try 320–390px widths.
 2. **Edition row:** on narrow phones the labels are `1926`, `2015`, `English`.
    The selected edition's name is still below the title. Switch all three; verse
-   IDs/highlights must remain tied to the same verses.
+   IDs/highlights must remain tied to the same verses. Your selection now stays
+   across chapters and reloads on this device; another open tab follows the choice.
+   It is a local preference, not account sync. With blocked storage, it lasts only
+   in the current tab's client-navigation session.
 3. **Edition details:** tap the row below the description to open the source,
    date and reading information. Test keyboard Enter/Space if available.
    Required Biblica copyright/licence stays visible in the chapter footer.
@@ -35,7 +40,10 @@ it uses the documented temporary font fixture, unlike the real-font deployment.
    It does not fetch/generate an answer until requested.
 6. **Navigation:** Scripture/Kinh Thánh opens book/chapter selection. Previous and
    next arrows, settings, notebook and local pasted articles still work.
-7. **Themes/language:** try Paper, Night and Squeeze; Vietnamese and English UI.
+7. **End of a chapter:** use the new “Continue reading” cards after the last verse.
+   You should not need to return to the header. Try 3 John 1 (short), Deuteronomy 34
+   (next book), Genesis 1 (no previous) and Revelation 22 (no next).
+8. **Themes/language:** try Paper, Night and Squeeze; Vietnamese and English UI.
    Then check 768px tablet and 1440px laptop: the desktop byline stays in place.
 
 ## Approval questions
@@ -44,6 +52,7 @@ it uses the documented temporary font fixture, unlike the real-font deployment.
 - Are the year-based edition labels clear, or should we prefer shorter words?
 - Is the source disclosure discoverable enough without showing the full byline?
 - Is the globe-only toggle clear enough, or should the word “Web” remain?
+- Are the end-of-chapter cards clear and easy to reach without interrupting the text?
 
 Please approve or give edits before merging this layout change. Prior merged
 contrast/input fixes remain live independently of this candidate.
@@ -56,3 +65,21 @@ GitHub CI builds with the actual font declarations. Geometry is not a CWV or
 speed claim. Automated contrast/input/dialog tests do not replace real-device,
 screen-reader, keyboard or live account testing. No database/provider changes,
 private cache, cross-reference UI, game or third-party source merge is included.
+
+
+## Continuous-reading follow-up
+
+The next improvement pass reproduced the old reset: English → next chapter →
+1926. A tiny validated local edition preference now survives navigation/reload,
+updates other tabs via storage events, ignores unrelated storage, and degrades to
+memory if reading/writing that preference is blocked. Initial public server HTML
+still uses 1926; the saved edition is applied after hydration from the three
+already-seeded editions. No zero-flash or server-personalization claim is made.
+
+The top arrows and footer cards share one canonical-neighbor helper, checked
+against all 1,189 chapters. This is exhaustive **helper/route-target** coverage,
+not 1,189 rendered browser page tests. Five browser profiles cover navigation,
+keyboard Enter with an active paragraph cursor, reload/cross-tab choice, clearing
+and malformed preference, licences, long book names, one-chapter books, canon
+ends and no duplicate corpus downloads. Local blocked-storage behavior also passes.
+`npm run test:scripture-flow` is included in `check:ui` and PR CI.

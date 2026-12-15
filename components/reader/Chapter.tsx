@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { IntentLink } from "@/components/ui/IntentLink";
 import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
@@ -8,8 +8,10 @@ import { Reader } from "./Reader";
 import { useLang } from "@/lib/store";
 import { displayArticle } from "@/lib/article";
 import { chapterArticle, SOURCES } from "@/lib/scripture-text";
-import { chapterId, chapterPath, LAST_KEY, type ChapterText, type ScriptureBook, type ScriptureToc, type Tongue } from "@/lib/scripture";
+import { chapterId, chapterNeighbors, chapterPath, LAST_KEY, type ChapterText, type ScriptureBook, type ScriptureToc, type Tongue } from "@/lib/scripture";
 import { useChapter } from "@/lib/scripture-client";
+import { useScriptureEdition } from "@/lib/scripture-edition";
+import { ChapterNavigation } from "./ChapterNavigation";
 
 /**
  * A chapter of the Bible, and the switch between the three translations of it.
@@ -33,8 +35,7 @@ export function Chapter({
   toc: ScriptureToc;
   text: ChapterText;
 }) {
-  const lang = useLang();
-  const [tongue, setTongue] = useState<Tongue>("vi1926");
+  const [tongue, setTongue] = useScriptureEdition();
   const file = chapterPath(book.code, chapter);
   // A cold start arrives with the file already in hand; stepping to another chapter
   // fetches that one, and the page keeps showing the old text until it lands.
@@ -59,6 +60,7 @@ export function Chapter({
         id={id}
         initial={shown}
         aboveTitle={<ChapterBar tongue={tongue} setTongue={setTongue} book={book} chapter={chapter} toc={toc} />}
+        afterText={<ChapterNavigation book={book} chapter={chapter} toc={toc} tongue={tongue} />}
         attribution={source.notice}
       />
     </>
@@ -83,9 +85,7 @@ function ChapterBar({
   toc: ScriptureToc;
 }) {
   const lang = useLang();
-  const prev = chapter > 1 ? { usfm: book.usfm, n: chapter - 1 } : book.num > 1 ? { usfm: toc.books[book.num - 2].usfm, n: toc.books[book.num - 2].chapters.length } : null;
-  const next =
-    chapter < book.chapters.length ? { usfm: book.usfm, n: chapter + 1 } : book.num < toc.books.length ? { usfm: toc.books[book.num].usfm, n: 1 } : null;
+  const { prev, next } = chapterNeighbors(toc, book, chapter);
   return (
     <div className="chapter-bar focus-hide mb-8 flex flex-wrap items-center gap-x-3 gap-y-3">
       <IntentLink
@@ -100,7 +100,7 @@ function ChapterBar({
       <span className="ml-auto flex items-center gap-1">
         {prev && (
           <Link
-            href={`/read/${chapterId(prev.usfm, prev.n)}`}
+            href={`/read/${chapterId(prev.book.usfm, prev.chapter)}`}
             aria-label={lang === "vi" ? "Chương trước" : "Previous chapter"}
             className="grid size-8 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
           >
@@ -109,7 +109,7 @@ function ChapterBar({
         )}
         {next && (
           <Link
-            href={`/read/${chapterId(next.usfm, next.n)}`}
+            href={`/read/${chapterId(next.book.usfm, next.chapter)}`}
             aria-label={lang === "vi" ? "Chương sau" : "Next chapter"}
             className="grid size-8 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
           >

@@ -227,3 +227,29 @@ HTML suited to this reader; an unrelated application merge is unnecessary.
 Review workflow: publish an isolated branch preview, include exact routes and
 mobile/desktop acceptance checks, run real-font CI, and leave a material layout
 change unmerged while the user reviews it. See `docs/DESIGN_REVIEW.md`.
+
+
+## Continuous-reading follow-up
+
+`lib/scripture-edition.ts` uses a stable public server snapshot and React's
+`useSyncExternalStore` for a tiny browser-only edition preference. Only explicit
+user choices are written. Invalid values fall back to 1926; blocked storage falls
+back to memory; subscriptions clean up and cross-tab changes are filtered to the
+local preference. The existing bookmark format and account settings are unchanged.
+All three editions already come from the server seed, so restoring the preference
+does not request the chapter JSON again. This does not personalize server HTML
+or eliminate the initial default-edition flash.
+
+`chapterNeighbors` is shared by top arrows and the new end-of-passage cards.
+Footer cards use `IntentLink` so merely rendering an unseen card does not add
+another viewport-prefetch trigger. Existing top-arrow warming behavior remains;
+no byte/speed saving is claimed. Cards are in normal flow above, not instead of,
+licence attribution. `test:scripture-flow` runs in `check:ui` and emits a CI artifact.
+
+Reviewed React's
+[`useSyncExternalStore` documentation](https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useSyncExternalStore.md)
+for browser external-state subscriptions, stable snapshots and server hydration.
+Also reviewed the effect-cleanup guidance at that revision. This is an original
+small project-specific implementation; no example/application source was copied,
+no dependency was installed and no third-party branch merge was needed. The prior
+Readest navigation reference remains relevant to separating reading from tools.

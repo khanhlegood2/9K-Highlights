@@ -39,5 +39,6 @@ jobs:
             .arena/quality/mobile-audit.json
             .arena/quality/contrast-audit.json
             .arena/quality/reader-layout.json
+            .arena/quality/scripture-flow.json
           if-no-files-found: ignore
           retention-days: 7

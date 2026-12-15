@@ -63,3 +63,12 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 
 Next.js version-local streaming/lazy-loading documentation; project invariants in
 `AGENTS.md`. Design review is delegated to the mobile-first and design-audit Skills.
+
+
+Browser reading preferences need a stable public SSR snapshot, validated client
+values and caught storage errors. A blocked write must not block reading. Scope
+cross-tab listeners, clean them up, and do not turn a device edition preference
+into an account/private-data cache. Restoring an edition must reuse the seeded
+corpus; test navigation/reload/cross-tab/blocked storage and zero duplicate corpus
+requests with `npm run test:scripture-flow`. Document any initial default-snapshot
+flash instead of claiming server-personalized or zero-JavaScript behavior.

@@ -140,3 +140,10 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
   .composer .web-switch-label { display: none; }
   .composer .web-switch svg { width: 17px; height: 17px; }
 }
+
+/* End-of-chapter controls stay in document flow, above source/licence details.
+   They never replace the passage or overlap the sticky question composer. */
+.chapter-footer-nav { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
+.chapter-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.chapter-footer-links.is-single { grid-template-columns: minmax(0, 1fr); }
+.chapter-footer-link { display: block; min-width: 0; min-height: 84px; }

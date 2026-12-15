@@ -57,3 +57,11 @@ using `../design-audit/SKILL.md`; retain warnings that have not been resolved.
 
 Reference: original project adaptation of principles reviewed in
 `khanhlx6/hallmark-designai`, pinned in `docs/PROGRESSIVE_LOADING.md`.
+
+
+For continuous reading, test the **end** of a long chapter as well as its header.
+Keep next/previous targets reachable after the last verse, preserve the selected
+edition across navigation, and keep full licence attribution. Share canonical
+neighbor rules between top/bottom controls. Test all book-boundary target rules
+and rendered one-chapter/first/last-book cases; do not mistake helper coverage for
+rendering every chapter. Run `npm run test:scripture-flow`.

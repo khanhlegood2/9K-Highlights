@@ -13,6 +13,7 @@
     "xref": "node scripts/build-xref.mjs",
     "scripture": "node scripts/build-scripture.mjs",
     "audit:contrast": "node scripts/audit-contrast.mjs",
+    "test:scripture-flow": "node scripts/test-scripture-flow.mjs",
     "test:reader-layout": "node scripts/test-reader-layout.mjs",
     "test:mobile-input": "node scripts/test-mobile-input.mjs",
     "audit:mobile": "node scripts/audit-mobile.mjs",

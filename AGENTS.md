@@ -419,3 +419,15 @@ promise: dynamic Next streaming still needs its inline reveal script. Do not
 claim text is readable just because a hidden streamed DOM contains its nodes.
 Material design candidates need exact preview routes and a user-review checklist
 (`docs/DESIGN_REVIEW.md`); do not merge while a promised approval is outstanding.
+
+
+### Continuous Scripture reading
+
+`lib/scripture-edition.ts` owns the local edition preference, independent of the
+bookmark and account-sync formats. It validates stored values, uses a stable
+public SSR default and survives blocked storage in memory. Never save preference
+state by mutating the corpus, dropping attribution, or fetching a second copy of
+server-seeded editions. Top arrows/footer cards share `chapterNeighbors` in
+`lib/scripture.ts`. Run `npm run test:scripture-flow` (Node 22+, Chromium), included
+in `check:ui`; helper coverage is all 1,189 canonical chapters, browser coverage
+is the explicitly reported subset. The current layout remains a review candidate.

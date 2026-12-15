@@ -48,11 +48,13 @@ export function Reader({
   id,
   initial,
   aboveTitle,
+  afterText,
   attribution,
 }: {
   id: string;
   initial: Article | null;
   aboveTitle?: ReactNode;
+  afterText?: ReactNode;
   /** The line the edition's licence requires on the page: shown, not hidden. */
   attribution?: ReactNode;
 }) {
@@ -153,13 +155,13 @@ export function Reader({
         </div>
       </main>
     );
-  return <ReaderInner article={shown} aboveTitle={aboveTitle} attribution={attribution} />;
+  return <ReaderInner article={shown} aboveTitle={aboveTitle} afterText={afterText} attribution={attribution} />;
 }
 
 const GUTTER_WIDE = 64;
 const GUTTER_MID = 52;
 
-function ReaderInner({ article, aboveTitle, attribution }: { article: Article; aboveTitle?: ReactNode; attribution?: ReactNode }) {
+function ReaderInner({ article, aboveTitle, afterText, attribution }: { article: Article; aboveTitle?: ReactNode; afterText?: ReactNode; attribution?: ReactNode }) {
   const ix = useMemo(() => indexArticle(article), [article]);
   const articleId = article.id;
   const [articleEl, setArticleEl] = useState<HTMLDivElement | null>(null);
@@ -958,6 +960,8 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                   );
                 })}
               </div>
+
+              {afterText}
 
               <footer className="focus-hide mt-16 border-t border-rule pt-10 text-[13.5px] leading-relaxed text-ink-3">
                 <p aria-hidden className="mb-8 text-center font-display text-[26px] leading-none text-[var(--rubric)]">

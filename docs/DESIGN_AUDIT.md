@@ -154,3 +154,33 @@ cursor let the reader's global Enter shortcut consume Enter on the new source
 summary. The reader now yields Enter to focused buttons, links and native summaries
 (and respects already-prevented events). The cursor+disclosure test failed on the
 old build and passed after the guard, rather than merely testing an empty state.
+
+
+## Continuous reading — same unmerged review candidate
+
+Manual score remains **82/100 provisional** pending the user's real-font/device
+review. Two reproducible friction points were addressed in the preview:
+
+- **P2, edition continuity:** selecting English then following Next chapter reset
+  the chapter to 1926. The device preference is now validated and retained on
+  navigation/reload; cross-tab changes update text and attribution. Storage failure
+  is caught and the tab continues in memory. No account setting/schema was added.
+- **P2, end-of-chapter navigation:** at the bottom of Genesis 2 on the measured
+  390px phone, the only Next link was roughly 2,914px above the viewport. New
+  in-flow Previous/Next cards appear immediately after the passage, before full
+  source/licence details. They use intent prefetch and existing contrast tokens.
+
+Evidence: 1,189 canonical-neighbor helper cases (including the first/last chapter
+and all book boundaries); five browser profiles, phones first, through 1440px;
+actual Genesis 1→2→1, reload, Deuteronomy 34→Joshua 1, 3 John 1 and Revelation 22;
+cross-tab/invalid/cleared/blocked preference scenarios; correct Biblica attribution;
+zero duplicate server-seeded chapter JSON requests; no browser exceptions in the
+exercised flows. Paper/night end-of-chapter screenshots were inspected locally
+with the documented font stub. Full `check:ui`, TypeScript and fixture build pass.
+
+These are continuity/navigation fixes, not new load-time or real-device claims.
+A remembered edition is still client-applied after a public 1926 server snapshot;
+its first-load flash and real phone keyboard/screen-reader behavior need review.
+The new cards are part of the same unmerged design candidate. No third-party
+application merge, new runtime dependency, Bible text edit, private cache or
+cross-reference/game scope is included.
