@@ -63,6 +63,7 @@ try {
       await retry.focus();
       await page.keyboard.press("Enter");
       await page.locator(".prose-read").getByText(/These exact words/).waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "main-content");
       assert.equal(requests, 2, "Retry re-fetches only once");
       await page.reload();
       await page.locator(".prose-read").getByText(/These exact words/).waitFor();
@@ -96,6 +97,40 @@ try {
     results.push({ width, lang, kind: "navigate-during-load", result: "pass" });
     await context.close();
     console.log(`PASS ${width}px ${lang}/${theme}: distinct errors, keyboard retry, local reload, pending navigation/cancellation`);
+  }
+
+  // Failed retry stays at its result; a deliberate move during a slow retry
+  // must not be undone when that request completes.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    page.on("pageerror", e => errors.push(e.message));
+    let release;
+    let requests = 0;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route("**/api/articles/recovery-focus", async r => {
+      if (++requests === 3) await held;
+      await r.fulfill({ status: 500, json: {} });
+    });
+    await page.goto(`${base}/read/recovery-focus`);
+    const retry = page.getByRole("button", { name: /^(Try again|Thử lại)$/ });
+    await retry.focus();
+    await retry.press("Enter");
+    await retry.waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "main-content");
+    assert.equal(requests, 2);
+    await page.keyboard.press("Tab");
+    assert.ok(await retry.evaluate(el => el === document.activeElement), "Tab from the result reaches retry again");
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: /Opening your text|Đang mở bài đọc/ }).waitFor();
+    const link = page.locator("main").getByRole("link", { name: /Back to the library|Về thư viện/ });
+    await link.focus();
+    release();
+    await retry.waitFor();
+    assert.ok(await link.evaluate(el => el === document.activeElement), "Slow retry must not steal focus from navigation");
+    assert.equal(requests, 3);
+    await context.close();
+    results.push({ kind: "retry-focus", failedRetry: "pass", preserveDeliberateMove: "pass" });
   }
 
   // A local background rereading supersedes a still-pending account request.

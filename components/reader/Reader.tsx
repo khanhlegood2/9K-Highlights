@@ -60,6 +60,11 @@ export function Reader({
 }) {
   const { userId, isSignedIn } = useAuth();
   const { article, status, retry, replace } = useReaderArticle(id, initial, isSignedIn ? userId ?? null : null);
+  const retryFocus = useRef<string | null>(null);
+  const retryFromUI = () => {
+    retryFocus.current = id;
+    retry();
+  };
   // A text renamed on the shelf keeps its new name here too.
   const renamed = useStore((s) => s.library.find((x) => x.id === id)?.title);
   const shown = useMemo(() => (article ? displayArticle(renamed && renamed !== article.title ? { ...article, title: renamed } : article) : null), [article, renamed]);
@@ -90,7 +95,22 @@ export function Reader({
     if (el) window.scrollBy({ top: el.getBoundingClientRect().top - k.top, behavior: "instant" });
   }, [article]);
 
-  if (!shown) return <ReaderRecovery status={status === "ready" ? "loading" : status} retry={retry} />;
+  // Retry removes its button while loading. Keep keyboard users at the result
+  // instead of dropping them onto body, without stealing focus from navigation
+  // or a settings/account control they chose while the request was pending.
+  useLayoutEffect(() => {
+    if (retryFocus.current === null) return;
+    const main = document.getElementById("main-content");
+    const active = document.activeElement;
+    if (retryFocus.current !== id || (active !== document.body && active !== main)) {
+      retryFocus.current = null;
+      return;
+    }
+    main?.focus({ preventScroll: true });
+    if (status !== "loading") retryFocus.current = null;
+  }, [id, shown, status]);
+
+  if (!shown) return <ReaderRecovery status={status === "ready" ? "loading" : status} retry={retryFromUI} />;
   return <ReaderInner key={shown.id} article={shown} aboveTitle={aboveTitle} afterText={afterText} attribution={attribution} />;
 }
 

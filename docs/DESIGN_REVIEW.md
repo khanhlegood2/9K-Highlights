@@ -1,6 +1,8 @@
 # Reader design review — compact mobile header
 
-**Status: preview candidate; awaiting user approval, not merged to production.**
+**Status: user authorized completion and merge after final checks.**
+
+Current merge/deployment evidence is recorded in [PR #47](https://github.com/khanhlegood2/9K-Highlights/pull/47); the branch links below remain available for comparison.
 
 ## Links
 
@@ -14,7 +16,7 @@ Branch preview (updates when this branch is pushed):
 - [Personal-text loading/recovery shell](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/design-recovery-review) — uses the current session’s real API result, not a fake demo.
 - [Library — regression comparison](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/library)
 
-Approved-production comparison:
+Stable production entry (updated after successful merge/deployment):
 [Genesis 1](https://9k-highlights.vercel.app/read/gen-1).
 The branch URL is a Vercel preview and may require the owner's Vercel session if
 protection is enabled. Do not disable deployment protection or share account
@@ -66,8 +68,9 @@ production demo logic; see `test:reader-recovery` and its CI screenshots.
 - Is the globe-only toggle clear enough, or should the word “Web” remain?
 - Are the end-of-chapter cards clear and easy to reach without interrupting the text?
 
-Please approve or give edits before merging this layout change. Prior merged
-contrast/input fixes remain live independently of this candidate.
+The user has now authorized completing and merging this change after checks.
+The questions above remain useful for subsequent real-device feedback, not a
+remaining approval gate. Prior contrast/input fixes were released independently.
 
 ## Evidence and limitations
 
@@ -95,3 +98,13 @@ keyboard Enter with an active paragraph cursor, reload/cross-tab choice, clearin
 and malformed preference, licences, long book names, one-chapter books, canon
 ends and no duplicate corpus downloads. Local blocked-storage behavior also passes.
 `npm run test:scripture-flow` is included in `check:ui` and PR CI.
+
+
+## Final keyboard review
+
+Reproduced focus falling onto `body` after a failed retry. Retry now keeps focus
+at the main result region through loading and either outcome. If the user moves
+to navigation/settings while waiting, completion does not take focus back.
+Regression tests cover successful retry in all three recovery profiles, failed
+retry followed by Tab back to retry, and preserving a deliberate move during a
+held response. This does not replace testing with an actual screen reader.

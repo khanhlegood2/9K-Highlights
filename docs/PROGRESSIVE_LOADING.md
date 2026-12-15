@@ -288,3 +288,9 @@ Consulted React's pinned
 [`useEffect` cleanup guidance](https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useEffect.md)
 and the installed Next.js expected-error-handling guide. No external example code
 was copied, dependency installed or third-party application merged.
+
+Final keyboard review also covers focus continuity: retry focuses the main
+result region after its button is removed, including a failed retry, without
+overriding a deliberate focus move during loading. The user has authorized
+completion/merge after verification; prior “unmerged candidate” notes describe
+the earlier review stage. See PR #47 for current deployment evidence.

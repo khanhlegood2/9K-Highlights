@@ -202,3 +202,9 @@ Recovery screenshots at 320px Paper and 390px Night were inspected for hierarchy
 wrapping and action visibility. Fixtures use the documented local font stub;
 real-font CI is separate. No new design score, real-device, live-auth/account-switch,
 complete WCAG, speed or field-performance claim is made. Layout remains unmerged.
+
+Final release gate: the user authorized completion and merge after checks. A
+reproduced retry-focus loss was corrected and covered by success/failure/no-focus-
+steal regressions; the full local production-fixture suite passed again. Earlier
+“unmerged” descriptions record the review stage, not a standing release block.
+Real-device and live-account limitations, and the provisional score, remain.
