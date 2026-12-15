@@ -114,16 +114,18 @@ function ensure(color, ground, target) {
   return mix(color, away, hi);
 }
 
-/** A quiet tone between a paper and its ink, exactly readable enough. */
-function quiet(bg, fg, target) {
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (contrast(mix(bg, fg, mid), bg) >= target) hi = mid;
-    else lo = mid;
+/** Validate the *serialized* color on every surface, not just base paper.
+ * 4.6 gives rounding headroom over the normal-text 4.5:1 floor. */
+function ensureSurfaces(color, surfaces, target = 4.6) {
+  const grounds = surfaces.map(c => hexToRgb(toHex(c)));
+  const worst = c => Math.min(...grounds.map(bg => contrast(c, bg)));
+  let candidate = color;
+  for (let i = 0; i < 8; i++) {
+    candidate = grounds.reduce((c, bg) => ensure(c, bg, target), candidate);
+    const serialized = hexToRgb(toHex(candidate));
+    if (worst(serialized) >= 4.5) return serialized;
   }
-  return mix(bg, fg, hi);
+  throw new Error(`Serialized text fails on its surfaces: ${worst(candidate)}`);
 }
 
 // ------------------------------------------------------------------- grounds
@@ -149,8 +151,10 @@ function ground(p) {
   // Three levels of quiet. The preset's own second ink and muted tone lead,
   // since they are the design; each is only pushed if it fails to read.
   const ink2 = ensure(oklchToRgb(p.ink2 ?? p.ink), bg, 7);
-  const ink3 = ensure(oklchToRgb(p.muted ?? p.ink), bg, 4.6);
-  const ink4 = quiet(bg, fg, 2.6);
+  const surfaces = [bg, bgRaised, bgSunk, bgPill];
+  const ink3 = ensureSurfaces(oklchToRgb(p.muted ?? p.ink), surfaces, 5);
+  // ink-4 is used for attribution, timestamps and hints, not just decoration.
+  const ink4 = ensureSurfaces(mix(bg, fg, 0.5), surfaces);
 
   const rule = dark ? mix(fg, bg, 0.87) : mix(fg, bg, 0.88);
   const ruleStrong = dark ? mix(fg, bg, 0.75) : mix(fg, bg, 0.78);
@@ -159,8 +163,8 @@ function ground(p) {
   // It is the ink, exactly as the built-in grounds do it.
   const lensBg = fg;
   const lensFg = dark ? mix(bg, fg, 0.02) : mix(bg, fg, 0.04);
-  const lensMute = mix(lensBg, lensFg, 0.58);
   const lensHover = mix(lensBg, lensFg, 0.13);
+  const lensMute = ensureSurfaces(mix(lensBg, lensFg, 0.58), [lensBg, lensHover]);
 
   // The pen: the preset's accent, pressed until it reads. Both tones are made,
   // because the reader can switch between light and dark faces, and the pen
@@ -183,6 +187,9 @@ function ground(p) {
     ["pen on light paper", contrast(penL, lightPaper), 4.5],
     ["pen on dark paper", contrast(penD, darkPaper), 4.5],
     ["lens text", contrast(lensFg, lensBg), 7],
+    ...[fg, ink2, ink3, ink4].flatMap((color, i) => surfaces.map(bg =>
+      [`serialized ink level ${i + 1} on surface`, contrast(hexToRgb(toHex(color)), hexToRgb(toHex(bg))), 4.5]
+    )),
   ];
   for (const [what, got, least] of must) {
     if (got < least) throw new Error(`${p.slug}: ${what} is ${got.toFixed(2)}:1, needs ${least}:1`);
@@ -224,6 +231,16 @@ function ground(p) {
       "--rubric-text": dark ? "var(--pen-d-text)" : "var(--pen-l-text)",
       "color-scheme": dark ? "dark" : "light",
     },
+    textPens: Object.fromEntries(Object.entries({
+      vermilion: dark ? penDText : penLText,
+      cobalt: hexToRgb(dark ? "#9bb7ff" : "#234cb4"),
+      moss: hexToRgb(dark ? "#a2d29f" : "#316934"),
+      graphite: hexToRgb(dark ? "#ddd7cb" : "#3a3936"),
+    }).flatMap(([name, color]) => {
+      const readable = toHex(ensureSurfaces(color, surfaces));
+      // Keep the stylesheet small: emit only genuinely corrected pen tones.
+      return readable === toHex(color) ? [] : [[name, readable]];
+    })),
     pens: {
       "--pen-l": toHex(penL),
       "--pen-l-text": toHex(penLText),
@@ -286,7 +303,7 @@ const css = (vars, indent = "  ") =>
 const groundCss = built
   .map(
     ({ p, key, g }) =>
-      `/* ${RENAMED[p.slug]?.label ?? p.name}: ${p.genre}, ${p.band} paper.\n   Heads: ${p.display?.class ?? "—"} (${p.display?.face ?? "—"} in the catalog) -> ${DISPLAY_FACE[p.display?.class]?.face ?? "the page's own display face"}. */\n[data-theme="${key}"] {\n${css({ ...g.vars, ...displayVars(p) }, "  ")}\n}\n\n/* Its accent as the default pen. The other three pens are the reader's, untouched. */\n[data-theme="${key}"][data-pen="vermilion"] {\n${css(g.pens, "  ")}\n}`
+      `/* ${RENAMED[p.slug]?.label ?? p.name}: ${p.genre}, ${p.band} paper.\n   Heads: ${p.display?.class ?? "—"} (${p.display?.face ?? "—"} in the catalog) -> ${DISPLAY_FACE[p.display?.class]?.face ?? "the page's own display face"}. */\n[data-theme="${key}"] {\n${css({ ...g.vars, ...displayVars(p) }, "  ")}\n}\n\n/* Its accent as the default pen. Text tones below adapt to every surface. */\n[data-theme="${key}"][data-pen="vermilion"] {\n${css(g.pens, "  ")}\n}\n\n${Object.entries(g.textPens).map(([pen, color]) => `[data-theme="${key}"][data-pen="${pen}"] { --rubric-text: ${color}; }`).join("\n")}`
   )
   .join("\n\n");
 

@@ -185,3 +185,22 @@ code. No additional runtime dependency or unrelated upstream application was mer
   builds with real font declarations, uploads the technical audit and needs no
   database/AI/account secrets. It does not migrate a database. CI success is only
   claimed after the actual GitHub job completes.
+
+
+## Contrast/input follow-up and GitHub source review
+
+`npm run check:ui` also runs `test:mobile-input` and `audit:contrast`. CI regenerates
+themes and checks for generator/output drift before building, then uploads both
+mobile and contrast reports. Color adjustments are build-time only; no client
+module or dependency was added. The 25 pen-text overrides are emitted only where
+needed instead of expanding every theme/pen combination in the CSS.
+
+Reviewed Adobe React Spectrum's
+[`useViewportSize.ts`](https://github.com/adobe/react-spectrum/blob/399190c7f6bfd486764b99e721b680a78d62c49d/packages/react-aria/src/utils/useViewportSize.ts)
+(Apache-2.0, copyright Adobe) to understand its visualViewport, zoom and iOS keyboard
+handling. **No source was copied and no package/branch was merged.** Its careful
+zoom/keyboard-specific behavior is why this patch does not introduce a simplistic
+viewport-resize hook or claim real-keyboard correctness from Chromium emulation.
+The smaller project fixes use CSS input sizing and an original composition-key
+handler; real iOS validation remains outstanding. Installed Next CSS guide was
+reviewed before editing global styles. See the design audit for measured results.

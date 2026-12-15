@@ -47,6 +47,17 @@ State whether the overall score is provisional (e.g. local fonts stubbed, no rea
 phone/auth). Quantitative performance claims need comparable actual measurements;
 do not invent speed percentages, testimonials, benchmark results or certifications.
 
+## Token contrast guard (separate from the 0–100 heuristic)
+
+Run `npm run audit:contrast` against the production build. Include all themes and
+pens, every surface on which text can appear, inverted menu hover states and
+serialized-color rounding. Treat hints, attribution and placeholders as text,
+not decorative ink. React/theme effects must not overwrite the measured theme.
+Change the generator, not generated CSS. Keep paper/main ink identity; adjust
+failing text tones and emit only necessary pen-text overrides. A passing token
+matrix does not certify alpha overlays, focus indicators, images or full WCAG.
+Record actual tested pairs and minimum contrast; do not award a design 100 from it.
+
 ## Report and repair
 
 For each issue give severity (P0 broken/private-data risk, P1 task blocked,

@@ -47,7 +47,7 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 ## Required evidence
 
 - `npm run lint`, `npm run build` / real-font deployment build.
-- `npm run check:ui` (functional + modal + technical guard) or individual
+- `npm run check:ui` (functional + modal + input + token/technical guards) or individual
   `npm run test:progressive`, `npm run test:dialogs`, `npm run audit:mobile` against a running production
   server. `npx playwright install chromium` or `CHROMIUM_PATH` is required.
 - Compare like-for-like **cold** contexts; do not run performance tests concurrently.

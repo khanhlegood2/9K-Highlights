@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run themes
+      - run: git diff --exit-code -- app/game9k-themes.css lib/theme-presets.ts
       - run: npm run lint
       # No database credentials or migrations in this guest/browser check.
       - run: npm run scripture
@@ -32,7 +34,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mobile-technical-audit
-          path: .arena/quality/mobile-audit.json
+          name: reader-technical-audits
+          path: |
+            .arena/quality/mobile-audit.json
+            .arena/quality/contrast-audit.json
           if-no-files-found: ignore
           retention-days: 7

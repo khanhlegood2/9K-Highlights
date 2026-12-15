@@ -69,6 +69,7 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
   .lib-chips { scroll-padding-inline: 16px; }
   .lib-chips button { flex-shrink: 0; }
   .composer { bottom: calc(12px + var(--safe-bottom)); }
+  .composer button[type="submit"] { min-width: var(--touch-target); }
   .sheet { padding-bottom: var(--safe-bottom); }
   .prose-read { overflow-wrap: break-word; }
   .prose-read table { max-width: 100%; }

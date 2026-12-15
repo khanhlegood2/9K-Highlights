@@ -30,7 +30,8 @@
    including the shared :root. */
 @layer base {
 
-/* Light grounds. Each sets its own neutrals; the pen colour is layered on top. */
+/* Light grounds. Text neutrals read at >=4.5:1 on all four surfaces;
+   ink-4 includes attribution/hints, so it is not a decorative-only color. */
 :root,
 [data-theme="paper"] {
   --bg: #f6f3ec;
@@ -38,15 +39,15 @@
   --bg-sunk: #ede8dd;
   --ink: #1d1b18;
   --ink-2: #4b463f;
-  --ink-3: #857e72;
-  --ink-4: #aba394;
+  --ink-3: #676159;
+  --ink-4: #6b675e;
   --rule: #e5dfd2;
   --rule-strong: #d3cab8;
   --hl: rgb(242 196 56 / 0.46);
   --hl-strong: rgb(242 196 56 / 0.7);
   --lens-bg: #1d1b18;
   --lens-fg: #f3efe6;
-  --lens-mute: #9a9285;
+  --lens-mute: #a19a8d;
   --lens-hover: #34312c;
   --shadow-pop: 0 1px 1px rgb(40 30 20 / 0.04), 0 14px 36px -14px rgb(40 30 20 / 0.3), 0 3px 8px -3px rgb(40 30 20 / 0.1);
   --shadow-card: 0 1px 1px rgb(40 30 20 / 0.03), 0 10px 26px -16px rgb(40 30 20 / 0.24);
@@ -64,15 +65,15 @@
   --bg-sunk: #e7d9bb;
   --ink: #33281b;
   --ink-2: #5a4a36;
-  --ink-3: #8c785c;
-  --ink-4: #ae9b78;
+  --ink-3: #655744;
+  --ink-4: #685d4a;
   --rule: #e0cfad;
   --rule-strong: #d1bd96;
   --hl: rgb(236 186 50 / 0.42);
   --hl-strong: rgb(236 186 50 / 0.66);
   --lens-bg: #2e2418;
   --lens-fg: #f4ead6;
-  --lens-mute: #a8957a;
+  --lens-mute: #b5a58e;
   --lens-hover: #463a2a;
   --bg-pill: #fbf5e8;
   --grain-opacity: 0.06;
@@ -84,15 +85,15 @@
   --bg-sunk: #f1f1ef;
   --ink: #141518;
   --ink-2: #45474d;
-  --ink-3: #82848a;
-  --ink-4: #abadb3;
+  --ink-3: #65676c;
+  --ink-4: #6b6c70;
   --rule: #e9e9e6;
   --rule-strong: #d7d7d3;
   --hl: rgb(250 210 60 / 0.42);
   --hl-strong: rgb(250 210 60 / 0.66);
   --lens-bg: #141518;
   --lens-fg: #f5f5f4;
-  --lens-mute: #8e9096;
+  --lens-mute: #95969c;
   --lens-hover: #2c2e33;
   --bg-pill: #ffffff;
   --shadow-pop: 0 1px 1px rgb(15 20 30 / 0.04), 0 14px 36px -14px rgb(15 20 30 / 0.22), 0 3px 8px -3px rgb(15 20 30 / 0.08);
@@ -107,8 +108,8 @@
   --bg-sunk: #24221e;
   --ink: #e9e3d6;
   --ink-2: #b6ae9e;
-  --ink-3: #878073;
-  --ink-4: #5b564d;
+  --ink-3: #a6a197;
+  --ink-4: #9d9a94;
   --rule: #2c2a26;
   --rule-strong: #3e3a34;
   --hl: rgb(240 196 70 / 0.2);
@@ -118,7 +119,7 @@
   --key-a: 19%;
   --lens-bg: #ece6d9;
   --lens-fg: #191714;
-  --lens-mute: #7d766a;
+  --lens-mute: #5d574f;
   --lens-hover: #d6cfbf;
   --bg-pill: #34312b;
   --shadow-pop: 0 1px 1px rgb(0 0 0 / 0.3), 0 18px 44px -14px rgb(0 0 0 / 0.65), 0 3px 8px -3px rgb(0 0 0 / 0.4);
@@ -136,8 +137,8 @@
   --bg-sunk: #1c222c;
   --ink: #e3e8f0;
   --ink-2: #abb4c1;
-  --ink-3: #7a8594;
-  --ink-4: #505a69;
+  --ink-3: #9ca5b0;
+  --ink-4: #989da6;
   --rule: #232b36;
   --rule-strong: #303947;
   --hl: rgb(240 200 80 / 0.2);
@@ -147,7 +148,7 @@
   --key-a: 19%;
   --lens-bg: #e3e8f0;
   --lens-fg: #10141a;
-  --lens-mute: #6c7685;
+  --lens-mute: #515864;
   --lens-hover: #c9d0db;
   --bg-pill: #2c3441;
   --shadow-pop: 0 1px 1px rgb(0 0 0 / 0.35), 0 18px 44px -14px rgb(0 0 0 / 0.7), 0 3px 8px -3px rgb(0 0 0 / 0.45);
@@ -323,10 +324,10 @@ kbd,
 
 }
 
-/* iOS Safari zooms the page into any field under 16px when it takes focus. On
-   touch screens every field is 16px, so asking a question keeps the page still.
-   Important, so it beats the text-[14px] utilities and the field classes in library.css. */
-@media (pointer: coarse) {
+/* iOS Safari can focus-zoom fields below 16px. Keep the existing touch-screen
+   rule and include narrow fine-pointer windows (e.g. an attached trackpad).
+   Do not disable browser zoom. Important beats utility/library field classes. */
+@media (pointer: coarse), (max-width: 767px) {
   input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]),
   textarea,
   select {
