@@ -108,3 +108,12 @@ to navigation/settings while waiting, completion does not take focus back.
 Regression tests cover successful retry in all three recovery profiles, failed
 retry followed by Tab back to retry, and preserving a deliberate move during a
 held response. This does not replace testing with an actual screen reader.
+
+## Follow-up: returning after a change in another tab
+
+With two tabs open, select English in A, open its book picker, select 2015 in B,
+then use Back in A. A should now follow 2015, including the correct attribution,
+without needing reload. Removing the saved preference while A is away should
+restore 1926 on return. Rejected storage writes still keep an explicit selection
+in the current tab's memory. This is a continuity fix, not a new layout or account
+sync feature; automated lifecycle-event tests are not actual-phone certification.
