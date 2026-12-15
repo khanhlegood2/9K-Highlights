@@ -88,3 +88,10 @@ storage value rather than trusting a queued payload. Preserve rejected-write
 memory choices when disk has not changed. Test real client leave/Back across two
 tabs, write-only denial and reads becoming available; distinguish synthetic
 resume-handler coverage from genuine BFCache/OS-suspension evidence.
+
+A browser bookmark or syntactically valid chapter ID is not proof that a chapter
+exists. Use `scriptureBookmark` against the available canon before building resume
+links, including progress-derived candidates. Share post-mount lifecycle refresh
+across home/picker/library; malformed/deleted data must clear stale targets.
+`test:scripture-bookmark` covers all canonical helper targets and an explicitly
+limited browser subset. Do not claim persistence when bookmark writes are denied.

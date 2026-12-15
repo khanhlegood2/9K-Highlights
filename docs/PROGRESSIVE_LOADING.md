@@ -324,3 +324,36 @@ chapter downloads occurred. Synthetic lifecycle events do not certify actual
 BFCache restoration or phone OS suspension. The public 1926 SSR snapshot and its
 possible client-restore flash remain unchanged. React's pinned external-store
 documentation was reviewed again; no third-party source was copied or merged.
+
+## Canonical bookmarks across resume surfaces
+
+A malformed stored bookmark (`{ usfm: 42, chapter: 3 }`) reproduced the `/bible`
+error boundary. The mount-time lookup rendered an unchecked bookmark through
+`chapterId`, which expects a string. Invalid chapter bounds could also create a
+nonexistent Continue target. The regression was exercised against the previous
+production fixture before the fix; it failed after allowing the mount effect to
+commit, rather than accidentally passing on the still-visible server heading.
+
+`scriptureBookmark(toc, unknown)` now returns a canonical copy only for a real
+book and integer chapter in the available canon. `useScriptureBookmark` shares
+post-mount parsing/validation and scoped same-document/storage/focus/page-show/
+visibility refresh across `/bible`, the home Scripture band and library spines.
+Invalid/cleared/unreadable storage clears the stale target instead of keeping it.
+The chapter writer keeps the existing `{ usfm, chapter }` format and emits a
+same-document notification after a successful save. Writes are best effort; no
+bookmark-in-memory persistence is promised if storage rejects the save.
+
+The home band's existing precedence remains: most recent valid Scripture progress,
+then a valid last-opened chapter, then John 3. Syntactically plausible but unknown
+books/out-of-range chapters in progress no longer hide a later valid candidate.
+The picker Continue label uses the selected UI language and has a minimum 44px
+height, with wrapping for long book names. No public HTML personalization,
+account format, schema, identity/ownership, corpus or provider change is involved.
+
+`test:scripture-bookmark` is included in `check:ui`/PR CI. It checks all 1,189
+canonical bookmark **helper targets**, three browser profiles (320px vi/Paper,
+390px en/Night, 1440px en/Paper), malformed/removed/changed storage, canonical
+progress precedence, home/picker/library targets, blocked reads/writes, public
+server HTML, same-document chapter writing and keyboard resume. Synthetic
+page-show coverage is a handler check, not real-device/BFCache certification.
+The existing public SSR defaults and edition-restore flash remain unchanged.

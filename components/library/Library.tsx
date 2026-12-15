@@ -10,7 +10,8 @@ import { forgetCover, paintAll } from "@/lib/covers";
 import { isScripture, SORTS, sortBooks, sortTopics, TAGS, TOPIC, TOPICS, topicOf, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideBook, hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLE_META as SAMPLES } from "@/lib/sample-meta";
-import { chapterId, LAST_KEY, parseChapterId, type ScriptureToc } from "@/lib/scripture";
+import { chapterId, parseChapterId, type ScriptureToc } from "@/lib/scripture";
+import { useScriptureBookmark } from "@/lib/scripture-bookmark";
 import { scriptureSpine, scriptureKey } from "@/lib/scripture-shelf";
 import { applySettings } from "@/lib/settings";
 import { backfill } from "@/lib/shelving";
@@ -46,8 +47,6 @@ const SORT_LABEL: Record<Sort, (lang: Lang) => string> = {
 
 const SEEN_KEY = "gloss:library-seen";
 
-/** Where the reader's bookmark sits in the canon, as the chapter page leaves it. */
-type Bookmark = { usfm: string; chapter: number };
 /** Samples stay on the shelf until it has this many texts of your own, or for good once opened, unless taken off. */
 const SAMPLES_UNTIL = 6;
 
@@ -86,7 +85,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   };
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   const [leaving, setLeaving] = useState(false);
-  const [bookmark, setBookmark] = useState<Bookmark | null>(null);
+  const bookmark = useScriptureBookmark(toc);
   // The shelf is drawn from the first frame in the browser, not after the store
   // has finished reading IndexedDB: the canon is here already, and it goes first.
   const [mounted, setMounted] = useState(false);
@@ -102,18 +101,6 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
       setLastSeen(Number(localStorage.getItem(SEEN_KEY)) || 0);
       localStorage.setItem(SEEN_KEY, String(Date.now()));
     } catch {}
-    // The canon's volumes open where the reader left off: one bookmark, in
-    // lib/scripture.ts, kept by the chapter page whenever a chapter is opened.
-    const bookmarked = () => {
-      try {
-        const at = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null") as Bookmark | null;
-        setBookmark(at && at.usfm && at.chapter ? at : null);
-      } catch {}
-    };
-    bookmarked();
-    // Coming back to this tab, after reading elsewhere: the bookmark moved.
-    window.addEventListener("focus", bookmarked);
-    return () => window.removeEventListener("focus", bookmarked);
   }, [hydrate]);
 
   const [wave, setWave] = useState<Wave | null>(null);
@@ -226,7 +213,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
       .filter((b) => !hidden.has(scriptureKey(b.usfm)))
       .map((b) => {
         const spine = scriptureSpine(b, lang);
-        const at = bookmark && bookmark.usfm === b.usfm ? Math.min(Math.max(1, bookmark.chapter), b.chapters.length) : 1;
+        const at = bookmark && bookmark.usfm === b.usfm ? bookmark.chapter : 1;
         const id = at === 1 ? spine.id : chapterId(b.usfm, at);
         const p = hydrated ? progress[id] : undefined;
         return {

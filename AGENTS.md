@@ -430,7 +430,7 @@ state by mutating the corpus, dropping attribution, or fetching a second copy of
 server-seeded editions. Top arrows/footer cards share `chapterNeighbors` in
 `lib/scripture.ts`. Run `npm run test:scripture-flow` (Node 22+, Chromium), included
 in `check:ui`; helper coverage is all 1,189 canonical chapters, browser coverage
-is the explicitly reported subset. The current layout remains a review candidate.
+is the explicitly reported subset. The compact layout was released in PR #47.
 
 ### Personal-text loading and recovery
 
@@ -442,3 +442,13 @@ cleanup and text replacements cancel old requests; retain local-first behavior
 and the existing identity/ownership semantics. `ReaderRecovery` keeps bilingual
 status, retry and library/Scripture routes available. `test:reader-recovery` runs
 in `check:ui`, with mocked responses explicitly not proving real account flows.
+
+
+### Canonical resume bookmarks
+
+Use `scriptureBookmark(toc, unknown)` to validate browser/progress targets against
+real books and chapter bounds. `lib/scripture-bookmark.ts` shares post-mount read,
+validation and scoped refresh for home/picker/library. Keep the existing last-opened
+bookmark shape separate from progress/account data; invalid/deleted input clears
+stale targets. Failed bookmark writes must not stop reading and do not imply a
+persistent saved location. Run `test:scripture-bookmark` (included in `check:ui`).

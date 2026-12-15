@@ -117,3 +117,13 @@ without needing reload. Removing the saved preference while A is away should
 restore 1926 on return. Rejected storage writes still keep an explicit selection
 in the current tab's memory. This is a continuity fix, not a new layout or account
 sync feature; automated lifecycle-event tests are not actual-phone certification.
+
+## Follow-up: safe Continue targets
+
+On `/bible`, Continue should name the book in the chosen UI language and remain
+easy to activate with keyboard/touch. It reflects a valid chapter opened in
+another tab without a reload. Invalid or removed browser bookmarks should hide
+Continue, not open a broken route or the error boundary. The home Scripture band
+prefers valid recent reading progress, then the bookmark; library spines use the
+same validated bookmark. With blocked bookmark storage, reading still works but
+saving the last-opened location is not guaranteed.

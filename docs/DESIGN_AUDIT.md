@@ -224,3 +224,19 @@ seeded corpus requests. Three blocked-storage modes cover remount/resume and
 recovering readable storage. Full local production-fixture checks pass. Synthetic
 resume events are handler tests, not real-device/BFCache certification; live
 account and actual-device/screen-reader limits remain unchanged.
+
+## Resume target validation — continuity follow-up
+
+P2 reproduced: malformed browser bookmark data sends `/bible` to its error
+boundary; nonexistent chapters can appear as Continue targets. Resume surfaces
+now share canonical validation and post-mount refresh. Home progress must also
+resolve to a real chapter before it can outrank a valid bookmark. Corrupt input
+is ignored, not silently clamped to some different final chapter.
+
+Minor picker correction: English Continue now uses the English book name; its
+control has a minimum 44px height and can wrap long labels. No layout redesign or
+score change (**82/100 provisional**). Full fixture-build `check:ui` passes,
+including a new three-profile bookmark suite and existing edition, recovery,
+keyboard/dialog/input/contrast checks. All 1,189 bookmark helper targets pass;
+this is not exhaustive rendered-page coverage. Actual-device, live-account and
+screen-reader testing remains unverified. No account/schema/provider changes.

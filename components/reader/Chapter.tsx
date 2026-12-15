@@ -8,8 +8,9 @@ import { Reader } from "./Reader";
 import { useLang } from "@/lib/store";
 import { displayArticle } from "@/lib/article";
 import { chapterArticle, SOURCES } from "@/lib/scripture-text";
-import { chapterId, chapterNeighbors, chapterPath, LAST_KEY, type ChapterText, type ScriptureBook, type ScriptureToc, type Tongue } from "@/lib/scripture";
+import { chapterId, chapterNeighbors, chapterPath, type ChapterText, type ScriptureBook, type ScriptureToc, type Tongue } from "@/lib/scripture";
 import { useChapter } from "@/lib/scripture-client";
+import { rememberScriptureChapter } from "@/lib/scripture-bookmark";
 import { useScriptureEdition } from "@/lib/scripture-edition";
 import { ChapterNavigation } from "./ChapterNavigation";
 
@@ -44,9 +45,7 @@ export function Chapter({
 
   // Remembered for the canon page: "Continue · Giăng 3".
   useEffect(() => {
-    try {
-      localStorage.setItem(LAST_KEY, JSON.stringify({ usfm: book.usfm, chapter }));
-    } catch {}
+    rememberScriptureChapter({ usfm: book.usfm, chapter });
   }, [book.usfm, chapter]);
 
   const article = useMemo(() => chapterArticle(book, chapter, body, tongue), [book, chapter, body, tongue]);
