@@ -95,6 +95,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
   await page.route(/\.js(?:\?|$)/, r => r.abort());
   await page.goto(base + "/read/gen-1");
+  // Next's inline stream-reveal script can wait for an animation frame after
+  // load. Require actual visibility within a bound, without unblocking any app
+  // bundle or mistaking hidden streamed DOM for usable reading content.
+  await page.locator(".prose-read [data-block]").first().waitFor({ state: "visible", timeout: 5000 });
   assert.equal(await page.locator(".prose-read [data-block]").count(), 31);
   assert.ok(await page.locator(".prose-read [data-block]").first().isVisible());
   await page.locator(".chapter-details summary").click();

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { chapterId, isNewTestament, LAST_KEY, type ScriptureBook, type ScriptureToc } from "@/lib/scripture";
+import { chapterId, isNewTestament, type ScriptureBook, type ScriptureToc } from "@/lib/scripture";
+import { useScriptureBookmark } from "@/lib/scripture-bookmark";
 import { useLang, useStore } from "@/lib/store";
 
 /**
@@ -21,19 +22,12 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
   const [query, setQuery] = useState("");
   const [usfm, setUsfm] = useState(toc.books.find((b) => b.num === 43)?.usfm ?? toc.books[0].usfm);
   const book = toc.books.find((b) => b.usfm === usfm) ?? toc.books[0];
-  // Read after mount: localStorage during render would differ from what the server sent.
-  const [last, setLast] = useState<{ usfm: string; chapter: number } | null>(null);
+  const last = useScriptureBookmark(toc);
+  const lastBook = last ? toc.books.find(b => b.usfm === last.usfm) : null;
   // The reader's own language and theme live in the store, which every page hydrates itself.
   useEffect(() => {
     hydrate();
   }, [hydrate]);
-
-  useEffect(() => {
-    try {
-      const at = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null") as { usfm: string; chapter: number } | null;
-      if (at) setLast(at);
-    } catch {}
-  }, []);
 
   const q = query.trim().toLowerCase();
   const shown = q ? toc.books.filter((b) => b.vi.toLowerCase().includes(q) || b.en.toLowerCase().includes(q) || b.abbr.toLowerCase() === q) : toc.books;
@@ -57,12 +51,12 @@ export function Scripture({ toc }: { toc: ScriptureToc }) {
         </p>
       </header>
 
-      {last && (
+      {last && lastBook && (
         <Link
           href={`/read/${chapterId(last.usfm, last.chapter)}`}
-          className="mb-8 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-medium text-bg"
+          className="mb-8 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-bg"
         >
-          {lang === "vi" ? "Đọc tiếp" : "Continue"} · {toc.books.find((b) => b.usfm === last.usfm)?.vi} {last.chapter}
+          {lang === "vi" ? "Đọc tiếp" : "Continue"} · {lang === "vi" ? lastBook.vi : lastBook.en} {last.chapter}
         </Link>
       )}
 

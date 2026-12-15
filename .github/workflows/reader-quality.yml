@@ -40,6 +40,7 @@ jobs:
             .arena/quality/contrast-audit.json
             .arena/quality/reader-layout.json
             .arena/quality/scripture-flow.json
+            .arena/quality/scripture-bookmark.json
             .arena/quality/reader-recovery.json
             .arena/quality/reader-recovery-*.png
           if-no-files-found: ignore

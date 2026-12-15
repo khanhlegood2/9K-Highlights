@@ -11,9 +11,23 @@ server.stderr.on("data", chunk => process.stderr.write(chunk));
 let serverExited = false;
 server.on("exit", () => { serverExited = true; });
 const run = (script, args = []) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [script, ...args], { stdio: "inherit", env: { ...process.env, TEST_BASE_URL: base } });
+  const child = spawn(process.execPath, [script, ...args], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, TEST_BASE_URL: base } });
+  let tail = "";
+  for (const [stream, output] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) stream.on("data", chunk => {
+    output.write(chunk);
+    tail = (tail + chunk.toString()).slice(-6000);
+  });
   child.on("error", reject);
-  child.on("exit", code => code === 0 ? resolve() : reject(new Error(`${script} failed (${code})`)));
+  child.on("close", code => {
+    if (code === 0) return resolve();
+    // Guest-only regressions use fixtures, not account credentials. Surface a
+    // bounded failure excerpt through the Checks API when log downloads fail.
+    if (process.env.GITHUB_ACTIONS === "true") {
+      const message = tail.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+      console.error(`::error file=${script},title=Browser regression failed::${message}`);
+    }
+    reject(new Error(`${script} failed (${code})`));
+  });
 });
 try {
   const deadline = Date.now() + 30_000;
@@ -31,6 +45,7 @@ try {
   await run("scripts/test-mobile-input.mjs");
   await run("scripts/test-reader-layout.mjs");
   await run("scripts/test-scripture-flow.mjs");
+  await run("scripts/test-scripture-bookmark.mjs");
   await run("scripts/test-reader-recovery.mjs");
   await run("scripts/audit-contrast.mjs");
   await run("scripts/audit-mobile.mjs", [`--url=${base}`]);

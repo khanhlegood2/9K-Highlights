@@ -69,6 +69,18 @@ export function parseChapterId(id: string): { usfm: string; chapter: number } | 
 /** The book whose USFM code this is. */
 export const bookByUsfm = (toc: ScriptureToc, usfm: string) => toc.books.find((b) => b.usfm === usfm) ?? null;
 
+export type ScriptureBookmark = { usfm: string; chapter: number };
+
+/** Storage/progress is not a route authority: accept only real chapters of
+ * the available canon. Return a canonical copy, never arbitrary stored fields. */
+export function scriptureBookmark(toc: ScriptureToc | null, value: unknown): ScriptureBookmark | null {
+  if (!toc || !value || typeof value !== "object" || Array.isArray(value)) return null;
+  const at = value as Record<string, unknown>;
+  if (typeof at.usfm !== "string" || typeof at.chapter !== "number" || !Number.isInteger(at.chapter)) return null;
+  const book = bookByUsfm(toc, at.usfm.toUpperCase());
+  return book && at.chapter >= 1 && at.chapter <= book.chapters.length ? { usfm: book.usfm, chapter: at.chapter } : null;
+}
+
 export const isNewTestament = (book: ScriptureBook) => book.num >= 40;
 
 export type ChapterTarget = { book: ScriptureBook; chapter: number };
