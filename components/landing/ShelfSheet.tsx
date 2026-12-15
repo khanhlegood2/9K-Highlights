@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/Modal";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -81,6 +82,7 @@ export function ShelfSheet({
   useEffect(() => {
     if (open) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog:modal")) return;
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, [contenteditable]")) return;
       if (e.key === "s" || e.key === "S") {
         e.preventDefault();
@@ -100,11 +102,6 @@ export function ShelfSheet({
     // Ready to type with a keyboard; on a phone, no keyboard leaping over the list.
     if (window.matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => inputRef.current?.focus());
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onOpenChange(false);
-        return;
-      }
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       // The caret moves in a title being renamed.
       if (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target !== inputRef.current)) return;
@@ -117,11 +114,8 @@ export function ShelfSheet({
       else rows[next].focus();
     };
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
     };
   }, [open, setUI]);
 
@@ -156,201 +150,203 @@ export function ShelfSheet({
 
   // Portalled, so it sits over everything on the page.
   return createPortal(
-    <div className="fixed inset-0 z-[80]" role="presentation">
-      <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.25s both" }} onClick={() => onOpenChange(false)} />
-      <section role="dialog" aria-modal aria-label="Your shelf" className="shelf-sheet">
-        <div className="mx-auto flex h-full w-full max-w-[1040px] flex-col px-5 sm:px-10">
-          <header className="flex flex-wrap items-center gap-x-6 gap-y-4 pb-5 pt-7">
-            <div className="min-w-0 flex-1">
-              <h2 className="flex items-baseline gap-3 font-display text-[30px] leading-none tracking-[-0.015em] text-ink">
-                Your shelf
-                <Link href="/library" className="font-sans text-[13px] tracking-normal text-ink-3 underline decoration-rule-strong underline-offset-4 transition-colors hover:text-ink">
-                  Open the library
-                </Link>
-              </h2>
-              <p className="mt-2 text-[13px] text-ink-3">
-                {view === "highlights"
-                  ? `${allHighlights.length} highlight${allHighlights.length === 1 ? "" : "s"} across your texts`
-                  : `${items.length} texts${counts.reading ? ` · ${counts.reading} in progress` : ""}`}
-              </p>
-            </div>
-            <label className="flex h-10 w-full items-center gap-2 rounded-full border border-rule bg-bg px-3.5 transition-colors focus-within:border-rule-strong sm:w-[300px]">
-              <Search size={15} className="shrink-0 text-ink-4" aria-hidden />
-              <input
-                ref={inputRef}
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={view === "highlights" ? "Search highlights and notes" : "Find a title or author"}
-                aria-label={view === "highlights" ? "Search highlights and notes" : "Find a title or author"}
-                className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 focus-visible:outline-none"
-              />
-            </label>
-            <div className="-mr-2 flex items-center max-sm:absolute max-sm:right-5 max-sm:top-6">
-              {anyNotes && (
-                <button
-                  type="button"
-                  aria-label="Export all notes"
-                  data-tip={exported !== null ? `Exported ${exported} text${exported === 1 ? "" : "s"}` : "Export all notes"}
-                  data-tip-hint={exported !== null ? undefined : "Markdown files, ready for Obsidian"}
-                  onClick={async () => setExported(await exportAll())}
-                  className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
-                >
-                  {exported !== null ? <Check size={16} className="text-good" /> : <Download size={16} />}
-                </button>
-              )}
-              <button
-                type="button"
-                aria-label="Close"
-                data-tip="Close"
-                data-tip-kbd="Esc"
-                onClick={() => onOpenChange(false)}
-                className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
-              >
-                <X size={17} />
-              </button>
-            </div>
-          </header>
-
-          <div role="radiogroup" aria-label="Show" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b border-rule px-1 pb-3">
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                role="radio"
-                aria-checked={view === "texts" && filter === f.key}
-                onClick={() => {
-                  setFilter(f.key);
-                  setUI({ shelf: "texts" });
-                }}
-                disabled={f.key !== "all" && !counts[f.key]}
-                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors disabled:opacity-35 ${
-                  view === "texts" && filter === f.key ? "bg-ink text-bg" : "text-ink-3 hover:bg-sunk hover:text-ink"
-                }`}
-              >
-                {f.label}
-                <span className={`tabular-nums ${view === "texts" && filter === f.key ? "text-bg/60" : "text-ink-4"}`}>{counts[f.key]}</span>
-              </button>
-            ))}
-            {allHighlights.length > 0 && (
-              <>
-                <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 self-center bg-rule" />
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={view === "highlights"}
-                  onClick={() => setUI({ shelf: "highlights" })}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
-                    view === "highlights" ? "bg-ink text-bg" : "text-ink-3 hover:bg-sunk hover:text-ink"
-                  }`}
-                >
-                  Highlights
-                  <span className={`tabular-nums ${view === "highlights" ? "text-bg/60" : "text-ink-4"}`}>{allHighlights.length}</span>
-                </button>
-              </>
-            )}
-          </div>
-
-          {view === "highlights" ? (
-            <ul ref={listRef} className="scroll-thin -mx-3 flex-1 content-start overflow-y-auto px-3 pb-10 pt-2">
-              {shownHighlights.slice(0, 400).map((h, i) => (
-                <HighlightRow
-                  key={h.id}
-                  h={h}
-                  i={i}
-                  title={titles.get(h.articleId)?.title ?? ""}
-                  onOpen={() => {
-                    onOpenChange(false);
-                    onOpen(h.articleId, h.id);
-                  }}
+    <Modal label="Your shelf" onClose={() => onOpenChange(false)}>
+      <div className="fixed inset-0 z-[80]" role="presentation">
+        <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.25s both" }} onClick={() => onOpenChange(false)} />
+        <section className="shelf-sheet">
+          <div className="mx-auto flex h-full w-full max-w-[1040px] flex-col px-5 sm:px-10">
+            <header className="flex flex-wrap items-center gap-x-6 gap-y-4 pb-5 pt-7">
+              <div className="min-w-0 flex-1">
+                <h2 className="flex items-baseline gap-3 font-display text-[30px] leading-none tracking-[-0.015em] text-ink">
+                  Your shelf
+                  <Link href="/library" className="font-sans text-[13px] tracking-normal text-ink-3 underline decoration-rule-strong underline-offset-4 transition-colors hover:text-ink">
+                    Open the library
+                  </Link>
+                </h2>
+                <p className="mt-2 text-[13px] text-ink-3">
+                  {view === "highlights"
+                    ? `${allHighlights.length} highlight${allHighlights.length === 1 ? "" : "s"} across your texts`
+                    : `${items.length} texts${counts.reading ? ` · ${counts.reading} in progress` : ""}`}
+                </p>
+              </div>
+              <label className="flex h-10 w-full items-center gap-2 rounded-full border border-rule bg-bg px-3.5 transition-colors focus-within:border-rule-strong sm:w-[300px]">
+                <Search size={15} className="shrink-0 text-ink-4" aria-hidden />
+                <input
+                  ref={inputRef}
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={view === "highlights" ? "Search highlights and notes" : "Find a title or author"}
+                  aria-label={view === "highlights" ? "Search highlights and notes" : "Find a title or author"}
+                  className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 focus-visible:outline-none"
                 />
-              ))}
-              {!shownHighlights.length && (
-                <li className="py-16 text-center text-[14px] text-ink-3">
-                  {q ? <>No highlight or note matches &ldquo;{q}&rdquo;.</> : "No highlights yet."}
-                </li>
-              )}
-            </ul>
-          ) : (
-
-          <ul ref={listRef} className="scroll-thin -mx-3 grid flex-1 content-start gap-x-6 overflow-y-auto px-3 pb-10 pt-2 md:grid-cols-2">
-            {shown.map((it, i) => (
-              <li key={it.id} className="shelf-row group relative" style={{ animationDelay: `${Math.min(i, 14) * 18}ms` }}>
-                {renaming === it.id ? (
-                  <RenameRow
-                    title={tidyTitle(it.title)}
-                    onDone={(title) => {
-                      setRenaming(null);
-                      if (title && title !== tidyTitle(it.title)) onRename(it.id, title);
-                    }}
-                  />
-                ) : (
-                <>
-                <Link
-                  href={`/read/${it.id}`}
-                  data-row
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey) return;
-                    e.preventDefault();
-                    onOpenChange(false);
-                    onOpen(it.id);
-                  }}
-                  className="flex items-start gap-3.5 rounded-[12px] px-3 py-3 pr-[4.5rem] transition-colors hover:bg-sunk/70 focus-visible:bg-sunk/70 focus-visible:outline-offset-[-2px]"
-                >
-                  <span className="mt-0.5">
-                    <Ring pct={it.pct} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 font-display text-[18px] leading-[1.2] tracking-[-0.01em] text-ink">{tidyTitle(it.title)}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-3">
-                      {it.sample && <span className="rounded-full border border-dashed border-rule-strong px-1.5 text-[11.5px] leading-[17px] text-ink-3">Sample</span>}
-                      <span className="max-w-[60%] truncate">{it.byline}</span>
-                      <span aria-hidden className="text-ink-4">{"·"}</span>
-                      <span className="tabular-nums">{it.pct > 0 && it.pct < 1 ? `${Math.round(it.pct * 100)}% read` : `${readingMinutes(it.words)} min`}</span>
-                      {it.glosses > 0 && (
-                        <>
-                          <span aria-hidden className="text-ink-4">{"·"}</span>
-                          <span className="text-rubric-text">
-                            {it.glosses} note{it.glosses === 1 ? "" : "s"}
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </span>
-                </Link>
-                {!it.sample && (
+              </label>
+              <div className="-mr-2 flex items-center max-sm:absolute max-sm:right-5 max-sm:top-6">
+                {anyNotes && (
                   <button
                     type="button"
-                    aria-label={`Rename ${it.title}`}
-                    data-tip="Rename"
-                    onClick={() => setRenaming(it.id)}
-                    className="absolute right-10 top-3 grid size-7 place-items-center rounded-full text-ink-4 opacity-0 transition-[opacity,background-color] hover:bg-bg hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                    aria-label="Export all notes"
+                    data-tip={exported !== null ? `Exported ${exported} text${exported === 1 ? "" : "s"}` : "Export all notes"}
+                    data-tip-hint={exported !== null ? undefined : "Markdown files, ready for Obsidian"}
+                    onClick={async () => setExported(await exportAll())}
+                    className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
                   >
-                    <PencilLine size={14} />
+                    {exported !== null ? <Check size={16} className="text-good" /> : <Download size={16} />}
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label={it.sample ? `Remove the sample ${it.title}` : `Remove ${it.title} from your shelf`}
-                  data-tip={it.sample ? "Remove this sample" : "Remove from shelf"}
-                  onClick={() => onRemove(it)}
-                  className="absolute right-2 top-3 grid size-7 place-items-center rounded-full text-ink-4 opacity-0 transition-[opacity,background-color] hover:bg-bg hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                  aria-label="Close"
+                  data-tip="Close"
+                  data-tip-kbd="Esc"
+                  onClick={() => onOpenChange(false)}
+                  className="grid size-9 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink"
                 >
-                  <X size={14} />
+                  <X size={17} />
                 </button>
+              </div>
+            </header>
+
+            <div role="radiogroup" aria-label="Show" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b border-rule px-1 pb-3">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={view === "texts" && filter === f.key}
+                  onClick={() => {
+                    setFilter(f.key);
+                    setUI({ shelf: "texts" });
+                  }}
+                  disabled={f.key !== "all" && !counts[f.key]}
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors disabled:opacity-35 ${
+                    view === "texts" && filter === f.key ? "bg-ink text-bg" : "text-ink-3 hover:bg-sunk hover:text-ink"
+                  }`}
+                >
+                  {f.label}
+                  <span className={`tabular-nums ${view === "texts" && filter === f.key ? "text-bg/60" : "text-ink-4"}`}>{counts[f.key]}</span>
+                </button>
+              ))}
+              {allHighlights.length > 0 && (
+                <>
+                  <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 self-center bg-rule" />
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={view === "highlights"}
+                    onClick={() => setUI({ shelf: "highlights" })}
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+                      view === "highlights" ? "bg-ink text-bg" : "text-ink-3 hover:bg-sunk hover:text-ink"
+                    }`}
+                  >
+                    Highlights
+                    <span className={`tabular-nums ${view === "highlights" ? "text-bg/60" : "text-ink-4"}`}>{allHighlights.length}</span>
+                  </button>
                 </>
+              )}
+            </div>
+
+            {view === "highlights" ? (
+              <ul ref={listRef} className="scroll-thin -mx-3 flex-1 content-start overflow-y-auto px-3 pb-10 pt-2">
+                {shownHighlights.slice(0, 400).map((h, i) => (
+                  <HighlightRow
+                    key={h.id}
+                    h={h}
+                    i={i}
+                    title={titles.get(h.articleId)?.title ?? ""}
+                    onOpen={() => {
+                      onOpenChange(false);
+                      onOpen(h.articleId, h.id);
+                    }}
+                  />
+                ))}
+                {!shownHighlights.length && (
+                  <li className="py-16 text-center text-[14px] text-ink-3">
+                    {q ? <>No highlight or note matches &ldquo;{q}&rdquo;.</> : "No highlights yet."}
+                  </li>
                 )}
-              </li>
-            ))}
-            {!shown.length && (
-              <li className="col-span-full py-16 text-center text-[14px] text-ink-3">
-                {q ? <>Nothing on your shelf matches &ldquo;{q}&rdquo;.</> : "Nothing here yet."}
-              </li>
+              </ul>
+            ) : (
+
+            <ul ref={listRef} className="scroll-thin -mx-3 grid flex-1 content-start gap-x-6 overflow-y-auto px-3 pb-10 pt-2 md:grid-cols-2">
+              {shown.map((it, i) => (
+                <li key={it.id} className="shelf-row group relative" style={{ animationDelay: `${Math.min(i, 14) * 18}ms` }}>
+                  {renaming === it.id ? (
+                    <RenameRow
+                      title={tidyTitle(it.title)}
+                      onDone={(title) => {
+                        setRenaming(null);
+                        if (title && title !== tidyTitle(it.title)) onRename(it.id, title);
+                      }}
+                    />
+                  ) : (
+                  <>
+                  <Link
+                    href={`/read/${it.id}`}
+                    data-row
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey) return;
+                      e.preventDefault();
+                      onOpenChange(false);
+                      onOpen(it.id);
+                    }}
+                    className="flex items-start gap-3.5 rounded-[12px] px-3 py-3 pr-[4.5rem] transition-colors hover:bg-sunk/70 focus-visible:bg-sunk/70 focus-visible:outline-offset-[-2px]"
+                  >
+                    <span className="mt-0.5">
+                      <Ring pct={it.pct} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 font-display text-[18px] leading-[1.2] tracking-[-0.01em] text-ink">{tidyTitle(it.title)}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-3">
+                        {it.sample && <span className="rounded-full border border-dashed border-rule-strong px-1.5 text-[11.5px] leading-[17px] text-ink-3">Sample</span>}
+                        <span className="max-w-[60%] truncate">{it.byline}</span>
+                        <span aria-hidden className="text-ink-4">{"·"}</span>
+                        <span className="tabular-nums">{it.pct > 0 && it.pct < 1 ? `${Math.round(it.pct * 100)}% read` : `${readingMinutes(it.words)} min`}</span>
+                        {it.glosses > 0 && (
+                          <>
+                            <span aria-hidden className="text-ink-4">{"·"}</span>
+                            <span className="text-rubric-text">
+                              {it.glosses} note{it.glosses === 1 ? "" : "s"}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </span>
+                  </Link>
+                  {!it.sample && (
+                    <button
+                      type="button"
+                      aria-label={`Rename ${it.title}`}
+                      data-tip="Rename"
+                      onClick={() => setRenaming(it.id)}
+                      className="absolute right-10 top-3 grid size-7 place-items-center rounded-full text-ink-4 opacity-0 transition-[opacity,background-color] hover:bg-bg hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                    >
+                      <PencilLine size={14} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={it.sample ? `Remove the sample ${it.title}` : `Remove ${it.title} from your shelf`}
+                    data-tip={it.sample ? "Remove this sample" : "Remove from shelf"}
+                    onClick={() => onRemove(it)}
+                    className="absolute right-2 top-3 grid size-7 place-items-center rounded-full text-ink-4 opacity-0 transition-[opacity,background-color] hover:bg-bg hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                  >
+                    <X size={14} />
+                  </button>
+                  </>
+                  )}
+                </li>
+              ))}
+              {!shown.length && (
+                <li className="col-span-full py-16 text-center text-[14px] text-ink-3">
+                  {q ? <>Nothing on your shelf matches &ldquo;{q}&rdquo;.</> : "Nothing here yet."}
+                </li>
+              )}
+            </ul>
             )}
-          </ul>
-          )}
-        </div>
-      </section>
-    </div>,
+          </div>
+        </section>
+      </div>
+    </Modal>,
     document.body
   );
 }

@@ -1,0 +1,46 @@
+---
+name: mobile-first
+description: Implement and validate phone-first responsive reader, library and tool interfaces before tablet/desktop, with safe touch targets, overflow, accessibility, language and theme checks.
+---
+
+# Mobile-first — Game9K
+
+Preserve this reader's visual identity, all existing theme/font presets,
+Vietnamese diacritics, verse anchors and local-first shelf. This is not permission
+to redesign the app into a game or import another application's design wholesale.
+
+## Work order
+
+1. Inspect 320, 360 and 390px phones **before** 768px tablet and 1440px laptop.
+   Include coarse pointer, portrait/landscape, zoom, reduced motion and long
+   Vietnamese labels. Never fix mobile by hiding the feature entirely.
+2. One readable column first; add columns only with room. Use `min-width: 0`,
+   wrapping and intentional scroll regions. No global overflow clipping as the
+   only fix: inspect clipped children and intersecting controls too.
+3. Standalone interactive controls should have a 44×44 CSS-pixel hit area.
+   Inline prose links are a separate WCAG spacing/inline exception, not buttons.
+   Keep adjacent targets separated; do not satisfy the size check with overlaps.
+4. Use the existing tokens for color, text, measure, radius and shadows. Keep
+   input text at least 16px on phones to avoid focus zoom. Respect safe-area insets
+   and the virtual keyboard; bottom composer must not hide the active passage.
+5. Give icon controls accessible names, a visible focus state, keyboard escape
+   and meaningful loading/error feedback. Use the skip link and a focusable main.
+   Do not animate layout geometry, use `transition: all`, or gate prose behind
+   opacity/motion. Honor `prefers-reduced-motion`.
+6. For blocking overlays use the shared `Modal` (native top-layer dialog), not
+   just `aria-modal`. Lazy triggers must pass `returnFocus` captured before loading;
+   apply initial field focus after `showModal`. Close native overlays before
+   launching an external account/provider modal or its portal becomes inert.
+   Keep notebook/settings non-modal. Run `npm run test:dialogs` for containment,
+   actual background inertness, Escape, opener return and scroll cleanup.
+7. Validate light/dark, English/Vietnamese, modal open/close, translation switch,
+   local text import and notebook. Check touch + mouse, not just viewport width.
+8. Run `npm run audit:mobile` and `npm run test:progressive`. Inspect screenshots
+   manually: a 100 technical guard score is **not** a 100 design or WCAG score.
+   Browser emulation does not replace iOS/Android device/keyboard testing.
+
+Record problems with route + width + control + expected fix. Score and prioritize
+using `../design-audit/SKILL.md`; retain warnings that have not been resolved.
+
+Reference: original project adaptation of principles reviewed in
+`khanhlx6/hallmark-designai`, pinned in `docs/PROGRESSIVE_LOADING.md`.

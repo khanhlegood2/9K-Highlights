@@ -92,7 +92,7 @@ export function ThemeGrid({
   return (
     <div>
       {/* The reader's own grounds, as they always were. */}
-      <div className="grid grid-cols-6 gap-2">
+      <div className="own-theme-grid grid grid-cols-6 gap-2">
         {OWN.map((x) => (
           <button
             key={x.key}

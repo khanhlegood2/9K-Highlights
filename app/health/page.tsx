@@ -19,9 +19,12 @@ type Check = { ok: boolean; detail?: string };
  */
 export default async function Health({ searchParams }: { searchParams: Promise<{ probe?: string }> }) {
   const { probe } = await searchParams;
-  const probed = probe === "1" && hasHouseKey() ? await probeModels() : null;
+  const [probed, database] = await Promise.all([
+    probe === "1" && hasHouseKey() ? probeModels() : Promise.resolve(null),
+    checkDatabase(),
+  ]);
   const checks: [string, Check][] = [
-    ["database", await checkDatabase()],
+    ["database", database],
     ["clerk", clerkCheck()],
     ["answers", hasHouseKey() ? { ok: true, detail: `Free answers on ${PROVIDERS[houseKey()!.provider].label}.` } : { ok: false, detail: "Set OPENROUTER_API_KEY (free) or TOGETHER_API_KEY." }],
     ["together", env("TOGETHER_API_KEY") ? { ok: true, detail: "Covers, read-aloud and careful PDFs available." } : { ok: false, detail: "Not set: covers and read-aloud are off. Answers are unaffected." }],
@@ -32,7 +35,7 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
   const ready = checks.slice(0, 3).every(([, c]) => c.ok);
 
   return (
-    <main style={{ font: "15px/1.6 ui-monospace, monospace", maxWidth: "52rem", margin: "3rem auto", padding: "0 1rem" }}>
+    <main id="main-content" tabIndex={-1} style={{ font: "15px/1.6 ui-monospace, monospace", maxWidth: "52rem", margin: "3rem auto", padding: "0 1rem" }}>
       <h1 style={{ fontSize: "1.2rem" }}>Game9K health</h1>
       <p style={{ fontSize: "1.1rem", color: ready ? "#1a7f37" : "#cf222e" }}>{ready ? "✓ ready" : "✗ not ready"}</p>
       <table cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>

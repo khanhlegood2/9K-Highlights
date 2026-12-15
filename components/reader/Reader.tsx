@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { blockEl, selectBlock, spanIn } from "@/lib/anchor";
@@ -21,7 +22,7 @@ import { applySettings } from "@/lib/settings";
 import { Game9KWordmark } from "@/components/brand/Game9K";
 import { Block, type Mark } from "./Block";
 import { Brief } from "./Brief";
-import { CarefulRead } from "./CarefulRead";
+const CarefulRead = dynamic(() => import("./CarefulRead").then((m) => m.CarefulRead));
 import { Composer, type ComposerHandle } from "./Composer";
 import { ReaderContext, useMedia, useReader, type ReaderApi } from "./context";
 import { AnswerCard } from "./GlossCard";
@@ -30,7 +31,7 @@ import { ListenBar } from "./Listen";
 import { useAuth } from "@clerk/nextjs";
 import { SignInNudge } from "@/components/account/SignInNudge";
 import { Margin } from "./Margin";
-import { Notebook } from "./Notebook";
+const Notebook = dynamic(() => import("./Notebook").then((m) => m.Notebook));
 import { Peek, Shortcuts, Toast } from "./Overlays";
 import { ReadersColumn, ReadersUnderlay } from "./ReadersColumn";
 import { forgetShelf, useShareMarks } from "@/lib/share-markers";
@@ -128,7 +129,7 @@ export function Reader({
 
   if (missing)
     return (
-      <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <main id="main-content" tabIndex={-1} className="grid min-h-dvh place-items-center px-6 text-center">
         <div>
           <Game9KWordmark />
           <p className="mt-6 font-display text-[26px] text-ink">This text is not on this device.</p>
@@ -141,7 +142,7 @@ export function Reader({
     );
   if (!shown)
     return (
-      <main aria-busy className="mx-auto max-w-[44rem] px-6 pt-[calc(var(--topbar-h)+64px)]" style={{ animation: "fade 0.4s 0.15s var(--ease-out) both" }}>
+      <main id="main-content" tabIndex={-1} aria-busy className="mx-auto max-w-[44rem] px-6 pt-[calc(var(--topbar-h)+64px)]" style={{ animation: "fade 0.4s 0.15s var(--ease-out) both" }}>
         <div className="shimmer h-12 w-[78%] rounded-[10px]" />
         <div className="shimmer mt-4 h-12 w-[46%] rounded-[10px]" />
         <div className="shimmer mt-8 h-4 w-[60%]" />
@@ -823,7 +824,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
       <div className={`${focusMode ? "focus-mode" : ""} ${showNumbers ? "" : "hide-nums"} ${notebookOpen ? "nb-open" : ""}`}>
         <TopBar currentN={current ? ix.numbers.get(current) ?? null : null} pastTitle={pastTitle} listenFrom={askAnchor} />
 
-        <main className="relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
+        <main id="main-content" tabIndex={-1} className="relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
           <div className={`reader-grid${shareMarks && !focusMode ? " has-readers" : ""}`}>
             <div className="rg-rail relative">
               <div className="sticky top-[calc(var(--topbar-h)+28px)] h-[calc(100dvh-var(--topbar-h)-64px)]">{withRail && showRail && <Rail articleEl={articleEl} />}</div>
@@ -839,7 +840,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                     <span className="truncate">{kicker}</span>
                   </p>
                 )}
-                <h1 className={`rise font-display font-semibold tracking-[-0.032em] text-ink text-balance ${titleClass(article.title)}`} style={{ animationDelay: "40ms" }}>
+                <h1 className={`font-display font-semibold tracking-[-0.032em] text-ink text-balance ${titleClass(article.title)}`}>
                   {article.title}
                 </h1>
                 {article.dek && (
@@ -871,7 +872,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                     </a>
                   )}
                 </div>
-                <CarefulRead article={article} />
+                {article.origin === "file" && <CarefulRead article={article} />}
                 {showPrimer && <div className="focus-hide mt-5"><PrimerCard onTerm={jumpToTerm} /></div>}
 
                 {/* What other readers published about this text, with their names on
@@ -987,7 +988,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         <Lightbox rootEl={articleEl} />
         <ListenBar />
         <SignInNudge />
-        <Notebook />
+        {notebookOpen && <Notebook />}
         <Peek peek={peek} />
         <TermCard at={termAt} terms={terms} onEnter={holdTerm} onLeave={leaveTerm} />
         <Shortcuts />

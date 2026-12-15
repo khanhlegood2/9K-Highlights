@@ -4,7 +4,6 @@ import { useAuth } from "@clerk/nextjs";
 import { useEffect } from "react";
 import { ensureReaderId } from "@/lib/identity";
 import { useStore } from "@/lib/store";
-import { startSync } from "@/lib/sync";
 
 /**
  * Runs the shelf's sync, and makes sure the browser has a reader id before it can.
@@ -28,11 +27,11 @@ export function SyncAgent() {
     if (!isSignedIn || !userId) return;
     let stop: (() => void) | null = null;
     let cancelled = false;
-    void ensureReaderId().then((id) => {
+    void Promise.all([ensureReaderId(), import("@/lib/sync")]).then(([id, { startSync }]) => {
       // Nothing to file rows under, or the page moved on: no sync rather than a stray one.
       if (cancelled || !id) return;
       stop = startSync(userId).stop;
-    });
+    }).catch(() => { /* Offline chunk: the local shelf remains usable; retry at next sign-in/navigation. */ });
     return () => {
       cancelled = true;
       stop?.();

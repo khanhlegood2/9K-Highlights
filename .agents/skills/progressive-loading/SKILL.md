@@ -1,0 +1,62 @@
+---
+name: progressive-loading
+description: Improve this Next.js reader's perceived loading, critical path and async resilience without weakening privacy, Scripture anchors, local-first storage or account sync. Use on slow routes, API waterfalls, large initial bundles or loading-state changes.
+---
+
+# Progressive loading — Game9K
+
+## Read before changing
+
+Read `AGENTS.md`, this task's routes and version-local Next docs under
+`node_modules/next/dist/docs/`. Read `docs/PROGRESSIVE_LOADING.md` for the current
+architecture and measurement caveats. Streaming and dynamic imports are different:
+a spinner alone does not reduce a waterfall or JavaScript cost.
+
+## Procedure
+
+1. List **primary content**, **account/settings prerequisites**, **optional work**.
+   Measure a production build before edits; record viewport, network, CPU, fonts,
+   request count, FCP/LCP/CLS and errors. Keep browser/server environments identical.
+2. Record the LCP candidate, not just its timestamp. Use
+   `npm run profile:loading -- --runs=3` sequentially, with the same font/build
+   fixture. Distinguish a pending shell FCP from useful content. CDP bytes include
+   deferred/prefetched work and response overhead; do not call them initial JS.
+   Global heavy sibling routes use `IntentLink` to warm on hover/focus/touch;
+   account for the cold-navigation trade-off instead of disabling prefetch blindly.
+3. Remove artificial waits. Use `loading.tsx` for route transitions and independent
+   server `Suspense` boundaries around secondary data. Keep headings, input and
+   available reading content usable while unrelated requests are slow.
+4. Parallelize independent I/O with `Promise.all`. Use request-scoped React `cache`
+   for repeated server reads. Never put reader/account data in process-global,
+   CDN or cross-account caches. Keep `/p/[slug]` dynamic: revocation must work.
+5. Use `next/dynamic` in client components for **conditionally mounted** heavy
+   dialogs. Split tiny triggers from panel modules. Do not defer a component that
+   owns global event handlers without preserving those handlers (e.g. lightbox).
+   Keep theme/language hydration immediate. Use cancellable `afterPaint` only for
+   optional background work; cancel timers/listeners and reject late account data.
+6. Seed static chapter fetches from server data. Bound client caches, deduplicate
+   in-flight requests, evict failures, provide a retry. Do not introduce a second
+   download of all translations just to hydrate a page already containing them.
+7. Bound external/optional requests with a timeout and show truthful error states.
+   Failed comments are not zero comments; unknown counts are not zero. Do not
+   change quota, ownership checks or silently skip local writes for speed.
+8. Test slow/offline API behavior with mocks, route navigation, first chapter and
+   translation switching, PDF/text import, settings, notebook and public-note
+   revocation. Mark real account/AI/deployment tests unverified unless exercised.
+
+## Required evidence
+
+- `npm run lint`, `npm run build` / real-font deployment build.
+- `npm run check:ui` (functional + modal + technical guard) or individual
+  `npm run test:progressive`, `npm run test:dialogs`, `npm run audit:mobile` against a running production
+  server. `npx playwright install chromium` or `CHROMIUM_PATH` is required.
+- Compare like-for-like **cold** contexts; do not run performance tests concurrently.
+  Separate prefetch and deferred JS from the initial bundle. A later LCP candidate
+  or more split chunks is not proof of speedup; report regressions too.
+- Summarize changed critical paths, before/after measurements and remaining risk.
+  Never claim Lighthouse, field Core Web Vitals or account sync passed from mocks.
+
+## Sources
+
+Next.js version-local streaming/lazy-loading documentation; project invariants in
+`AGENTS.md`. Design review is delegated to the mobile-first and design-audit Skills.

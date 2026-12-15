@@ -34,7 +34,7 @@ function Seg<T extends string>({ value, options, onChange, label }: { value: T; 
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-3">
+    <div className="settings-row grid grid-cols-[80px_minmax(0,1fr)] items-center gap-3">
       <span className="text-[12.5px] text-ink-3">{label}</span>
       {children}
     </div>

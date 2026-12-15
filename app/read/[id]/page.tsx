@@ -1,13 +1,11 @@
+import { readScriptureToc as toc, readChapterText } from "@/lib/scripture-server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Reader } from "@/components/reader/Reader";
 import { Chapter } from "@/components/reader/Chapter";
 import { sampleById } from "@/lib/samples";
-import { bookByUsfm, chapterPath, parseChapterId } from "@/lib/scripture";
+import { bookByUsfm, parseChapterId } from "@/lib/scripture";
 import { OG_IMAGE } from "@/lib/brand";
-import type { ChapterText, ScriptureToc } from "@/lib/scripture";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 
 /**
  * /read/jhn-3 — one chapter, in one of three translations.
@@ -22,15 +20,6 @@ import { join } from "node:path";
  */
 type Props = { params: Promise<{ id: string }> };
 
-const ROOT = join(process.cwd(), "public");
-
-async function toc(): Promise<ScriptureToc | null> {
-  try {
-    return JSON.parse(await readFile(join(ROOT, "scripture/toc.json"), "utf8")) as ScriptureToc;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -83,12 +72,7 @@ export default async function ReadPage({ params }: Props) {
     return <Reader id={id} initial={null} />;
   }
 
-  let text: ChapterText | null = null;
-  try {
-    text = JSON.parse(await readFile(join(ROOT, chapterPath(book.code, at.chapter)), "utf8")) as ChapterText;
-  } catch {
-    text = null;
-  }
+  const text = await readChapterText(book.code, at.chapter);
   // No files: the build that publishes them did not run. Say so rather than 404.
   if (!text) notFound();
 

@@ -43,12 +43,9 @@ export function ScriptureBand({
   defaultLang?: Lang;
 }) {
   const chosen = useLang();
-  const pinned = useStore((s) => s.langPinned);
   const hydrated = useStore((s) => s.hydrated);
-  // Before the store is read, the language the request asked for. After, the
-  // reader's own pick — but only if they picked one: their browser's guess must
-  // not re-render away the wording the server already sent.
-  const lang = hydrated && pinned ? chosen : defaultLang;
+  // Static first paint, then the immediately hydrated browser preference.
+  const lang = hydrated ? chosen : defaultLang;
   const hydrate = useStore((s) => s.hydrate);
   const verse = useMemo(() => (toc ? firstVerse(toc, text) : null), [toc, text]);
   // Read after mount: localStorage during render would differ from what the server sent.
@@ -65,9 +62,6 @@ export function ScriptureBand({
     } catch {}
   }, [hydrate]);
 
-  // Nothing generated into this copy: the bar's link is the whole offer.
-  if (!toc || !verse) return null;
-
   // Where to open a chapter: the edge of the last one read, else the last one opened, else the verse.
   const resumed = useMemo(() => {
     // Later finished chapters first, then whichever was touched most recently.
@@ -78,6 +72,9 @@ export function ScriptureBand({
     if (hit) return parseChapterId(hit[0]);
     return last;
   }, [where, last]);
+  // Nothing generated into this copy: the bar's link is the whole offer.
+  if (!toc || !verse) return null;
+
   const book = resumed ? toc.books.find((b) => b.usfm === resumed.usfm) : null;
   const vi = lang === "vi";
 

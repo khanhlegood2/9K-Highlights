@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePanelFocus } from "@/lib/panel-focus";
 import { Show, SignInButton } from "@clerk/nextjs";
 import { Check, Copy, Download, Trash2, X } from "lucide-react";
 import { Game9KMark } from "@/components/brand/Game9K";
@@ -30,6 +31,8 @@ export function Notebook() {
   const setUI = useStore((s) => s.setUI);
   const glosses = useGlosses(ix.article.id);
   const highlights = useHighlights(ix.article.id);
+  const panelRef = useRef<HTMLElement>(null);
+  usePanelFocus(panelRef, open);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [scrolled, setScrolled] = useState(false);
@@ -67,6 +70,8 @@ export function Notebook() {
 
   return (
     <aside
+      ref={panelRef}
+      tabIndex={-1}
       aria-label={t(lang, "notebook")}
       className="fixed bottom-2.5 left-2.5 right-2.5 top-[calc(var(--topbar-h)+6px)] z-[45] flex flex-col overflow-hidden rounded-[18px] border border-rule bg-raised shadow-pop sm:left-auto sm:w-[420px]"
       style={{ animation: "sheet-in 0.38s var(--ease-out)" }}

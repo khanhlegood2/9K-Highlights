@@ -281,7 +281,7 @@ export function startSync(userId: string) {
 /** Fetch one text from the account and keep it on this device. Null when signed out or not there. */
 export async function fetchText(id: string): Promise<Article | null> {
   try {
-    const res = await readerFetch(`/api/articles/${encodeURIComponent(id)}`);
+    const res = await readerFetch(`/api/articles/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
     const { doc } = (await res.json()) as { doc: Article };
     await saveDoc(doc);

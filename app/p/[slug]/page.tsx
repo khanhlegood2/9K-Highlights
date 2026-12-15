@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getPublication, commentsOf, remixesOf } from "@/lib/db";
+import { cache, Suspense } from "react";
+import { SharedCredit } from "@/components/shared/SharedNote";
+import { getPublication, remixesOf } from "@/lib/db";
 import { SITE_URL } from "@/lib/brand";
 import { Shell } from "./Shell";
 
@@ -20,11 +22,13 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const readNote = cache((slug: string) => getPublication(slug, null).catch(() => null));
+
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const note = await getPublication(slug, null).catch(() => null);
+  const note = await readNote(slug);
   if (!note) return { title: "Not found", robots: { index: false } };
 
   const said = note.snapshot.question || note.snapshot.quote || note.snapshot.text || note.title;
@@ -55,19 +59,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SharedNotePage({ params }: Props) {
   const { slug } = await params;
-  const note = await getPublication(slug, null).catch(() => null);
+  const note = await readNote(slug);
   if (!note) notFound();
-  const comments = await commentsOf(slug, null).catch(() => []);
-  // Who has copied this note, drawn here rather than fetched: the credit and the
-  // copies are part of what the page says, and a crawler reads them too.
-  const copies = (await remixesOf(slug).catch(() => [])).map((c) => ({
-    slug: c.slug,
-    author: c.author,
-    said: (c.snapshot.question || c.snapshot.quote || c.snapshot.text || c.title).slice(0, 90),
-  }));
 
   return (
-    <main className="mx-auto w-full max-w-[680px] px-6 pb-24 pt-10 sm:px-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[680px] px-6 pb-24 pt-10 sm:px-8">
       <p className="text-[13px] text-ink-3">
         <Link href="/" className="transition-colors hover:text-ink">
           Game9K
@@ -77,7 +73,17 @@ export default async function SharedNotePage({ params }: Props) {
           {note.title}
         </Link>
       </p>
-      <Shell note={note} comments={comments} copies={copies} />
+      <Shell note={note} credit={<Suspense fallback={<SharedCredit remix={note.remix} copies={[]} />}><Copies slug={slug} remix={note.remix} /></Suspense>} />
     </main>
   );
+}
+
+/** Copies are useful context, not a prerequisite for reading the note. Never cache
+ * publication permissions across requests: a revoked note must disappear. */
+async function Copies({ slug, remix }: { slug: string; remix?: { slug: string; author: string } }) {
+  const copies = (await remixesOf(slug).catch(() => [])).map((c) => ({
+    slug: c.slug, author: c.author,
+    said: (c.snapshot.question || c.snapshot.quote || c.snapshot.text || c.title).slice(0, 90),
+  }));
+  return <SharedCredit remix={remix} copies={copies} />;
 }

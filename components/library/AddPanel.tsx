@@ -1,8 +1,9 @@
 "use client";
 
+import { Modal } from "@/components/ui/Modal";
 import { SignInButton } from "@clerk/nextjs";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, BookmarkPlus, Check, Copy, Loader2, Plus, Trash2, X } from "lucide-react";
 import { CLASSICS, classicCover } from "@/lib/classics";
@@ -26,50 +27,36 @@ export type AddTab = "classics" | "links" | "agent";
  * reader used it, which is when they had just learned what it was for. All three
  * ways in live here now, behind "Add", on every visit.
  */
-export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab: (next: AddTab) => void; onClose: () => void; signedIn: boolean }) {
+export function AddPanel({ tab, onTab, onClose, signedIn, returnFocus }: { tab: AddTab; onTab: (next: AddTab) => void; onClose: () => void; signedIn: boolean; returnFocus?: HTMLElement | null }) {
   const lang = useLang();
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", key);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", key);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
-
   return createPortal(
-    <div className="fixed inset-0 z-[80]" role="presentation">
-      <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.2s both" }} onClick={onClose} />
-      <section role="dialog" aria-modal aria-label={t(lang, "addToLibrary")} className="add-panel is-wide">
-        <header className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-display text-[22px] leading-tight text-ink">{t(lang, "addToLibrary")}</p>
-            <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label={t(lang, "addArticles")}>
-              <button type="button" role="tab" aria-selected={tab === "classics"} onClick={() => onTab("classics")}>
-                {t(lang, "tabClassics")}
-              </button>
-              <button type="button" role="tab" aria-selected={tab === "links"} onClick={() => onTab("links")}>
-                {t(lang, "tabLinks")}
-              </button>
-              <button type="button" role="tab" aria-selected={tab === "agent"} onClick={() => onTab("agent")}>
-                {t(lang, "tabAgent")}
-              </button>
+    <Modal label={t(lang, "addToLibrary")} onClose={onClose} returnFocus={returnFocus}>
+      <div className="fixed inset-0 z-[80]" role="presentation">
+        <div className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]" style={{ animation: "fade 0.2s both" }} onClick={onClose} />
+        <section className="add-panel is-wide">
+          <header className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-[22px] leading-tight text-ink">{t(lang, "addToLibrary")}</p>
+              <div className="lib-sort mt-3 max-w-full" role="tablist" aria-label={t(lang, "addArticles")}>
+                <button type="button" role="tab" aria-selected={tab === "classics"} onClick={() => onTab("classics")}>
+                  {t(lang, "tabClassics")}
+                </button>
+                <button type="button" role="tab" aria-selected={tab === "links"} onClick={() => onTab("links")}>
+                  {t(lang, "tabLinks")}
+                </button>
+                <button type="button" role="tab" aria-selected={tab === "agent"} onClick={() => onTab("agent")}>
+                  {t(lang, "tabAgent")}
+                </button>
+              </div>
             </div>
-          </div>
-          <button type="button" aria-label="Close" data-tip="Close" data-tip-kbd="Esc" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink">
-            <X size={17} />
-          </button>
-        </header>
-        {tab === "classics" ? <Classics onDone={onClose} /> : tab === "links" ? <Links /> : <Agent signedIn={signedIn} />}
-      </section>
-    </div>,
+            <button type="button" aria-label="Close" data-tip="Close" data-tip-kbd="Esc" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunk hover:text-ink">
+              <X size={17} />
+            </button>
+          </header>
+          {tab === "classics" ? <Classics onDone={onClose} /> : tab === "links" ? <Links /> : <Agent signedIn={signedIn} onSignIn={onClose} />}
+        </section>
+      </div>
+    </Modal>,
     document.body
   );
 }
@@ -79,23 +66,7 @@ export function AddPanel({ tab, onTab, onClose, signedIn }: { tab: AddTab; onTab
  * do it for you. On hover the marks fan out to the right from Grok, which
  * holds its place, and the plus turns.
  */
-export function AddButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
-  const lang = useLang();
-  return (
-    <button type="button" onClick={onClick} className={`lib-add${compact ? " is-compact" : ""}`}>
-      <MarkStack size={compact ? 22 : 26} />
-      <span className="min-w-0 text-left">
-        <span className="lib-add-title">{t(lang, "addArticles")}</span>
-        {!compact && <span className="lib-add-sub">{t(lang, "addArticlesSub")}</span>}
-      </span>
-      {!compact && (
-        <span className="lib-add-plus" aria-hidden>
-          <Plus size={15} strokeWidth={2.2} />
-        </span>
-      )}
-    </button>
-  );
-}
+export { AddButton } from "./AddButton";
 
 /* ---------- classics ---------- */
 
@@ -404,7 +375,7 @@ const LABELS: { label: string; mark?: AgentMark }[] = [
   { label: "Other" },
 ];
 
-function Agent({ signedIn }: { signedIn: boolean }) {
+function Agent({ signedIn, onSignIn }: { signedIn: boolean; onSignIn: () => void }) {
   const [conns, setConns] = useState<Conn[] | null>(null);
   const [made, setMade] = useState<{ token: string; label: string } | null>(null);
   const [label, setLabel] = useState("Grok Bot");
@@ -426,7 +397,7 @@ function Agent({ signedIn }: { signedIn: boolean }) {
         <AgentIntro />
         <p className="mt-4 text-[13.5px] text-ink-2">An agent saves to the library in your account, so it needs you signed in.</p>
         <SignInButton mode="modal">
-          <button type="button" className="add-btn mt-4">
+          <button type="button" onClick={() => flushSync(onSignIn)} className="add-btn mt-4">
             Sign in to connect
           </button>
         </SignInButton>

@@ -2,7 +2,7 @@
 
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { TopBar } from "@/components/ui/TopBar";
 import { wordCount, type Article } from "@/lib/article";
 import { importFromFile, importFromText, importFromUrl, keep, looksLikeUrl } from "@/lib/import";
@@ -15,18 +15,21 @@ import { useStore } from "@/lib/store";
 import { Hero } from "./Hero";
 import { HomeBelow } from "./HomeBelow";
 import { ImportBar, type Busy } from "./ImportBar";
-import { PasteSheet } from "./PasteSheet";
+import dynamic from "next/dynamic";
+const PasteSheet = dynamic(() => import("./PasteSheet").then((m) => m.PasteSheet));
 import { LibraryLine, type Saved } from "./LibraryLine";
 import { ShelfSheet, type ShelfItem } from "./ShelfSheet";
 import { ScriptureBand } from "./ScriptureBand";
 
 /** One screen: a headline that shows what it does, a place to paste, and your shelf. */
 export function Landing({
+  scripture,
   signedIn: signedInAtLoad = false,
   toc = null,
   verse = null,
   defaultLang = "en",
 }: {
+  scripture?: ReactNode;
   signedIn?: boolean;
   /** The canon's table of contents, for the scripture line. Null if this copy has no corpus. */
   toc?: ScriptureToc | null;
@@ -36,7 +39,8 @@ export function Landing({
   defaultLang?: "vi" | "en";
 }) {
   const router = useRouter();
-  // Known on the server at load, so a signed-in reader never sees the demo flash; then live, for a sign-in from this page.
+  // Do not make the public page wait for auth. Account-specific enhancements
+  // follow client auth state; the primary input and reading links stay available.
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = isLoaded ? Boolean(isSignedIn) : signedInAtLoad;
   const hydrate = useStore((s) => s.hydrate);
@@ -52,6 +56,7 @@ export function Landing({
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorNeedsKey, setErrorNeedsKey] = useState(false);
+  const pasteOpener = useRef<HTMLElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -69,7 +74,7 @@ export function Landing({
   const go = useCallback(
     (id: string, hl?: string) => {
       setLeaving(true);
-      setTimeout(() => router.push(`/read/${id}${hl ? `?hl=${hl}` : ""}`), 240);
+      router.push(`/read/${id}${hl ? `?hl=${hl}` : ""}`);
     },
     [router]
   );
@@ -252,10 +257,10 @@ export function Landing({
       <TopBar />
 
       {/* One screen: the headline and the link bar centred in the room above, and the desk at the foot. */}
-      <main className="relative flex flex-1 flex-col pb-[clamp(20px,4vh,44px)]">
+      <main id="main-content" tabIndex={-1} className="relative flex flex-1 flex-col pb-[clamp(20px,4vh,44px)]">
         <div className="flex flex-1 flex-col justify-center pb-[clamp(16px,3vh,36px)] pt-[clamp(28px,8vh,96px)]">
           <Hero>
-            <ScriptureBand toc={toc} text={verse} defaultLang={defaultLang} />
+            {scripture ?? <ScriptureBand toc={toc} text={verse} defaultLang={defaultLang} />}
             <ImportBar
               ref={inputRef}
               url={url}
@@ -266,7 +271,7 @@ export function Landing({
               onSubmit={fromUrl}
               onSave={(u) => fromUrl(u, true)}
               onPickFile={() => fileRef.current?.click()}
-              onPasteText={() => setPasteOpen(true)}
+              onPasteText={() => { pasteOpener.current = document.activeElement as HTMLElement; setPasteOpen(true); }}
             />
             <LibraryLine saved={saved} />
           </Hero>
@@ -292,7 +297,7 @@ export function Landing({
           e.target.value = "";
         }}
       />
-      <PasteSheet open={pasteOpen} onClose={() => setPasteOpen(false)} onRead={fromText} />
+      {pasteOpen && <PasteSheet open returnFocus={pasteOpener.current} onClose={() => setPasteOpen(false)} onRead={fromText} />}
 
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-[90] grid place-items-center bg-bg/80 backdrop-blur-sm" style={{ animation: "fade 0.15s" }}>

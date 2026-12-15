@@ -341,7 +341,7 @@ export function SharedNoteActions({ note, onGone }: { note: SharedNote; onGone?:
  * Loaded on demand — most readers read a note and leave, and a public page should
  * not pay for a query nobody looked at.
  */
-export function SharedComments({ slug, initialCount }: { slug: string; initialCount: number }) {
+export function SharedComments({ slug, initialCount }: { slug: string; initialCount?: number }) {
   const lang = useLang();
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState<SharedComment[] | null>(null);
@@ -351,17 +351,19 @@ export function SharedComments({ slug, initialCount }: { slug: string; initialCo
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/publications/${slug}`, { headers: { [READER_HEADER]: readerId() } });
+      const res = await fetch(`/api/publications/${slug}`, { headers: { [READER_HEADER]: readerId() }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error("load failed");
       const body = await res.json();
       setComments(Array.isArray(body.comments) ? body.comments : []);
+      setError(null);
     } catch {
-      setComments([]);
+      setError(lang === "vi" ? "Chưa tải được bình luận. Vui lòng thử lại." : "Comments could not load. Please retry.");
     }
-  }, [slug]);
+  }, [slug, lang]);
 
   useEffect(() => {
-    if (open && comments === null) void load();
-  }, [open, comments, load]);
+    if (open && comments === null && !error) void load();
+  }, [open, comments, load, error]);
 
   const send = useCallback(async () => {
     const text = draft.trim();
@@ -394,12 +396,14 @@ export function SharedComments({ slug, initialCount }: { slug: string; initialCo
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
       >
         <MessageSquare size={14} strokeWidth={2} aria-hidden />
-        {open ? t(lang, "sharedHideComments") : fill(t(lang, "sharedComments"), { n: comments?.length ?? initialCount })}
+        {open ? t(lang, "sharedHideComments") : comments === null && initialCount === undefined ? (lang === "vi" ? "Bình luận" : "Comments") : fill(t(lang, "sharedComments"), { n: comments?.length ?? initialCount ?? 0 })}
       </button>
 
       {open && (
         <div className="mt-2.5">
-          {comments === null ? (
+          {error && comments === null ? (
+            <p role="alert" className="text-[13px] text-rubric-text">{error} <button type="button" className="underline" onClick={() => setError(null)}>{lang === "vi" ? "Thử lại" : "Retry"}</button></p>
+          ) : comments === null ? (
             <p className="text-[13px] text-ink-3">{t(lang, "sharedLoading")}</p>
           ) : comments.length === 0 ? (
             <p className="text-[13px] text-ink-3">{t(lang, "sharedNoComments")}</p>
