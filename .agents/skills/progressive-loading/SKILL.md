@@ -53,6 +53,9 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 - Compare like-for-like **cold** contexts; do not run performance tests concurrently.
   Separate prefetch and deferred JS from the initial bundle. A later LCP candidate
   or more split chunks is not proof of speedup; report regressions too.
+- Prove that server content is **visible**, not merely present in a hidden streamed
+  container. Blocking app bundles while allowing inline stream-reveal scripts tests
+  pre-hydration; disabling all JavaScript is a different contract. Do not conflate them.
 - Summarize changed critical paths, before/after measurements and remaining risk.
   Never claim Lighthouse, field Core Web Vitals or account sync passed from mocks.
 

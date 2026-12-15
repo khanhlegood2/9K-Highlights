@@ -408,3 +408,14 @@ matrix pass is not full WCAG compliance. `npm run test:mobile-input` covers shor
 portrait/landscape, narrow fine pointers and synthetic composition Enter, but not
 a real virtual keyboard. Keep existing coarse-pointer 16px field sizing and
 browser zoom. Both suites run under `check:ui` and real-font PR CI.
+
+
+### Reader layout review
+
+`npm run test:reader-layout` checks phone-first prose geometry, native edition
+metadata disclosure, edition/anchor/licence preservation and the compact composer.
+It runs in `check:ui`. App-bundle-blocked visibility is not a full JavaScript-off
+promise: dynamic Next streaming still needs its inline reveal script. Do not
+claim text is readable just because a hidden streamed DOM contains its nodes.
+Material design candidates need exact preview routes and a user-review checklist
+(`docs/DESIGN_REVIEW.md`); do not merge while a promised approval is outstanding.

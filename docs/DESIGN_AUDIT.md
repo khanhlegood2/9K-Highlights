@@ -39,7 +39,7 @@ below.
 
 | Category | Points | Evidence and points withheld |
 |---|---:|---|
-| Hierarchy and reading | 16/20 | Clear title/input and consistent existing paper/ink tokens. At 320px, metadata/tooling still pushes first verses below the fold. Real-font line breaks need review. |
+| Hierarchy and reading | 16/20 | Clear title/input and consistent existing paper/ink tokens. Compact-header preview now brings the first verse above the composer at 320×568 in the local fixture. Production keeps the approved design until user review; real-font/device line breaks need review. |
 | Mobile ergonomics | 18/20 | Existing touch-screen 16px field rule now also covers narrow fine-pointer windows; composer submit target is 44px, synthetic IME confirmation is blocked without blocking normal Enter. Short portrait/landscape and fine-pointer regressions pass. Real iOS/Android keyboard, pinch-zoom and focus behavior remain unverified. |
 | Loading/performance | 14/20 | Home no longer awaits server auth; note copies/comments independent; server chapter seeded and key request dedup verified. Repeated diagnostics and intent-prefetch reduced observed background script traffic. Reader LCP significance and production/real-font performance remain unverified. |
 | Accessibility | 17/20 | Native modal focus/inertness regressions pass. All 5,280 tested text-token pairs meet 4.5:1 across 55 themes × 4 pens. Alpha overlays, composed components, screen readers and real iOS remain unverified; not a WCAG certification. |
@@ -55,7 +55,7 @@ below.
 | P2 | Paste/library/notebook and settings dialogs | Native modal containment/inertness/return and scroll restoration now pass Chromium tests; still audit screen-reader announcements and iOS virtual keyboard/landscape. Notebook/settings remain deliberately non-modal. |
 | P2 | Themes + optional fonts | Core text-token contrast now passes for 5 built-in + 50 generated themes and 4 pens. Still inspect actual composited/alpha states, highlights, focus indicators, custom images, font/diacritic layouts and disabled controls with real fonts. |
 | P2 | Live account and public-note flows | Test sign-in/out while key status is pending, two-device sync and revoke/read links on a disposable account/deployment. Never use a global note cache as a shortcut. |
-| P3 | 320px chapter header | Several blocks of metadata precede the first verse. Consider a compact mobile metadata treatment with user review, not removing reading controls. |
+| P3 | Compact chapter header — awaiting design review | Preview uses a native edition/source disclosure and tighter phone spacing, with the same desktop layout. First verse moves up locally; user must approve the real-font preview before merge. See `docs/DESIGN_REVIEW.md`. |
 | P3 | Static home first language | Public static HTML starts in English, then immediate client hydration applies the pinned/browser language. Test the flash on slow phones; if necessary stream request-language content independently without restoring the auth gate. |
 
 No P0/P1 defect was observed in the exercised local scenarios. Untested scenarios
@@ -106,3 +106,51 @@ guards pass locally. Real-font CI is required separately before merge. Reports
 stay ignored under `.arena/quality`; CI uploads the token and mobile reports.
 This pass makes no new loading-speed claim and adds no runtime dependency,
 private cache, schema, cross-reference UI or game.
+
+
+## Compact reader preview — awaiting user design approval
+
+**Score remains 82/100 provisional.** Do not raise it merely because another test
+passes. This candidate is intentionally not treated as an approved production
+redesign. Review links and the checklist live in `docs/DESIGN_REVIEW.md`.
+
+Measured Genesis 1 geometry after hydration/font readiness in the local production
+fixture (temporary fonts, same Chromium viewports, no saved summary/annotations):
+
+| Viewport | First verse top before → candidate | Difference |
+|---|---:|---:|
+| 320×568 touch | 768.0 → 455.0px | 313.0px earlier |
+| 390×844 touch | 707.7 → 456.2px | 251.5px earlier |
+| 768×1024 | 580.1 → 580.1px | unchanged |
+| 1440×900 | 603.6 → 603.6px | unchanged |
+
+These are **layout positions**, not load-time savings, CWV or a speed percentage.
+The candidate keeps the translation row and chapter arrows visible, exposes the
+canon label as an intent-prefetched navigation link, and places repeated source
+metadata inside a native phone disclosure. The active edition remains in the
+dek; the full licence notice remains rendered in the footer. At <400px the
+visible edition labels use years, with full accessible labels/tooltips. The
+composer web toggle becomes a labelled/pressed-state icon target, freeing input
+space without removing the setting. AI summary remains explicitly AI and
+user-requested; compact phone styling does not auto-generate a summary.
+
+`test:reader-layout` covers six profiles (phones, short landscape, tablet/laptop),
+native Enter/Space disclosure even with an active j/k paragraph cursor, unchanged verse IDs through English/2015 edition
+changes, rendered Biblica attribution, source links, non-clipped visible edition
+labels, usable narrow input width and web-toggle state. It also blocks React/app
+bundles and proves visible streamed verses and native disclosure before hydration.
+
+**Important correction to evidence scope:** plain JavaScript-disabled Chromium
+can leave the dynamic App Router result inside an unrevealed Suspense container.
+Counting 31 verse nodes in server HTML does not establish that all are visually
+readable with every script disabled. The new pre-hydration test permits Next's
+inline stream-reveal scripts while blocking application bundles; it is **not** a
+full JavaScript-disabled-support claim. This inherited streaming limitation is
+not changed by this layout patch. Real keyboard/screen-reader/device and live
+account flows remain unverified.
+
+A related keyboard regression was reproduced before the fix: a retained paragraph
+cursor let the reader's global Enter shortcut consume Enter on the new source
+summary. The reader now yields Enter to focused buttons, links and native summaries
+(and respects already-prevented events). The cursor+disclosure test failed on the
+old build and passed after the guard, rather than merely testing an empty state.

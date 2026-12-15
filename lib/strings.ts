@@ -11,6 +11,8 @@ import type { Lang } from "./lang";
 const EN = {
   // The margin and the selection lens.
   wholeText: "Whole text",
+  briefAction: "AI summary and outline",
+  briefHint: "An AI summary, key claims and a map of the text",
   ask: "Ask",
   askHint: "Type any question about it",
   explain: "Explain",
@@ -325,6 +327,8 @@ type Dict = Record<StrKey, string>;
 
 const VI: Dict = {
   wholeText: "Cả bài",
+  briefAction: "AI tóm tắt và dàn ý",
+  briefHint: "AI tóm tắt, nêu ý chính và lập dàn ý bài đọc",
   ask: "Hỏi",
   askHint: "Hỏi bất cứ điều gì về đoạn này",
   explain: "Giải thích",

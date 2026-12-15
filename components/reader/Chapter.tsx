@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { IntentLink } from "@/components/ui/IntentLink";
 import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import { Reader } from "./Reader";
 import { useLang } from "@/lib/store";
@@ -64,6 +65,7 @@ export function Chapter({
   );
 }
 
+const TONGUE_SHORT: Record<Tongue, string> = { vi1926: "1926", viovcb: "2015", en: "English" };
 const TONGUE_LABEL: Record<Tongue, string> = { vi1926: "Truyền Thống 1926", viovcb: "Hiện Đại 2015", en: "English" };
 
 /** Above the title: which book and chapter, the three translations, and the two arrows. */
@@ -86,10 +88,14 @@ function ChapterBar({
     chapter < book.chapters.length ? { usfm: book.usfm, n: chapter + 1 } : book.num < toc.books.length ? { usfm: toc.books[book.num].usfm, n: 1 } : null;
   return (
     <div className="chapter-bar focus-hide mb-8 flex flex-wrap items-center gap-x-3 gap-y-3">
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3">
+      <IntentLink
+        href="/bible"
+        aria-label={lang === "vi" ? "Chọn sách và chương" : "Choose a book and chapter"}
+        className="inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium text-ink-3 transition-colors hover:text-ink"
+      >
         <Flame size={13} className="text-[var(--rubric)]" aria-hidden />
         {lang === "vi" ? "Kinh Thánh" : "Scripture"}
-      </span>
+      </IntentLink>
       <span aria-hidden className="h-3 w-px bg-rule" />
       <span className="ml-auto flex items-center gap-1">
         {prev && (
@@ -123,12 +129,15 @@ function ChapterBar({
             key={k}
             type="button"
             aria-pressed={tongue === k}
+            aria-label={TONGUE_LABEL[k]}
+            title={SOURCES[k].name}
             onClick={() => setTongue(k)}
             className={`min-w-0 flex-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-medium transition-colors sm:flex-none sm:px-3 ${
               tongue === k ? "bg-ink text-bg" : "text-ink-3 hover:text-ink"
             }`}
           >
-            {TONGUE_LABEL[k]}
+            <span className="edition-label-full">{TONGUE_LABEL[k]}</span>
+            <span className="edition-label-short" aria-hidden>{TONGUE_SHORT[k]}</span>
           </button>
         ))}
       </div>

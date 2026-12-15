@@ -736,7 +736,10 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         return;
       }
       const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.defaultPrevented || t.closest("input, textarea, select, [contenteditable]")) return;
+      // Enter belongs to the focused native control, even when a paragraph
+      // cursor was left active by j/k. Do not steal disclosure/link activation.
+      if (e.key === "Enter" && t.closest("button, a[href], summary, [role=button]")) return;
       const sel = window.getSelection();
       const hasSel = sel && !sel.isCollapsed;
       const st = useStore.getState();
@@ -818,13 +821,40 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
   // A short line above the title: where this came from.
   const kicker = article.source ? article.source.split(/,|\(/)[0].trim() : article.origin === "paste" ? "Pasted text" : undefined;
 
+  // Same source information in a native phone disclosure and the desktop byline.
+  // CSS selects the layout before hydration; no viewport-dependent HTML.
+  const metadata = (
+    <div className="reader-meta focus-hide mt-8 flex items-center gap-4 border-t border-rule pt-5">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14.5px] leading-snug text-ink">
+          {article.author ? <span className="font-medium">{article.author}</span> : <span className="font-medium">{kicker ?? "Untitled source"}</span>}
+          {article.author && kicker && !article.author.includes(kicker) && <span className="text-ink-3">{`  \u00b7  ${kicker}`}</span>}
+          {article.published && <span className="text-ink-3">{`  \u00b7  ${article.published}`}</span>}
+        </p>
+        <p className="mt-1 text-[13px] leading-snug text-ink-3">
+          {readingMinutes(ix.words)} {lang === "vi" ? "phút đọc" : "min read"} <span className="text-ink-4">{"\u00b7"}</span> {paraCount} {aboveTitle ? (lang === "vi" ? "câu" : "verses") : (lang === "vi" ? "đoạn" : "paragraphs")}
+        </p>
+      </div>
+      {article.sourceUrl && (
+        <a
+          href={article.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-rule px-3.5 text-[13px] font-medium text-ink-2 transition-[border-color,color,transform] hover:border-rule-strong hover:text-ink active:scale-[0.97]"
+        >
+          {lang === "vi" ? "Bản gốc" : "Original"} <ArrowUpRight size={14} strokeWidth={2} />
+        </a>
+      )}
+    </div>
+  );
+
   return (
     <ReaderContext.Provider value={api}>
       <title>{`${article.title}, glossed`}</title>
       <div className={`${focusMode ? "focus-mode" : ""} ${showNumbers ? "" : "hide-nums"} ${notebookOpen ? "nb-open" : ""}`}>
         <TopBar currentN={current ? ix.numbers.get(current) ?? null : null} pastTitle={pastTitle} listenFrom={askAnchor} />
 
-        <main id="main-content" tabIndex={-1} className="relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
+        <main id="main-content" tabIndex={-1} data-reading-kind={aboveTitle ? "chapter" : "article"} className="reader-main relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
           <div className={`reader-grid${shareMarks && !focusMode ? " has-readers" : ""}`}>
             <div className="rg-rail relative">
               <div className="sticky top-[calc(var(--topbar-h)+28px)] h-[calc(100dvh-var(--topbar-h)-64px)]">{withRail && showRail && <Rail articleEl={articleEl} />}</div>
@@ -833,9 +863,9 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
 
             <div className="min-w-0">
               {aboveTitle}
-              <header className="mb-14">
+              <header className="reader-heading mb-14">
                 {kicker && (
-                  <p className="focus-hide rise mb-6 flex items-center gap-2 text-[13px] font-medium text-ink-3">
+                  <p className="reader-kicker focus-hide rise mb-6 flex items-center gap-2 text-[13px] font-medium text-ink-3">
                     <span aria-hidden className="size-1.5 rounded-full bg-[var(--rubric)]" />
                     <span className="truncate">{kicker}</span>
                   </p>
@@ -844,34 +874,23 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                   {article.title}
                 </h1>
                 {article.dek && (
-                  <p className="focus-hide mt-5 max-w-[38rem] text-[clamp(1.05rem,1.7vw,1.19rem)] leading-[1.55] text-ink-2 text-pretty">
+                  <p className="reader-dek focus-hide mt-5 max-w-[38rem] text-[clamp(1.05rem,1.7vw,1.19rem)] leading-[1.55] text-ink-2 text-pretty">
                     {article.dek}
                   </p>
                 )}
 
-                {/* Byline: who and when on one line, how long underneath, the original on the right. */}
-                <div className="focus-hide mt-8 flex items-center gap-4 border-t border-rule pt-5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14.5px] leading-snug text-ink">
-                      {article.author ? <span className="font-medium">{article.author}</span> : <span className="font-medium">{kicker ?? "Untitled source"}</span>}
-                      {article.author && kicker && !article.author.includes(kicker) && <span className="text-ink-3">{`  \u00b7  ${kicker}`}</span>}
-                      {article.published && <span className="text-ink-3">{`  \u00b7  ${article.published}`}</span>}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-snug text-ink-3">
-                      {readingMinutes(ix.words)} min read <span className="text-ink-4">{"\u00b7"}</span> {paraCount} paragraphs
-                    </p>
-                  </div>
-                  {article.sourceUrl && (
-                    <a
-                      href={article.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-rule px-3.5 text-[13px] font-medium text-ink-2 transition-[border-color,color,transform] hover:border-rule-strong hover:text-ink active:scale-[0.97]"
-                    >
-                      Original <ArrowUpRight size={14} strokeWidth={2} />
-                    </a>
-                  )}
-                </div>
+                {aboveTitle ? (
+                  <>
+                    <details className="chapter-details focus-hide">
+                      <summary>
+                        <span>{paraCount} {lang === "vi" ? "câu" : "verses"}</span>
+                        <span>{lang === "vi" ? "Thông tin bản dịch" : "Edition details"}</span>
+                      </summary>
+                      {metadata}
+                    </details>
+                    <div className="chapter-desktop-meta">{metadata}</div>
+                  </>
+                ) : metadata}
                 {article.origin === "file" && <CarefulRead article={article} />}
                 {showPrimer && <div className="focus-hide mt-5"><PrimerCard onTerm={jumpToTerm} /></div>}
 
@@ -901,7 +920,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                     </ul>
                   </div>
                 )}
-                <div className="focus-hide rise" style={{ animationDelay: "200ms" }}>
+                <div className="reader-brief focus-hide">
                   <Brief />
                 </div>
               </header>

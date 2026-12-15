@@ -38,5 +38,6 @@ jobs:
           path: |
             .arena/quality/mobile-audit.json
             .arena/quality/contrast-audit.json
+            .arena/quality/reader-layout.json
           if-no-files-found: ignore
           retention-days: 7

@@ -177,8 +177,10 @@ code. No additional runtime dependency or unrelated upstream application was mer
   shelf shortcut; non-modal settings entry/return focus.
 - `npm run test:progressive`: now also checks next/previous chapter counts (25/31)
   and confirms locally imported prose does not appear in server HTML.
-- Manual no-JavaScript browser check: home headline and all 31 Genesis 1 verses
-  remained available. This does not certify every route with JavaScript off.
+- Earlier no-JavaScript inspection found home/Genesis text in the response DOM.
+  Follow-up found dynamic Suspense content may remain visually hidden without
+  inline stream-reveal scripts. DOM presence is not a no-JavaScript usability pass;
+  the new blocked-app-bundle regression checks actual pre-hydration visibility.
 - `npm run check:ui`: starts its own production server on 4173, runs functional,
   dialog and technical-audit checks, and closes its server even on test failure.
 - `.github/workflows/reader-quality.yml`: performs these guest checks on PRs,
@@ -204,3 +206,24 @@ viewport-resize hook or claim real-keyboard correctness from Chromium emulation.
 The smaller project fixes use CSS input sizing and an original composition-key
 handler; real iOS validation remains outstanding. Installed Next CSS guide was
 reviewed before editing global styles. See the design audit for measured results.
+
+
+## Compact reader review candidate
+
+Mobile spacing and a native edition/source disclosure move actual prose earlier
+without waiting for new data or hiding licence attribution. Desktop geometry is
+unchanged in the measured fixture. This is a layout improvement, not a measured
+network/LCP improvement. `test:reader-layout` runs under `check:ui` and uploads its
+geometry report in PR CI. The summary placeholder and compact trigger reserve the
+same 44px phone height. No new dependency or viewport effect is needed.
+
+Reviewed Readest's
+[`NavigationBar.tsx`](https://github.com/readest/readest/blob/29ef99a38f244b461dc8e11a14b14b5e37572e8c/apps/readest-app/src/app/reader/components/footerbar/NavigationBar.tsx)
+and its AGPL-3.0 licence to understand mobile action separation, labelled controls
+and safe-area handling. **No code was copied, no dependency was installed and no
+upstream branch was merged.** The implementation here is original CSS/React/native
+HTML suited to this reader; an unrelated application merge is unnecessary.
+
+Review workflow: publish an isolated branch preview, include exact routes and
+mobile/desktop acceptance checks, run real-font CI, and leave a material layout
+change unmerged while the user reviews it. See `docs/DESIGN_REVIEW.md`.

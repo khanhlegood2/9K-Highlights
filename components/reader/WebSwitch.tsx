@@ -19,12 +19,12 @@ export function WebSwitch({ tone = "plain" }: { tone?: "plain" | "lens" }) {
       data-tip-hint={on ? t(lang, "searchOnHint") : t(lang, "searchOffHint")}
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => setSettings({ search: !on })}
-      className={`flex h-7 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium transition-colors ${
+      className={`web-switch flex h-7 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium transition-colors ${
         on ? (lens ? "bg-lens-fg text-lens" : "bg-pill text-ink shadow-[0_1px_2px_rgb(0_0_0/0.1)] ring-1 ring-rule") : lens ? "text-lens-mute hover:text-lens-fg" : "text-ink-3 hover:bg-sunk hover:text-ink"
       }`}
     >
       <Globe size={13} strokeWidth={2} aria-hidden />
-      {t(lang, "searchWeb")}
+      <span className="web-switch-label">{t(lang, "searchWeb")}</span>
     </button>
   );
 }

@@ -29,6 +29,7 @@ try {
   await run("scripts/test-progressive.mjs");
   await run("scripts/test-dialogs.mjs");
   await run("scripts/test-mobile-input.mjs");
+  await run("scripts/test-reader-layout.mjs");
   await run("scripts/audit-contrast.mjs");
   await run("scripts/audit-mobile.mjs", [`--url=${base}`]);
 } catch (error) {
