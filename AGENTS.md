@@ -431,3 +431,14 @@ server-seeded editions. Top arrows/footer cards share `chapterNeighbors` in
 `lib/scripture.ts`. Run `npm run test:scripture-flow` (Node 22+, Chromium), included
 in `check:ui`; helper coverage is all 1,189 canonical chapters, browser coverage
 is the explicitly reported subset. The current layout remains a review candidate.
+
+### Personal-text loading and recovery
+
+`lib/use-reader-article.ts` owns the reader's local/account lookup lifecycle;
+`lib/article-response.ts` classifies account responses and validates renderer
+shape/exact ID before persistence. Keep 404 distinct from 401/403 and outages;
+do not turn a network/JSON failure into “text missing”. Route/seed/account/retry
+cleanup and text replacements cancel old requests; retain local-first behavior
+and the existing identity/ownership semantics. `ReaderRecovery` keeps bilingual
+status, retry and library/Scripture routes available. `test:reader-recovery` runs
+in `check:ui`, with mocked responses explicitly not proving real account flows.

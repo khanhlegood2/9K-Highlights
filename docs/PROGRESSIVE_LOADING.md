@@ -253,3 +253,38 @@ Also reviewed the effect-cleanup guidance at that revision. This is an original
 small project-specific implementation; no example/application source was copied,
 no dependency was installed and no third-party branch merge was needed. The prior
 Readest navigation reference remains relevant to separating reading from tools.
+
+## Imported-reading recovery
+
+`useReaderArticle` keeps local-first loading separate from the display component.
+State is tied to the requested ID and server seed, so a previous route/edition is
+not rendered while a new effect starts. Each lookup owns an AbortController;
+route/seed/account changes, unmount, retry and a local text-replacement cancel the
+old lookup. Account initialization can trigger another lookup without blanking
+available local content. This is lifecycle protection, not an account-isolation
+redesign or a verified cross-account exploit fix.
+
+`fetchText` retains the ten-second network bound and the existing reader identity
+header. It distinguishes 401/403, 404, and retryable failures (including malformed
+JSON, wrong IDs and invalid renderer shapes), checks cancellation before saving,
+and does not add a private response cache. Local saving remains best effort; a
+valid account copy is readable even when both browser stores reject writes.
+Already-started storage transactions retain their existing semantics.
+
+`ReaderRecovery` uses localized loading/access/missing/error text, an accessible
+status, keyboard-operable retry and persistent routes to the library/Scripture.
+No raw server/provider response is shown and outages no longer assert absence.
+The existing account control remains available when Clerk is configured.
+
+`npm run test:reader-recovery` is included in `check:ui` and PR CI. It validates
+bundled articles and all block kinds, then exercises mocked 401/403/404/500,
+offline, invalid JSON/payload, keyboard retry, local reload, leaving a pending
+lookup, superseding it with a local reading, the ten-second timeout and blocked
+storage. Three profiles cover 320px Vietnamese/Paper, 390px English/Night and
+1440px English/Paper. JSON and recovery screenshots are CI artifacts. These mocks
+do **not** verify real login, account switching, ownership or synchronization.
+
+Consulted React's pinned
+[`useEffect` cleanup guidance](https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useEffect.md)
+and the installed Next.js expected-error-handling guide. No external example code
+was copied, dependency installed or third-party application merged.

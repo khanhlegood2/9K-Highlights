@@ -11,6 +11,7 @@ Branch preview (updates when this branch is pushed):
 - [Long book title / next-book boundary](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/deu-34)
 - [John 3 — another book / translation](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/jhn-3)
 - [Ada Lovelace — ordinary article](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/ada-lovelace)
+- [Personal-text loading/recovery shell](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/read/design-recovery-review) — uses the current session’s real API result, not a fake demo.
 - [Library — regression comparison](https://9k-highlights-git-arena-a39160df-9k-highlights-khanh-lx-2.vercel.app/library)
 
 Approved-production comparison:
@@ -45,6 +46,17 @@ it uses the documented temporary font fixture, unlike the real-font deployment.
    (next book), Genesis 1 (no previous) and Revelation 22 (no next).
 8. **Themes/language:** try Paper, Night and Squeeze; Vietnamese and English UI.
    Then check 768px tablet and 1440px laptop: the desktop byline stays in place.
+
+## Personal-text recovery follow-up
+
+Open the recovery-shell link above: an unknown personal-text ID uses the current
+session's real API result, so access/missing/service states may differ. It should
+not say a text was deleted on a connection error. Try **Try again / Thử lại**, the
+library/Scripture links and settings at 320–390px; retry should not reload the
+whole page. Do not expect a successful recovery for that invented review ID.
+The loading shell itself is visible while lookup is pending. Error/timeout and
+successful-retry scenarios are exercised with explicit test mocks, not hidden
+production demo logic; see `test:reader-recovery` and its CI screenshots.
 
 ## Approval questions
 

@@ -72,3 +72,12 @@ into an account/private-data cache. Restoring an edition must reuse the seeded
 corpus; test navigation/reload/cross-tab/blocked storage and zero duplicate corpus
 requests with `npm run test:scripture-flow`. Document any initial default-snapshot
 flash instead of claiming server-personalized or zero-JavaScript behavior.
+
+For personal-text lookup, keep local-first reading and distinguish not-found,
+permission and retryable network/parse failures. Validate the renderer-consumed
+shape and exact ID before persisting an account response. Scope cancellation to
+route/seed/account/retry/replacement; gate rendered state by route so effect
+cleanup is not the only stale-content defense. Preserve useful local content
+across auth initialization and do not promise cancellation of storage writes
+already started. Test retry, timeout, invalid payload, late result and unavailable
+storage with `npm run test:reader-recovery`; mocks are not live account evidence.

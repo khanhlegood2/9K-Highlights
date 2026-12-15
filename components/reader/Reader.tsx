@@ -13,13 +13,13 @@ import { scriptureQuestions } from "@/lib/scripture-text";
 import { fetchBrief, LOW_FREE, openKeyMenu, readApiKey, resumeAfterKey } from "@/lib/ask";
 import { BRAND } from "@/lib/brand";
 import { indexArticle } from "@/lib/doc";
-import { fetchText } from "@/lib/sync";
+import { useReaderArticle } from "@/lib/use-reader-article";
+import { isArticleFor } from "@/lib/article-response";
 import { fmtWhen } from "@/components/shared/SharedNote";
 import type { SharedItem } from "@/lib/db-types";
-import { loadDoc, useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
+import { useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
 import { fill, t } from "@/lib/strings";
-import { applySettings } from "@/lib/settings";
-import { Game9KWordmark } from "@/components/brand/Game9K";
+import { ReaderRecovery } from "./ReaderRecovery";
 import { Block, type Mark } from "./Block";
 import { Brief } from "./Brief";
 const CarefulRead = dynamic(() => import("./CarefulRead").then((m) => m.CarefulRead));
@@ -58,50 +58,11 @@ export function Reader({
   /** The line the edition's licence requires on the page: shown, not hidden. */
   attribution?: ReactNode;
 }) {
-  const [article, setArticle] = useState<Article | null>(initial);
-  const [missing, setMissing] = useState(false);
-  // The account is only known once Clerk has loaded. A text fetched as a guest
-  // because the scan ran a moment too early is tried once more when the account
-  // arrives, or it would be missing on a device that holds it in its account.
-  const { isLoaded: authLoaded, isSignedIn } = useAuth();
-  const accountKnown = authLoaded && Boolean(isSignedIn);
-  const accountTried = useRef(false);
-  const hydrate = useStore((s) => s.hydrate);
+  const { userId, isSignedIn } = useAuth();
+  const { article, status, retry, replace } = useReaderArticle(id, initial, isSignedIn ? userId ?? null : null);
   // A text renamed on the shelf keeps its new name here too.
   const renamed = useStore((s) => s.library.find((x) => x.id === id)?.title);
   const shown = useMemo(() => (article ? displayArticle(renamed && renamed !== article.title ? { ...article, title: renamed } : article) : null), [article, renamed]);
-
-  useEffect(() => {
-    hydrate();
-    applySettings(useStore.getState().settings);
-    if (!initial) {
-      // Not on this device: it may be in the reader's account, fetched now that it is opened.
-      void loadDoc(id)
-        .then((a) => a ?? fetchText(id))
-        .then((a) => (a ? setArticle(a) : setMissing(true)));
-    }
-  }, [hydrate, id, initial]);
-
-  useEffect(() => {
-    // Only after a failed first look, and only once: this is the second look with
-    // the account in hand, not a retry loop.
-    if (!accountKnown || !missing || accountTried.current) return;
-    accountTried.current = true;
-    void loadDoc(id)
-      .then((a) => a ?? fetchText(id))
-      .then((a) => {
-        if (!a) return;
-        setMissing(false);
-        setArticle(a);
-      });
-  }, [accountKnown, missing, id]);
-
-  // The same chapter in another translation arrives as a new `initial` with the same
-  // id, and every block id is the verse, so the marks stay put while the words change.
-  useEffect(() => {
-    if (!initial) return;
-    setArticle((cur) => (cur && cur.id === initial.id && cur.blocks === initial.blocks ? cur : cur?.id === initial.id ? initial : cur));
-  }, [initial]);
 
   // The text was read again (more carefully, or a page in the background): show the new reading in
   // place. Scroll anchoring alone did not hold when a page above the reader was swapped, so the
@@ -110,17 +71,17 @@ export function Reader({
   useEffect(() => {
     const replaced = (e: Event) => {
       const next = (e as CustomEvent<Article>).detail;
-      if (next?.id !== id) return;
+      if (!isArticleFor(next, id)) return;
       const survives = new Set(next.blocks.map((b) => b.id));
       const el = Array.from(document.querySelectorAll<HTMLElement>(".prose-read [data-block]")).find(
         (x) => x.getBoundingClientRect().bottom > 0 && survives.has(x.dataset.block ?? "")
       );
       keep.current = el ? { id: el.dataset.block!, top: el.getBoundingClientRect().top } : null;
-      setArticle(next);
+      replace(next);
     };
     window.addEventListener("gloss:text-replaced", replaced);
     return () => window.removeEventListener("gloss:text-replaced", replaced);
-  }, [id]);
+  }, [id, replace]);
   useLayoutEffect(() => {
     const k = keep.current;
     keep.current = null;
@@ -129,33 +90,8 @@ export function Reader({
     if (el) window.scrollBy({ top: el.getBoundingClientRect().top - k.top, behavior: "instant" });
   }, [article]);
 
-  if (missing)
-    return (
-      <main id="main-content" tabIndex={-1} className="grid min-h-dvh place-items-center px-6 text-center">
-        <div>
-          <Game9KWordmark />
-          <p className="mt-6 font-display text-[26px] text-ink">This text is not on this device.</p>
-          <p className="mt-2 text-[14px] text-ink-3">Imported texts live in the browser that imported them, or in your account when you are signed in.</p>
-          <Link href="/library" className="mt-6 inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-bg">
-            Back to the library
-          </Link>
-        </div>
-      </main>
-    );
-  if (!shown)
-    return (
-      <main id="main-content" tabIndex={-1} aria-busy className="mx-auto max-w-[44rem] px-6 pt-[calc(var(--topbar-h)+64px)]" style={{ animation: "fade 0.4s 0.15s var(--ease-out) both" }}>
-        <div className="shimmer h-12 w-[78%] rounded-[10px]" />
-        <div className="shimmer mt-4 h-12 w-[46%] rounded-[10px]" />
-        <div className="shimmer mt-8 h-4 w-[60%]" />
-        <div className="mt-14 space-y-3">
-          {[96, 92, 98, 88, 94, 60].map((w, i) => (
-            <div key={i} className="shimmer h-4" style={{ width: `${w}%`, animationDelay: `${i * 0.06}s` }} />
-          ))}
-        </div>
-      </main>
-    );
-  return <ReaderInner article={shown} aboveTitle={aboveTitle} afterText={afterText} attribution={attribution} />;
+  if (!shown) return <ReaderRecovery status={status === "ready" ? "loading" : status} retry={retry} />;
+  return <ReaderInner key={shown.id} article={shown} aboveTitle={aboveTitle} afterText={afterText} attribution={attribution} />;
 }
 
 const GUTTER_WIDE = 64;

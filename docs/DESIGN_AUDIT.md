@@ -184,3 +184,21 @@ its first-load flash and real phone keyboard/screen-reader behavior need review.
 The new cards are part of the same unmerged design candidate. No third-party
 application merge, new runtime dependency, Bible text edit, private cache or
 cross-reference/game scope is included.
+
+## Imported-reading recovery — preview follow-up
+
+Manual design score stays **82/100 provisional**. The old client lookup mapped
+HTTP failures, offline/timeout and JSON errors to the same “missing text” screen.
+The candidate instead separates missing/access/failure, gives a 44px-minimum retry
+action, and leaves library, Scripture, settings and configured account controls
+available during loading. Copy is Vietnamese/English and never displays raw
+server responses. Public chapters and available local texts do not wait for an
+account lookup. Wrong-ID/malformed documents are rejected before rendering/saving.
+
+Evidence: full `check:ui` passes on the production fixture build, including the
+new three-profile mocked recovery suite, timeout and unavailable storage, plus
+prior edition/end-navigation, mobile input, dialogs and pre-hydration checks.
+Recovery screenshots at 320px Paper and 390px Night were inspected for hierarchy,
+wrapping and action visibility. Fixtures use the documented local font stub;
+real-font CI is separate. No new design score, real-device, live-auth/account-switch,
+complete WCAG, speed or field-performance claim is made. Layout remains unmerged.
