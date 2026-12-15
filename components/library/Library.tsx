@@ -79,6 +79,11 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<{ id: string; origin: Origin } | null>(null);
   const [adding, setAdding] = useState<AddTab | null>(null);
+  const addOpener = useRef<HTMLElement | null>(null);
+  const openAdd = (tab: AddTab) => {
+    addOpener.current = document.activeElement as HTMLElement;
+    setAdding(tab);
+  };
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   const [leaving, setLeaving] = useState(false);
   const [bookmark, setBookmark] = useState<Bookmark | null>(null);
@@ -396,7 +401,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
                   )}
                 </p>
               </div>
-              <AddButton onClick={() => setAdding("agent")} />
+              <AddButton onClick={() => openAdd("agent")} />
             </div>
             {fromAgent.length > 0 && (
               <button type="button" className="lib-news" onClick={() => (setTag("agent"), setOnly(null), go({ view: "shelf" }))}>
@@ -412,7 +417,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
             <button type="button" onClick={() => go({ view: "topics" })} className="lib-back">
               <ChevronLeft size={16} /> {t(lang, "allTopics")}
             </button>
-            <AddButton compact onClick={() => setAdding("agent")} />
+            <AddButton compact onClick={() => openAdd("agent")} />
           </div>
         ) : (
           <div className="lib-tools">
@@ -481,7 +486,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
                 )}
                 {/* Always here, not only while the shelf is nearly empty: a reader who
                     shelves the classics still needs a way back to the other two doors. */}
-                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
+                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={openAdd} />}
                 {(hydrated || mounted) && (
                   <p className="lib-hint">
                     {t(lang, "shelfHint")}
@@ -493,7 +498,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
               <>
                 <TopicGrid topics={topics} onPick={(t: Topic) => go({ view: "topics", topic: t.key })} />
                 {/* Same three doors on the topics view: the ways in are not a shelf-only thing. */}
-                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={setAdding} />}
+                {hydrated && <Starter count={own.length} signedIn={Boolean(isSignedIn)} onAdd={openAdd} />}
               </>
             )}
           </div>
@@ -546,7 +551,7 @@ export function Library({ toc = null }: { toc?: ScriptureToc | null }) {
           }}
         />
       )}
-      {adding && <AddPanel tab={adding} onTab={setAdding} onClose={() => setAdding(null)} signedIn={Boolean(isSignedIn)} />}
+      {adding && <AddPanel returnFocus={addOpener.current} tab={adding} onTab={setAdding} onClose={() => setAdding(null)} signedIn={Boolean(isSignedIn)} />}
     </div>
   );
 }

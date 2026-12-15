@@ -111,3 +111,77 @@ Use repeated runs, a real-font deploy and Web Vitals/RUM before setting budgets.
   No source package or unrelated design application was merged.
 
 See `docs/DESIGN_AUDIT.md` for the two distinct scoring rubrics and remaining work.
+
+
+## PR #45 follow-up: repeated profiling and modal accessibility
+
+Added `npm run profile:loading` as a reusable cold-browser diagnostic. It records
+all LCP candidates (including selector/text), long tasks, CLS and CDP script-byte
+counts. `npm run profile:loading -- --runs=3 --out=.arena/quality/profile.json`
+requires the production server and Chromium, just like the functional checks.
+Do not run another browser test or build concurrently with this measurement.
+
+Three sequential cold contexts per route, same 390×844 / 4× CPU / 150ms / 200KB/s
+fixture as above, before = d998803, after = this follow-up. Both local builds used
+the same restored-after-build font stub. These are **medians of three**, not field
+percentiles, and are not measurements of the real-font deployment:
+
+| Route | FCP before → after | LCP before → after | Observed CDP JS bytes before → after |
+|---|---:|---:|---:|
+| Home | 740 → 696ms | 740 → 696ms | 324,482 → 302,945 |
+| Library | 808 → 800ms | 808 → 800ms | 324,482 → 295,287 |
+| Genesis 1 | 660 → 640ms | 1048 → 1000ms | 357,008 → 336,406 |
+
+The byte totals include prefetched/deferred scripts and response overhead: **not
+initial JS**, not gzip sums from the earlier table, and not a universal 6–9% app
+size reduction. The observed saving comes from global sibling-route links warming
+on hover/focus/touch intent rather than merely entering the viewport. Native Next
+Link navigation/cache behavior is retained. Next's installed prefetching guide
+(Hover-triggered prefetch) is the reference; the trade-off is that untouched
+links are not warmed ahead of time on slow phones.
+
+Library's previous isolated LCP increase did not reproduce consistently. Reader
+samples showed the pending shell painting first, then the real chapter becoming
+LCP. Removing the title's entrance animation also changed its LCP candidate from
+the description to the actual h1. A 48ms median change is not sufficient evidence
+of a significant reader speedup; this warning remains. Initial shelf/book-drop
+staggering and its 1.8-second reset render were removed; sort/new-arrival animations
+remain. No private-data/full-route caching was introduced to improve the numbers.
+
+### Dialogs and focus
+
+`components/ui/Modal.tsx` uses native `dialog.showModal()` for paste, shelf,
+library Add and book preview. The browser owns top-layer inertness and Tab
+containment; existing panel styling and book animations remain. Body scrolling is
+restored on cleanup. Lazy triggers capture their opener **before** loading the
+panel, and return focus after top-layer cleanup instead of guessing from body.
+The paste field's initial focus is applied only after opening, not while hidden.
+An external Clerk modal must not open behind a native modal: Add's sign-in action
+closes its own modal synchronously before handing off. Real Clerk login still
+needs a disposable-account check; no credentials were requested or changed.
+
+Settings/key popovers and the notebook are intentionally **non-modal**, with
+entry/return focus rather than trapping users away from the reading page.
+Popovers dismiss when focus leaves; queued opening frames are cancelled on unmount.
+
+Source review: W3C ARIA Practices
+[`dialog.js`](https://github.com/w3c/aria-practices/blob/58ad8278dcda846ba4c47781a0886cab6392ddad/content/patterns/dialog-modal/examples/js/dialog.js)
+for focus-return/containment semantics. The APG's manual trapping implementation
+was not copied; native browser semantics are used, with original React lifecycle
+code. No additional runtime dependency or unrelated upstream application was merged.
+
+### Durable regressions and CI
+
+- `npm run test:dialogs`: 320/390/1440px native modal Tab containment, blocked
+  programmatic background focus, Escape, focus return and scroll restoration;
+  shelf shortcut; non-modal settings entry/return focus.
+- `npm run test:progressive`: now also checks next/previous chapter counts (25/31)
+  and confirms locally imported prose does not appear in server HTML.
+- Manual no-JavaScript browser check: home headline and all 31 Genesis 1 verses
+  remained available. This does not certify every route with JavaScript off.
+- `npm run check:ui`: starts its own production server on 4173, runs functional,
+  dialog and technical-audit checks, and closes its server even on test failure.
+- `.github/workflows/reader-quality.yml`: performs these guest checks on PRs,
+  builds with real font declarations, uploads the technical audit and needs no
+  database/AI/account secrets. It does not migrate a database. CI success is only
+  claimed after the actual GitHub job completes.

@@ -26,30 +26,32 @@ This is a technical guard result only; dialogs are covered separately by regress
 not a full exhaustive controls audit. Environment: production build, stubbed local
 fonts, emulated Chromium and delayed/error optional APIs.
 
-### Manual design review: **76/100, provisional**
+### Manual design review: **80/100, provisional** (previously 76)
 
 This score is an explicit reviewer judgment, not an automated measurement. Based
 on inspected 320px home/library/reader screenshots (temporary local font stub),
 source review and browser regressions. It is **not a final real-font/device score**.
-No comparable manual baseline was recorded, so no before/after design-score claim
-is made. Full points require the missing checks below.
+The previous review was 76/100; +3 accessibility points reflect the new modal
+regressions and +1 loading point reflects repeatable diagnostics and lower observed
+background JS. These are reviewer judgments, not measured speed/accessibility
+percentages. Full points require the missing checks below.
 
 | Category | Points | Evidence and points withheld |
 |---|---:|---|
 | Hierarchy and reading | 16/20 | Clear title/input and consistent existing paper/ink tokens. At 320px, metadata/tooling still pushes first verses below the fold. Real-font line breaks need review. |
 | Mobile ergonomics | 17/20 | Phone-first 44px standalone controls, wrapped header, safe-area padding, constrained settings. Real iOS keyboard, zoom/landscape and modal focus testing incomplete. |
-| Loading/performance | 13/20 | Home no longer awaits server auth; note copies/comments independent; server chapter seeded and key request dedup verified. Two local LCP regressions and ~300KB observed compressed JS remain warnings. |
-| Accessibility | 13/20 | Skip link/focusable main, named icon navigation and reduced-motion guards. Full contrast matrix, screen-reader testing and consistent dialog focus trapping are unverified. |
+| Loading/performance | 14/20 | Home no longer awaits server auth; note copies/comments independent; server chapter seeded and key request dedup verified. Repeated diagnostics and intent-prefetch reduced observed background script traffic. Reader LCP significance and production/real-font performance remain unverified. |
+| Accessibility | 16/20 | Native modal inertness, Tab containment, Escape, opener focus and scroll cleanup now tested at 320/390/1440px; non-modal panel focus improved. Full contrast, screen-reader and real iOS testing remain unverified. |
 | Robustness/consistency | 17/20 | Mocked optional-service outages preserve reading; local paste survives reload; editions/anchors and lazy panels exercised. Real sync/AI/publication revocation not end-to-end verified. |
-| **Total** | **76/100** | Provisional; do not replace it with the automated guard score. |
+| **Total** | **80/100** | Provisional; do not replace it with the automated guard score. |
 
 ## Outstanding warnings and upgrade order
 
 | Priority | Surface / state | Evidence / next action |
 |---|---|---|
-| P2 | Reader + library, slow cold navigation | Local LCP samples worsened; run repeated real-font mobile profiles, identify LCP candidates and defer only proven non-critical work. Do not add more split points blindly. |
-| P2 | All routes, initial + deferred JS | Observed compressed script sum remains about 312–345KB plus prefetch variability. Profile dependency/chunk graphs before imposing an initial-JS budget; observed total is not initial payload. |
-| P2 | Paste/library/notebook and settings dialogs | Escape/open/close works in regression; audit focus trap/return, background inertness and iOS keyboard. Add tests for those before awarding full accessibility points. |
+| P2 | Reader + library, slow cold navigation | Three-run local follow-up medians were stable/slightly lower; reader candidates included the pending shell then actual chapter. Production/real-font/device significance remains unverified. Keep profiling; do not infer speed from a skeleton FCP. |
+| P2 | All routes, initial + deferred JS | Observed script traffic is lower after intent-based prefetch, but still substantial. Profile dependency/chunk graphs before imposing an initial-JS budget; observed total is not initial payload. |
+| P2 | Paste/library/notebook and settings dialogs | Native modal containment/inertness/return and scroll restoration now pass Chromium tests; still audit screen-reader announcements and iOS virtual keyboard/landscape. Notebook/settings remain deliberately non-modal. |
 | P2 | All 50 themes + optional fonts | Existing tokens and fonts preserved, but contrast/diacritic/font-layout matrix not fully checked. Run contrast review with actual fonts, including dark themes. |
 | P2 | Live account and public-note flows | Test sign-in/out while key status is pending, two-device sync and revoke/read links on a disposable account/deployment. Never use a global note cache as a shortcut. |
 | P3 | 320px chapter header | Several blocks of metadata precede the first verse. Consider a compact mobile metadata treatment with user review, not removing reading controls. |

@@ -146,7 +146,6 @@ export function Shelf({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [entering, setEntering] = useState(true);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -154,10 +153,8 @@ export function Shelf({
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
     setWidth(el.clientWidth);
-    const t = setTimeout(() => setEntering(false), 1800);
     return () => {
       ro.disconnect();
-      clearTimeout(t);
     };
   }, []);
 
@@ -198,7 +195,7 @@ export function Shelf({
   const free = width - PAD - (ends[lastRow] ?? PAD);
 
   return (
-    <div ref={ref} className={`bookcase ${entering ? "is-entering" : ""}`} style={{ height: rows * PITCH - 20 }} onKeyDown={onKeyDown}>
+    <div ref={ref} className="bookcase" style={{ height: rows * PITCH - 20 }} onKeyDown={onKeyDown}>
       {Array.from({ length: Math.max(rows, 1) }, (_, r) => (
         <div key={r} className="plank" style={{ transform: `translateY(${r * PITCH + AREA}px)`, ["--i" as string]: r }} aria-hidden />
       ))}

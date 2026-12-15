@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Modal } from "@/components/ui/Modal";
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, PencilLine, Star, Trash2 } from "lucide-react";
 import { fmtMinutes, hash, hostOf, lookOf, tagsOf, TOPIC, TOPICS, type Book, type TopicKey } from "@/lib/library";
@@ -152,21 +153,6 @@ export function BookOpen({
     if (phase === "open") readRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        close();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [close]);
 
   const read = () => {
     setPhase("leaving");
@@ -179,192 +165,194 @@ export function BookOpen({
   const shelved = new Date(book.added).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   return createPortal(
-    <div className="ob-stage" data-phase={phase} role="dialog" aria-modal aria-label={book.title}>
-      <div className="ob-backdrop" onClick={close} />
-      <div className="ob-world">
-        <div ref={shiftRef} className="ob-shift">
-          <div
-            ref={bookRef}
-            className="ob-book"
-            style={{ width: g.W, height: g.H, marginLeft: -g.W / 2, marginTop: -g.H / 2, transform: flight(g, origin)[0].transform, ["--c" as string]: look.color }}
-          >
-            {/* The back board, the spine, and the edges of the pages. */}
-            <div className="ob-face ob-back" style={{ transform: `rotateY(180deg) translateZ(${g.D / 2}px)`, background: look.color }} />
-            <div className="ob-face ob-spine" style={{ width: g.D, left: (g.W - g.D) / 2, transform: `rotateY(-90deg) translateZ(${g.W / 2}px)` }}>
-              <div style={{ transform: `scale(${g.H / look.h})`, transformOrigin: "0 0", width: look.w, height: look.h }}>
-                <Spine book={book} look={look} />
+    <Modal label={book.title} onClose={close} returnFocus={origin.el.closest("button")}>
+      <div className="ob-stage" data-phase={phase}>
+        <div className="ob-backdrop" onClick={close} />
+        <div className="ob-world">
+          <div ref={shiftRef} className="ob-shift">
+            <div
+              ref={bookRef}
+              className="ob-book"
+              style={{ width: g.W, height: g.H, marginLeft: -g.W / 2, marginTop: -g.H / 2, transform: flight(g, origin)[0].transform, ["--c" as string]: look.color }}
+            >
+              {/* The back board, the spine, and the edges of the pages. */}
+              <div className="ob-face ob-back" style={{ transform: `rotateY(180deg) translateZ(${g.D / 2}px)`, background: look.color }} />
+              <div className="ob-face ob-spine" style={{ width: g.D, left: (g.W - g.D) / 2, transform: `rotateY(-90deg) translateZ(${g.W / 2}px)` }}>
+                <div style={{ transform: `scale(${g.H / look.h})`, transformOrigin: "0 0", width: look.w, height: look.h }}>
+                  <Spine book={book} look={look} />
+                </div>
               </div>
-            </div>
-            <div className="ob-face ob-edge" style={{ width: g.D - 6, height: g.H - 8, top: 4, left: (g.W - g.D + 6) / 2, transform: `rotateY(90deg) translateZ(${g.W / 2 - 4}px)` }} />
-            <div className="ob-face ob-edge is-top" style={{ width: g.W - 6, height: g.D - 6, left: 2, top: (g.H - g.D + 6) / 2, transform: `rotateX(90deg) translateZ(${g.H / 2 - 4}px)` }} />
-            <div className="ob-face ob-edge is-top" style={{ width: g.W - 6, height: g.D - 6, left: 2, top: (g.H - g.D + 6) / 2, transform: `rotateX(-90deg) translateZ(${g.H / 2 - 4}px)` }} />
+              <div className="ob-face ob-edge" style={{ width: g.D - 6, height: g.H - 8, top: 4, left: (g.W - g.D + 6) / 2, transform: `rotateY(90deg) translateZ(${g.W / 2 - 4}px)` }} />
+              <div className="ob-face ob-edge is-top" style={{ width: g.W - 6, height: g.D - 6, left: 2, top: (g.H - g.D + 6) / 2, transform: `rotateX(90deg) translateZ(${g.H / 2 - 4}px)` }} />
+              <div className="ob-face ob-edge is-top" style={{ width: g.W - 6, height: g.D - 6, left: 2, top: (g.H - g.D + 6) / 2, transform: `rotateX(-90deg) translateZ(${g.H / 2 - 4}px)` }} />
 
-            {/* The inside of the back board, a little larger than the pages. */}
-            <div className="ob-face ob-board" style={{ transform: `translateZ(${g.D / 2 - 6}px)`, background: look.color }} />
-            {/* The first page. */}
-            <div className="ob-face ob-page" style={{ width: g.W - 9, height: g.H - 12, top: 6, left: 1, transform: `translateZ(${g.D / 2 - 2}px)` }}>
-              <div className="ob-page-in scroll-thin">
-                <div className="ob-kicker">
-                  {/* The topic it is shelved under, and the way to move it: one chip. */}
-                  <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : tr(lang, "moveTopic")}>
-                    <Glyph k={t.key} size={15} />
-                    <span>{topicName(t, lang)}</span>
-                    <ChevronDown size={13} strokeWidth={2.2} className="ob-chip-caret" aria-hidden />
-                    <select
-                      value={book.topic}
-                      onChange={(e) => onShelve(book, { topic: e.target.value as TopicKey })}
-                      aria-label={tr(lang, "topicLabel")}
-                      // The canon is one work in 66 volumes: a volume of it is not
-                      // moved off the Scripture shelf, it is opened or put back.
-                      disabled={canon}
-                    >
-                      {TOPICS.filter((x) => !canon || x.key !== "scripture").map((x) => (
-                        <option key={x.key} value={x.key}>
-                          {x.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <span className="ob-tools">
-                    <button
-                      type="button"
-                      className="ob-icon"
-                      aria-pressed={book.favorite}
-                      aria-label={book.favorite ? tr(lang, "removeFavourite") : tr(lang, "addFavourite")}
-                      data-tip={book.favorite ? tr(lang, "favourite") : tr(lang, "addFavourite")}
-                      onClick={() => onShelve(book, { favorite: !book.favorite })}
-                    >
-                      <Star size={15} fill={book.favorite ? "currentColor" : "none"} />
-                    </button>
-                    {!book.sample && (
-                      <button type="button" className="ob-icon" aria-label={tr(lang, "renameBook")} data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
-                        <PencilLine size={14} />
+              {/* The inside of the back board, a little larger than the pages. */}
+              <div className="ob-face ob-board" style={{ transform: `translateZ(${g.D / 2 - 6}px)`, background: look.color }} />
+              {/* The first page. */}
+              <div className="ob-face ob-page" style={{ width: g.W - 9, height: g.H - 12, top: 6, left: 1, transform: `translateZ(${g.D / 2 - 2}px)` }}>
+                <div className="ob-page-in scroll-thin">
+                  <div className="ob-kicker">
+                    {/* The topic it is shelved under, and the way to move it: one chip. */}
+                    <label className="ob-chip" style={{ ["--c" as string]: t.shades[0] }} data-tip={canon ? undefined : tr(lang, "moveTopic")}>
+                      <Glyph k={t.key} size={15} />
+                      <span>{topicName(t, lang)}</span>
+                      <ChevronDown size={13} strokeWidth={2.2} className="ob-chip-caret" aria-hidden />
+                      <select
+                        value={book.topic}
+                        onChange={(e) => onShelve(book, { topic: e.target.value as TopicKey })}
+                        aria-label={tr(lang, "topicLabel")}
+                        // The canon is one work in 66 volumes: a volume of it is not
+                        // moved off the Scripture shelf, it is opened or put back.
+                        disabled={canon}
+                      >
+                        {TOPICS.filter((x) => !canon || x.key !== "scripture").map((x) => (
+                          <option key={x.key} value={x.key}>
+                            {x.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <span className="ob-tools">
+                      <button
+                        type="button"
+                        className="ob-icon"
+                        aria-pressed={book.favorite}
+                        aria-label={book.favorite ? tr(lang, "removeFavourite") : tr(lang, "addFavourite")}
+                        data-tip={book.favorite ? tr(lang, "favourite") : tr(lang, "addFavourite")}
+                        onClick={() => onShelve(book, { favorite: !book.favorite })}
+                      >
+                        <Star size={15} fill={book.favorite ? "currentColor" : "none"} />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="ob-icon"
-                      aria-label={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
-                      data-tip={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
-                      onClick={() => onRemove(book)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </span>
-                </div>
-                {renaming ? (
-                  <TitleField
-                    title={book.title}
-                    onDone={(title) => {
-                      setRenaming(false);
-                      if (title && title !== book.title) onShelve(book, { title });
-                    }}
-                  />
-                ) : book.sample ? (
-                  <h2 className="ob-title">{book.title}</h2>
-                ) : (
-                  <h2 className="ob-title">
-                    <button type="button" className="ob-title-btn" data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
-                      {book.title}
-                    </button>
-                  </h2>
-                )}
-                <p className="ob-author">
-                  {book.author}
-                  <span className="ob-meta">
-                    {book.year ? `${book.year} · ` : ""}
-                    {fmtMinutes(book.minutes)}
-                  </span>
-                </p>
-                {book.dek && <p className="ob-dek">{book.dek}</p>}
-                {(tagsOf(book).length > 0 || book.tags.length > 0 || book.agent || book.sample) && (
-                  <p className="ob-tags">
-                    {tagsOf(book).map((x) => (
-                      <span key={x.key}>
-                        <Glyph k={x.key} size={15} /> {x.label}
-                      </span>
-                    ))}
-                    {book.agent && (
+                      {!book.sample && (
+                        <button type="button" className="ob-icon" aria-label={tr(lang, "renameBook")} data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
+                          <PencilLine size={14} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="ob-icon"
+                        aria-label={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
+                        data-tip={book.sample ? tr(lang, canon ? "takeOffShelf" : "removeSample") : tr(lang, "removeFromLibrary")}
+                        onClick={() => onRemove(book)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </span>
+                  </div>
+                  {renaming ? (
+                    <TitleField
+                      title={book.title}
+                      onDone={(title) => {
+                        setRenaming(false);
+                        if (title && title !== book.title) onShelve(book, { title });
+                      }}
+                    />
+                  ) : book.sample ? (
+                    <h2 className="ob-title">{book.title}</h2>
+                  ) : (
+                    <h2 className="ob-title">
+                      <button type="button" className="ob-title-btn" data-tip={tr(lang, "renameBook")} onClick={() => setRenaming(true)}>
+                        {book.title}
+                      </button>
+                    </h2>
+                  )}
+                  <p className="ob-author">
+                    {book.author}
+                    <span className="ob-meta">
+                      {book.year ? `${book.year} · ` : ""}
+                      {fmtMinutes(book.minutes)}
+                    </span>
+                  </p>
+                  {book.dek && <p className="ob-dek">{book.dek}</p>}
+                  {(tagsOf(book).length > 0 || book.tags.length > 0 || book.agent || book.sample) && (
+                    <p className="ob-tags">
+                      {tagsOf(book).map((x) => (
+                        <span key={x.key}>
+                          <Glyph k={x.key} size={15} /> {x.label}
+                        </span>
+                      ))}
+                      {book.agent && (
+                        <span>
+                          <Glyph k="agent" size={15} /> {tr(lang, "shelvedByAgent")}
+                        </span>
+                      )}
+                      {book.sample && <span className="is-word">{tr(lang, canon ? "scriptureExLibris" : "sampleNote")}</span>}
+                      {book.tags.map((x) => (
+                        <span key={x} className="is-word">
+                          {x}
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                  {canon ? (
+                    /* A whole book, not a text to finish: how much of it there is,
+                       and how many verses in it are marked. */
+                    <div className="ob-progress">
                       <span>
-                        <Glyph k="agent" size={15} /> {tr(lang, "shelvedByAgent")}
+                        {book.dek}
+                        {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
                       </span>
-                    )}
-                    {book.sample && <span className="is-word">{tr(lang, canon ? "scriptureExLibris" : "sampleNote")}</span>}
-                    {book.tags.map((x) => (
-                      <span key={x} className="is-word">
-                        {x}
+                    </div>
+                  ) : (
+                    <div className="ob-progress">
+                      <span className="ob-bar" aria-hidden>
+                        <span style={{ width: `${Math.round(book.pct * 100)}%` }} />
                       </span>
-                    ))}
-                  </p>
-                )}
-                {canon ? (
-                  /* A whole book, not a text to finish: how much of it there is,
-                     and how many verses in it are marked. */
-                  <div className="ob-progress">
-                    <span>
-                      {book.dek}
-                      {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="ob-progress">
-                    <span className="ob-bar" aria-hidden>
-                      <span style={{ width: `${Math.round(book.pct * 100)}%` }} />
-                    </span>
-                    <span>
-                      {book.pct >= 1 ? tr(lang, "readDone") : reading ? fill(tr(lang, "readPct"), { pct: Math.round(book.pct * 100) }) : tr(lang, "notStarted")}
-                      {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
-                    </span>
-                  </div>
-                )}
-                <div className="ob-actions">
-                  <button ref={readRef} type="button" onClick={read} className="ob-read">
-                    {canon
-                      ? tr(lang, book.pct > 0 ? "continueReading" : "openTheBook")
-                      : tr(lang, book.pct >= 1 ? "readAgain" : reading ? "continueReading" : "startReading")}
-                    <ArrowRight size={16} />
-                  </button>
-                  <div className="ob-sub">
-                    {book.url ? (
-                      <a href={book.url} target="_blank" rel="noreferrer" className="ob-link">
-                        {host} <ArrowUpRight size={13} />
-                      </a>
-                    ) : (
-                      <span />
-                    )}
-                    <button type="button" onClick={close} className="ob-link">
-                      {tr(lang, "putItBack")} <kbd>Esc</kbd>
+                      <span>
+                        {book.pct >= 1 ? tr(lang, "readDone") : reading ? fill(tr(lang, "readPct"), { pct: Math.round(book.pct * 100) }) : tr(lang, "notStarted")}
+                        {book.highlights > 0 && ` · ${book.highlights} ${tr(lang, book.highlights === 1 ? "highlightOne" : "highlightMany")}`}
+                      </span>
+                    </div>
+                  )}
+                  <div className="ob-actions">
+                    <button ref={readRef} type="button" onClick={read} className="ob-read">
+                      {canon
+                        ? tr(lang, book.pct > 0 ? "continueReading" : "openTheBook")
+                        : tr(lang, book.pct >= 1 ? "readAgain" : reading ? "continueReading" : "startReading")}
+                      <ArrowRight size={16} />
                     </button>
+                    <div className="ob-sub">
+                      {book.url ? (
+                        <a href={book.url} target="_blank" rel="noreferrer" className="ob-link">
+                          {host} <ArrowUpRight size={13} />
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      <button type="button" onClick={close} className="ob-link">
+                        {tr(lang, "putItBack")} <kbd>Esc</kbd>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* The front board: the cover outside, a bookplate inside. */}
-            <div ref={coverRef} className="ob-cover" style={{ transform: `${coverZ} rotateY(0deg)` }}>
-              <div className="ob-face ob-cover-front">
-                <Cover book={book} look={look} draw />
-              </div>
-              <div className="ob-face ob-cover-inside" style={{ ["--c" as string]: look.color, ["--c2" as string]: t.shades[3] }}>
-                {/* A bookplate pasted inside the cover: whose it is, and when it was shelved. */}
-                <div className="ex-libris">
-                  <div className="ex-art">
-                    <Glyph k={t.key} size={60} />
+              {/* The front board: the cover outside, a bookplate inside. */}
+              <div ref={coverRef} className="ob-cover" style={{ transform: `${coverZ} rotateY(0deg)` }}>
+                <div className="ob-face ob-cover-front">
+                  <Cover book={book} look={look} draw />
+                </div>
+                <div className="ob-face ob-cover-inside" style={{ ["--c" as string]: look.color, ["--c2" as string]: t.shades[3] }}>
+                  {/* A bookplate pasted inside the cover: whose it is, and when it was shelved. */}
+                  <div className="ex-libris">
+                    <div className="ex-art">
+                      <Glyph k={t.key} size={60} />
+                    </div>
+                    <p className="ex-head">{tr(lang, "fromLibraryOf")}</p>
+                    <p className="ex-name">{owner}</p>
+                    <span className="ex-rule" aria-hidden />
+                    <p className="ex-meta">
+                      No. {plateNo}
+                      {book.added ? ` · ${shelved}` : ""}
+                    </p>
                   </div>
-                  <p className="ex-head">{tr(lang, "fromLibraryOf")}</p>
-                  <p className="ex-name">{owner}</p>
-                  <span className="ex-rule" aria-hidden />
-                  <p className="ex-meta">
-                    No. {plateNo}
-                    {book.added ? ` · ${shelved}` : ""}
-                  </p>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>,
+    </Modal>,
     document.body
   );
 }

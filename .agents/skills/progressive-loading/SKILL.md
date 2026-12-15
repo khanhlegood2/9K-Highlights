@@ -17,31 +17,38 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 1. List **primary content**, **account/settings prerequisites**, **optional work**.
    Measure a production build before edits; record viewport, network, CPU, fonts,
    request count, FCP/LCP/CLS and errors. Keep browser/server environments identical.
-2. Remove artificial waits. Use `loading.tsx` for route transitions and independent
+2. Record the LCP candidate, not just its timestamp. Use
+   `npm run profile:loading -- --runs=3` sequentially, with the same font/build
+   fixture. Distinguish a pending shell FCP from useful content. CDP bytes include
+   deferred/prefetched work and response overhead; do not call them initial JS.
+   Global heavy sibling routes use `IntentLink` to warm on hover/focus/touch;
+   account for the cold-navigation trade-off instead of disabling prefetch blindly.
+3. Remove artificial waits. Use `loading.tsx` for route transitions and independent
    server `Suspense` boundaries around secondary data. Keep headings, input and
    available reading content usable while unrelated requests are slow.
-3. Parallelize independent I/O with `Promise.all`. Use request-scoped React `cache`
+4. Parallelize independent I/O with `Promise.all`. Use request-scoped React `cache`
    for repeated server reads. Never put reader/account data in process-global,
    CDN or cross-account caches. Keep `/p/[slug]` dynamic: revocation must work.
-4. Use `next/dynamic` in client components for **conditionally mounted** heavy
+5. Use `next/dynamic` in client components for **conditionally mounted** heavy
    dialogs. Split tiny triggers from panel modules. Do not defer a component that
    owns global event handlers without preserving those handlers (e.g. lightbox).
    Keep theme/language hydration immediate. Use cancellable `afterPaint` only for
    optional background work; cancel timers/listeners and reject late account data.
-5. Seed static chapter fetches from server data. Bound client caches, deduplicate
+6. Seed static chapter fetches from server data. Bound client caches, deduplicate
    in-flight requests, evict failures, provide a retry. Do not introduce a second
    download of all translations just to hydrate a page already containing them.
-6. Bound external/optional requests with a timeout and show truthful error states.
+7. Bound external/optional requests with a timeout and show truthful error states.
    Failed comments are not zero comments; unknown counts are not zero. Do not
    change quota, ownership checks or silently skip local writes for speed.
-7. Test slow/offline API behavior with mocks, route navigation, first chapter and
+8. Test slow/offline API behavior with mocks, route navigation, first chapter and
    translation switching, PDF/text import, settings, notebook and public-note
    revocation. Mark real account/AI/deployment tests unverified unless exercised.
 
 ## Required evidence
 
 - `npm run lint`, `npm run build` / real-font deployment build.
-- `npm run test:progressive` and `npm run audit:mobile` against a running production
+- `npm run check:ui` (functional + modal + technical guard) or individual
+  `npm run test:progressive`, `npm run test:dialogs`, `npm run audit:mobile` against a running production
   server. `npx playwright install chromium` or `CHROMIUM_PATH` is required.
 - Compare like-for-like **cold** contexts; do not run performance tests concurrently.
   Separate prefetch and deferred JS from the initial bundle. A later LCP candidate

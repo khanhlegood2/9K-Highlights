@@ -27,9 +27,15 @@ to redesign the app into a game or import another application's design wholesale
    and meaningful loading/error feedback. Use the skip link and a focusable main.
    Do not animate layout geometry, use `transition: all`, or gate prose behind
    opacity/motion. Honor `prefers-reduced-motion`.
-6. Validate light/dark, English/Vietnamese, modal open/close, translation switch,
+6. For blocking overlays use the shared `Modal` (native top-layer dialog), not
+   just `aria-modal`. Lazy triggers must pass `returnFocus` captured before loading;
+   apply initial field focus after `showModal`. Close native overlays before
+   launching an external account/provider modal or its portal becomes inert.
+   Keep notebook/settings non-modal. Run `npm run test:dialogs` for containment,
+   actual background inertness, Escape, opener return and scroll cleanup.
+7. Validate light/dark, English/Vietnamese, modal open/close, translation switch,
    local text import and notebook. Check touch + mouse, not just viewport width.
-7. Run `npm run audit:mobile` and `npm run test:progressive`. Inspect screenshots
+8. Run `npm run audit:mobile` and `npm run test:progressive`. Inspect screenshots
    manually: a 100 technical guard score is **not** a 100 design or WCAG score.
    Browser emulation does not replace iOS/Android device/keyboard testing.
 

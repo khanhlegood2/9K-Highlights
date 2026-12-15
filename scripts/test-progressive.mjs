@@ -36,6 +36,15 @@ try {
   await page.getByRole("group", { name: /Translation|Bản dịch/ }).getByRole("button", { name: /Truyền Thống/ }).click();
   await page.waitForFunction(() => document.querySelector("h1")?.textContent?.includes("Sáng"));
   console.log("PASS: all verse anchors survive translation changes");
+  await page.getByRole("link", { name: /^(Next chapter|Chương sau)$/ }).click();
+  await page.waitForURL(/gen-2/);
+  await page.waitForFunction(() => document.querySelector("h1")?.textContent?.includes("2"));
+  assert.equal(await page.locator(".prose-read [data-block]").count(), 25);
+  await page.getByRole("link", { name: /^(Previous chapter|Chương trước)$/ }).click();
+  await page.waitForURL(/gen-1/);
+  await page.waitForFunction(() => document.querySelector("h1")?.textContent?.includes("1"));
+  assert.equal(await page.locator(".prose-read [data-block]").count(), 31);
+  console.log("PASS: client chapter navigation does not leave the previous chapter on screen");
 
   await page.getByRole("button", { name: /^(Notebook|Sổ tay)$/i }).click();
   await page.locator("aside[aria-label]").filter({ has: page.getByRole("heading", { name: /Notebook|Sổ tay/i }) }).waitFor();
@@ -68,6 +77,8 @@ try {
   await page.reload();
   await page.waitForFunction(() => document.querySelector(".prose-read")?.textContent?.includes("intentionally long enough"));
   assert.equal(page.url(), imported);
+  const publicHtml = await (await context.request.get(imported)).text();
+  assert.ok(!publicHtml.includes("This local text is intentionally long enough"), "local imported prose must never enter server HTML");
   console.log("PASS: deferred paste dialog imports and persists a local text across reload");
 
   await page.goto(base + "/library");

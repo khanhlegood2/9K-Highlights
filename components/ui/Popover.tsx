@@ -1,5 +1,6 @@
 "use client";
 
+import { usePanelFocus } from "@/lib/panel-focus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** A button that opens a small panel. Closes on outside click and Escape. */
@@ -32,13 +33,16 @@ export function Popover({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  usePanelFocus(panelRef, open);
 
   useEffect(() => {
     if (!openOn) return;
     // On the next frame, so the click that sent the event does not count as an outside click.
-    const show = () => requestAnimationFrame(() => setOpen(true));
+    let frame = 0;
+    const show = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => setOpen(true)); };
     window.addEventListener(openOn, show);
-    return () => window.removeEventListener(openOn, show);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener(openOn, show); };
   }, [openOn]);
 
   useEffect(() => {
@@ -50,13 +54,19 @@ export function Popover({
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
         e.stopPropagation();
         setOpen(false);
       }
     };
+    const onFocus = (event: FocusEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey, true);
     return () => {
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onKey, true);
     };
@@ -78,6 +88,8 @@ export function Popover({
       </button>
       {open && (
         <div
+          ref={panelRef}
+          tabIndex={-1}
           role="dialog"
           aria-label={label}
           className={`popover-panel pop absolute z-[60] p-4 ${side === "above" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+8px)]"} ${align === "right" ? "right-0" : "left-0"}`}

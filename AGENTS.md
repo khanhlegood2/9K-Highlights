@@ -384,3 +384,15 @@ Run `npm run test:progressive` and `npm run audit:mobile` against a production
 server (Playwright Chromium required). Phones 320/360/390 come before 768/1440.
 Never confuse a passing technical guard with a full visual/accessibility score.
 Never globally cache private/account data or revoked public notes for speed.
+
+
+### Dialog and profiling follow-up
+
+Use the shared native `Modal` for blocking overlays; capture `returnFocus` at
+lazy triggers before the module loads. Do not leave native dialogs open behind
+third-party sign-in overlays. Popovers/notebook intentionally remain non-modal.
+`npm run check:ui` starts/stops a dedicated production server and runs the browser
+suites; `.github/workflows/reader-quality.yml` runs them on PRs without secrets.
+Use `npm run profile:loading -- --runs=3` separately, never concurrently with
+other browser workloads; distinguish shell FCP, real LCP candidates, and total
+observed script traffic from initial JS. See the follow-up in performance docs.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 
 /** Lines of text with a note in the margin: the whole idea in 24px. */
 export function Game9KMark({ className = "size-6" }: { className?: string }) {

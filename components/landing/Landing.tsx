@@ -56,6 +56,7 @@ export function Landing({
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorNeedsKey, setErrorNeedsKey] = useState(false);
+  const pasteOpener = useRef<HTMLElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -270,7 +271,7 @@ export function Landing({
               onSubmit={fromUrl}
               onSave={(u) => fromUrl(u, true)}
               onPickFile={() => fileRef.current?.click()}
-              onPasteText={() => setPasteOpen(true)}
+              onPasteText={() => { pasteOpener.current = document.activeElement as HTMLElement; setPasteOpen(true); }}
             />
             <LibraryLine saved={saved} />
           </Hero>
@@ -296,7 +297,7 @@ export function Landing({
           e.target.value = "";
         }}
       />
-      {pasteOpen && <PasteSheet open onClose={() => setPasteOpen(false)} onRead={fromText} />}
+      {pasteOpen && <PasteSheet open returnFocus={pasteOpener.current} onClose={() => setPasteOpen(false)} onRead={fromText} />}
 
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-[90] grid place-items-center bg-bg/80 backdrop-blur-sm" style={{ animation: "fade 0.15s" }}>

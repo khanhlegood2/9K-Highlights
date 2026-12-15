@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { BookOpen, Library } from "lucide-react";
 import { Dock } from "@/components/ui/Dock";
 import { ExtensionCta } from "@/components/ui/ExtensionCta";

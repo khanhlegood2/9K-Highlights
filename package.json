@@ -13,7 +13,10 @@
     "xref": "node scripts/build-xref.mjs",
     "scripture": "node scripts/build-scripture.mjs",
     "audit:mobile": "node scripts/audit-mobile.mjs",
-    "test:progressive": "node scripts/test-progressive.mjs"
+    "test:progressive": "node scripts/test-progressive.mjs",
+    "profile:loading": "node scripts/profile-loading.mjs",
+    "test:dialogs": "node scripts/test-dialogs.mjs",
+    "check:ui": "node scripts/check-ui.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.13",

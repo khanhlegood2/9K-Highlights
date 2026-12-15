@@ -840,7 +840,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                     <span className="truncate">{kicker}</span>
                   </p>
                 )}
-                <h1 className={`rise font-display font-semibold tracking-[-0.032em] text-ink text-balance ${titleClass(article.title)}`} style={{ animationDelay: "40ms" }}>
+                <h1 className={`font-display font-semibold tracking-[-0.032em] text-ink text-balance ${titleClass(article.title)}`}>
                   {article.title}
                 </h1>
                 {article.dek && (
