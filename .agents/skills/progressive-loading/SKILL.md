@@ -81,3 +81,10 @@ cleanup is not the only stale-content defense. Preserve useful local content
 across auth initialization and do not promise cancellation of storage writes
 already started. Test retry, timeout, invalid payload, late result and unavailable
 storage with `npm run test:reader-recovery`; mocks are not live account evidence.
+
+External-store events can be missed while the reading subscriber is unmounted.
+Reconcile after subscription and on scoped resume events, reading the current
+storage value rather than trusting a queued payload. Preserve rejected-write
+memory choices when disk has not changed. Test real client leave/Back across two
+tabs, write-only denial and reads becoming available; distinguish synthetic
+resume-handler coverage from genuine BFCache/OS-suspension evidence.

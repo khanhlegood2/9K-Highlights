@@ -294,3 +294,33 @@ result region after its button is removed, including a failed retry, without
 overriding a deliberate focus move during loading. The user has authorized
 completion/merge after verification; prior “unmerged candidate” notes describe
 the earlier review stage. See PR #47 for current deployment evidence.
+
+## Edition reconciliation after leaving the reader
+
+A follow-up regression reproduced: tab A selected English, navigated to `/bible`
+with client navigation, tab B selected 2015, then A used Back. A still rendered
+English while localStorage already held `viovcb`. The new browser regression
+failed against the released build before the fix (timeout waiting for the saved
+edition), with a same-document marker proving it did not merely reload the module.
+
+The edition store now reconciles after attaching each reading subscription and
+on visible/page-show resume. Storage events read the actual current preference,
+not a potentially obsolete queued `newValue`. Snapshots remain stable primitives;
+all listeners are scoped to subscriptions and removed on cleanup. No polling,
+private state, new dependencies, server personalization or corpus fetch is added.
+
+A raw last-observed disk value and an unsaved-choice flag keep rejected writes
+from reverting the tab's in-memory choice on resubscribe/resume. If a different
+raw value is later observed, the tab adopts it. When initial reads were blocked,
+the first successful read establishes a baseline without discarding an explicit
+in-memory choice. This is best-effort device preference reconciliation, not a
+timestamped cross-device synchronization/conflict-resolution protocol.
+
+Expanded `test:scripture-flow` covers real two-tab client navigation/Back with
+changed and removed values across five profiles; stale notification payloads;
+synthetic page-show/visibility handlers; and fully blocked, write-only blocked,
+and initially unreadable storage. No browser exceptions or duplicate seeded
+chapter downloads occurred. Synthetic lifecycle events do not certify actual
+BFCache restoration or phone OS suspension. The public 1926 SSR snapshot and its
+possible client-restore flash remain unchanged. React's pinned external-store
+documentation was reviewed again; no third-party source was copied or merged.

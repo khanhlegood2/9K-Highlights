@@ -208,3 +208,19 @@ reproduced retry-focus loss was corrected and covered by success/failure/no-focu
 steal regressions; the full local production-fixture suite passed again. Earlier
 “unmerged” descriptions record the review stage, not a standing release block.
 Real-device and live-account limitations, and the provisional score, remain.
+
+## Post-release continuity follow-up: edition on return
+
+P2 reproduced: client-navigate away from an English chapter, change the edition
+to 2015 in another tab, then Back displayed stale English despite the saved 2015
+preference. Reconcile the local edition on subscription and visible/page-show
+resume; re-read storage rather than trust obsolete notification payloads. Preserve
+unsaved in-memory choices when writes are blocked and disk is unchanged.
+
+No visual redesign or score change (**82/100 provisional** remains). Five browser
+profiles now cover returning after another tab changed/removed the preference,
+correct words/edition/licence, existing chapter/keyboard flows and zero duplicate
+seeded corpus requests. Three blocked-storage modes cover remount/resume and
+recovering readable storage. Full local production-fixture checks pass. Synthetic
+resume events are handler tests, not real-device/BFCache certification; live
+account and actual-device/screen-reader limits remain unchanged.
