@@ -34,7 +34,7 @@ try {
       const evidence = await page.evaluate(() => {
         const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && s.visibility !== "hidden" && s.display !== "none"; };
         // Inline article/metadata links are not standalone touch controls (WCAG exception).
-        const controls = [...document.querySelectorAll('button:not(:disabled), nav a, input:not([type=hidden]), select, [role=tab], [role=radio]')].filter(visible).filter(e => !e.closest('[aria-hidden=true], .prose-read'));
+        const controls = [...document.querySelectorAll('button:not(:disabled), nav a, .chapter-details summary, input:not([type=hidden]), select, [role=tab], [role=radio]')].filter(visible).filter(e => !e.closest('[aria-hidden=true], .prose-read'));
         const targets = controls.filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; });
         const named = controls.filter((e) => e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.getAttribute("title") || e.textContent.trim() || e.labels?.length || e.getAttribute("placeholder"));
         const small = controls.filter(e => !targets.includes(e)).map(e => ({ label: (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 55), width: Math.round(e.getBoundingClientRect().width), height: Math.round(e.getBoundingClientRect().height) }));

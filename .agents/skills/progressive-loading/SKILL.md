@@ -53,6 +53,9 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 - Compare like-for-like **cold** contexts; do not run performance tests concurrently.
   Separate prefetch and deferred JS from the initial bundle. A later LCP candidate
   or more split chunks is not proof of speedup; report regressions too.
+- Prove that server content is **visible**, not merely present in a hidden streamed
+  container. Blocking app bundles while allowing inline stream-reveal scripts tests
+  pre-hydration; disabling all JavaScript is a different contract. Do not conflate them.
 - Summarize changed critical paths, before/after measurements and remaining risk.
   Never claim Lighthouse, field Core Web Vitals or account sync passed from mocks.
 
@@ -60,3 +63,21 @@ a spinner alone does not reduce a waterfall or JavaScript cost.
 
 Next.js version-local streaming/lazy-loading documentation; project invariants in
 `AGENTS.md`. Design review is delegated to the mobile-first and design-audit Skills.
+
+
+Browser reading preferences need a stable public SSR snapshot, validated client
+values and caught storage errors. A blocked write must not block reading. Scope
+cross-tab listeners, clean them up, and do not turn a device edition preference
+into an account/private-data cache. Restoring an edition must reuse the seeded
+corpus; test navigation/reload/cross-tab/blocked storage and zero duplicate corpus
+requests with `npm run test:scripture-flow`. Document any initial default-snapshot
+flash instead of claiming server-personalized or zero-JavaScript behavior.
+
+For personal-text lookup, keep local-first reading and distinguish not-found,
+permission and retryable network/parse failures. Validate the renderer-consumed
+shape and exact ID before persisting an account response. Scope cancellation to
+route/seed/account/retry/replacement; gate rendered state by route so effect
+cleanup is not the only stale-content defense. Preserve useful local content
+across auth initialization and do not promise cancellation of storage writes
+already started. Test retry, timeout, invalid payload, late result and unavailable
+storage with `npm run test:reader-recovery`; mocks are not live account evidence.

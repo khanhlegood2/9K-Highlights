@@ -13,13 +13,13 @@ import { scriptureQuestions } from "@/lib/scripture-text";
 import { fetchBrief, LOW_FREE, openKeyMenu, readApiKey, resumeAfterKey } from "@/lib/ask";
 import { BRAND } from "@/lib/brand";
 import { indexArticle } from "@/lib/doc";
-import { fetchText } from "@/lib/sync";
+import { useReaderArticle } from "@/lib/use-reader-article";
+import { isArticleFor } from "@/lib/article-response";
 import { fmtWhen } from "@/components/shared/SharedNote";
 import type { SharedItem } from "@/lib/db-types";
-import { loadDoc, useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
+import { useGlosses, useHighlights, useLang, useStore, type Anchor } from "@/lib/store";
 import { fill, t } from "@/lib/strings";
-import { applySettings } from "@/lib/settings";
-import { Game9KWordmark } from "@/components/brand/Game9K";
+import { ReaderRecovery } from "./ReaderRecovery";
 import { Block, type Mark } from "./Block";
 import { Brief } from "./Brief";
 const CarefulRead = dynamic(() => import("./CarefulRead").then((m) => m.CarefulRead));
@@ -48,58 +48,26 @@ export function Reader({
   id,
   initial,
   aboveTitle,
+  afterText,
   attribution,
 }: {
   id: string;
   initial: Article | null;
   aboveTitle?: ReactNode;
+  afterText?: ReactNode;
   /** The line the edition's licence requires on the page: shown, not hidden. */
   attribution?: ReactNode;
 }) {
-  const [article, setArticle] = useState<Article | null>(initial);
-  const [missing, setMissing] = useState(false);
-  // The account is only known once Clerk has loaded. A text fetched as a guest
-  // because the scan ran a moment too early is tried once more when the account
-  // arrives, or it would be missing on a device that holds it in its account.
-  const { isLoaded: authLoaded, isSignedIn } = useAuth();
-  const accountKnown = authLoaded && Boolean(isSignedIn);
-  const accountTried = useRef(false);
-  const hydrate = useStore((s) => s.hydrate);
+  const { userId, isSignedIn } = useAuth();
+  const { article, status, retry, replace } = useReaderArticle(id, initial, isSignedIn ? userId ?? null : null);
+  const retryFocus = useRef<string | null>(null);
+  const retryFromUI = () => {
+    retryFocus.current = id;
+    retry();
+  };
   // A text renamed on the shelf keeps its new name here too.
   const renamed = useStore((s) => s.library.find((x) => x.id === id)?.title);
   const shown = useMemo(() => (article ? displayArticle(renamed && renamed !== article.title ? { ...article, title: renamed } : article) : null), [article, renamed]);
-
-  useEffect(() => {
-    hydrate();
-    applySettings(useStore.getState().settings);
-    if (!initial) {
-      // Not on this device: it may be in the reader's account, fetched now that it is opened.
-      void loadDoc(id)
-        .then((a) => a ?? fetchText(id))
-        .then((a) => (a ? setArticle(a) : setMissing(true)));
-    }
-  }, [hydrate, id, initial]);
-
-  useEffect(() => {
-    // Only after a failed first look, and only once: this is the second look with
-    // the account in hand, not a retry loop.
-    if (!accountKnown || !missing || accountTried.current) return;
-    accountTried.current = true;
-    void loadDoc(id)
-      .then((a) => a ?? fetchText(id))
-      .then((a) => {
-        if (!a) return;
-        setMissing(false);
-        setArticle(a);
-      });
-  }, [accountKnown, missing, id]);
-
-  // The same chapter in another translation arrives as a new `initial` with the same
-  // id, and every block id is the verse, so the marks stay put while the words change.
-  useEffect(() => {
-    if (!initial) return;
-    setArticle((cur) => (cur && cur.id === initial.id && cur.blocks === initial.blocks ? cur : cur?.id === initial.id ? initial : cur));
-  }, [initial]);
 
   // The text was read again (more carefully, or a page in the background): show the new reading in
   // place. Scroll anchoring alone did not hold when a page above the reader was swapped, so the
@@ -108,17 +76,17 @@ export function Reader({
   useEffect(() => {
     const replaced = (e: Event) => {
       const next = (e as CustomEvent<Article>).detail;
-      if (next?.id !== id) return;
+      if (!isArticleFor(next, id)) return;
       const survives = new Set(next.blocks.map((b) => b.id));
       const el = Array.from(document.querySelectorAll<HTMLElement>(".prose-read [data-block]")).find(
         (x) => x.getBoundingClientRect().bottom > 0 && survives.has(x.dataset.block ?? "")
       );
       keep.current = el ? { id: el.dataset.block!, top: el.getBoundingClientRect().top } : null;
-      setArticle(next);
+      replace(next);
     };
     window.addEventListener("gloss:text-replaced", replaced);
     return () => window.removeEventListener("gloss:text-replaced", replaced);
-  }, [id]);
+  }, [id, replace]);
   useLayoutEffect(() => {
     const k = keep.current;
     keep.current = null;
@@ -127,39 +95,29 @@ export function Reader({
     if (el) window.scrollBy({ top: el.getBoundingClientRect().top - k.top, behavior: "instant" });
   }, [article]);
 
-  if (missing)
-    return (
-      <main id="main-content" tabIndex={-1} className="grid min-h-dvh place-items-center px-6 text-center">
-        <div>
-          <Game9KWordmark />
-          <p className="mt-6 font-display text-[26px] text-ink">This text is not on this device.</p>
-          <p className="mt-2 text-[14px] text-ink-3">Imported texts live in the browser that imported them, or in your account when you are signed in.</p>
-          <Link href="/library" className="mt-6 inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-bg">
-            Back to the library
-          </Link>
-        </div>
-      </main>
-    );
-  if (!shown)
-    return (
-      <main id="main-content" tabIndex={-1} aria-busy className="mx-auto max-w-[44rem] px-6 pt-[calc(var(--topbar-h)+64px)]" style={{ animation: "fade 0.4s 0.15s var(--ease-out) both" }}>
-        <div className="shimmer h-12 w-[78%] rounded-[10px]" />
-        <div className="shimmer mt-4 h-12 w-[46%] rounded-[10px]" />
-        <div className="shimmer mt-8 h-4 w-[60%]" />
-        <div className="mt-14 space-y-3">
-          {[96, 92, 98, 88, 94, 60].map((w, i) => (
-            <div key={i} className="shimmer h-4" style={{ width: `${w}%`, animationDelay: `${i * 0.06}s` }} />
-          ))}
-        </div>
-      </main>
-    );
-  return <ReaderInner article={shown} aboveTitle={aboveTitle} attribution={attribution} />;
+  // Retry removes its button while loading. Keep keyboard users at the result
+  // instead of dropping them onto body, without stealing focus from navigation
+  // or a settings/account control they chose while the request was pending.
+  useLayoutEffect(() => {
+    if (retryFocus.current === null) return;
+    const main = document.getElementById("main-content");
+    const active = document.activeElement;
+    if (retryFocus.current !== id || (active !== document.body && active !== main)) {
+      retryFocus.current = null;
+      return;
+    }
+    main?.focus({ preventScroll: true });
+    if (status !== "loading") retryFocus.current = null;
+  }, [id, shown, status]);
+
+  if (!shown) return <ReaderRecovery status={status === "ready" ? "loading" : status} retry={retryFromUI} />;
+  return <ReaderInner key={shown.id} article={shown} aboveTitle={aboveTitle} afterText={afterText} attribution={attribution} />;
 }
 
 const GUTTER_WIDE = 64;
 const GUTTER_MID = 52;
 
-function ReaderInner({ article, aboveTitle, attribution }: { article: Article; aboveTitle?: ReactNode; attribution?: ReactNode }) {
+function ReaderInner({ article, aboveTitle, afterText, attribution }: { article: Article; aboveTitle?: ReactNode; afterText?: ReactNode; attribution?: ReactNode }) {
   const ix = useMemo(() => indexArticle(article), [article]);
   const articleId = article.id;
   const [articleEl, setArticleEl] = useState<HTMLDivElement | null>(null);
@@ -736,7 +694,10 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
         return;
       }
       const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.defaultPrevented || t.closest("input, textarea, select, [contenteditable]")) return;
+      // Enter belongs to the focused native control, even when a paragraph
+      // cursor was left active by j/k. Do not steal disclosure/link activation.
+      if (e.key === "Enter" && t.closest("button, a[href], summary, [role=button]")) return;
       const sel = window.getSelection();
       const hasSel = sel && !sel.isCollapsed;
       const st = useStore.getState();
@@ -818,13 +779,40 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
   // A short line above the title: where this came from.
   const kicker = article.source ? article.source.split(/,|\(/)[0].trim() : article.origin === "paste" ? "Pasted text" : undefined;
 
+  // Same source information in a native phone disclosure and the desktop byline.
+  // CSS selects the layout before hydration; no viewport-dependent HTML.
+  const metadata = (
+    <div className="reader-meta focus-hide mt-8 flex items-center gap-4 border-t border-rule pt-5">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14.5px] leading-snug text-ink">
+          {article.author ? <span className="font-medium">{article.author}</span> : <span className="font-medium">{kicker ?? "Untitled source"}</span>}
+          {article.author && kicker && !article.author.includes(kicker) && <span className="text-ink-3">{`  \u00b7  ${kicker}`}</span>}
+          {article.published && <span className="text-ink-3">{`  \u00b7  ${article.published}`}</span>}
+        </p>
+        <p className="mt-1 text-[13px] leading-snug text-ink-3">
+          {readingMinutes(ix.words)} {lang === "vi" ? "phút đọc" : "min read"} <span className="text-ink-4">{"\u00b7"}</span> {paraCount} {aboveTitle ? (lang === "vi" ? "câu" : "verses") : (lang === "vi" ? "đoạn" : "paragraphs")}
+        </p>
+      </div>
+      {article.sourceUrl && (
+        <a
+          href={article.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-rule px-3.5 text-[13px] font-medium text-ink-2 transition-[border-color,color,transform] hover:border-rule-strong hover:text-ink active:scale-[0.97]"
+        >
+          {lang === "vi" ? "Bản gốc" : "Original"} <ArrowUpRight size={14} strokeWidth={2} />
+        </a>
+      )}
+    </div>
+  );
+
   return (
     <ReaderContext.Provider value={api}>
       <title>{`${article.title}, glossed`}</title>
       <div className={`${focusMode ? "focus-mode" : ""} ${showNumbers ? "" : "hide-nums"} ${notebookOpen ? "nb-open" : ""}`}>
         <TopBar currentN={current ? ix.numbers.get(current) ?? null : null} pastTitle={pastTitle} listenFrom={askAnchor} />
 
-        <main id="main-content" tabIndex={-1} className="relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
+        <main id="main-content" tabIndex={-1} data-reading-kind={aboveTitle ? "chapter" : "article"} className="reader-main relative z-[1] px-4 pb-10 pt-[calc(var(--topbar-h)+64px)] sm:px-6">
           <div className={`reader-grid${shareMarks && !focusMode ? " has-readers" : ""}`}>
             <div className="rg-rail relative">
               <div className="sticky top-[calc(var(--topbar-h)+28px)] h-[calc(100dvh-var(--topbar-h)-64px)]">{withRail && showRail && <Rail articleEl={articleEl} />}</div>
@@ -833,9 +821,9 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
 
             <div className="min-w-0">
               {aboveTitle}
-              <header className="mb-14">
+              <header className="reader-heading mb-14">
                 {kicker && (
-                  <p className="focus-hide rise mb-6 flex items-center gap-2 text-[13px] font-medium text-ink-3">
+                  <p className="reader-kicker focus-hide rise mb-6 flex items-center gap-2 text-[13px] font-medium text-ink-3">
                     <span aria-hidden className="size-1.5 rounded-full bg-[var(--rubric)]" />
                     <span className="truncate">{kicker}</span>
                   </p>
@@ -844,34 +832,23 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                   {article.title}
                 </h1>
                 {article.dek && (
-                  <p className="focus-hide mt-5 max-w-[38rem] text-[clamp(1.05rem,1.7vw,1.19rem)] leading-[1.55] text-ink-2 text-pretty">
+                  <p className="reader-dek focus-hide mt-5 max-w-[38rem] text-[clamp(1.05rem,1.7vw,1.19rem)] leading-[1.55] text-ink-2 text-pretty">
                     {article.dek}
                   </p>
                 )}
 
-                {/* Byline: who and when on one line, how long underneath, the original on the right. */}
-                <div className="focus-hide mt-8 flex items-center gap-4 border-t border-rule pt-5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14.5px] leading-snug text-ink">
-                      {article.author ? <span className="font-medium">{article.author}</span> : <span className="font-medium">{kicker ?? "Untitled source"}</span>}
-                      {article.author && kicker && !article.author.includes(kicker) && <span className="text-ink-3">{`  \u00b7  ${kicker}`}</span>}
-                      {article.published && <span className="text-ink-3">{`  \u00b7  ${article.published}`}</span>}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-snug text-ink-3">
-                      {readingMinutes(ix.words)} min read <span className="text-ink-4">{"\u00b7"}</span> {paraCount} paragraphs
-                    </p>
-                  </div>
-                  {article.sourceUrl && (
-                    <a
-                      href={article.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-rule px-3.5 text-[13px] font-medium text-ink-2 transition-[border-color,color,transform] hover:border-rule-strong hover:text-ink active:scale-[0.97]"
-                    >
-                      Original <ArrowUpRight size={14} strokeWidth={2} />
-                    </a>
-                  )}
-                </div>
+                {aboveTitle ? (
+                  <>
+                    <details className="chapter-details focus-hide">
+                      <summary>
+                        <span>{paraCount} {lang === "vi" ? "câu" : "verses"}</span>
+                        <span>{lang === "vi" ? "Thông tin bản dịch" : "Edition details"}</span>
+                      </summary>
+                      {metadata}
+                    </details>
+                    <div className="chapter-desktop-meta">{metadata}</div>
+                  </>
+                ) : metadata}
                 {article.origin === "file" && <CarefulRead article={article} />}
                 {showPrimer && <div className="focus-hide mt-5"><PrimerCard onTerm={jumpToTerm} /></div>}
 
@@ -901,7 +878,7 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                     </ul>
                   </div>
                 )}
-                <div className="focus-hide rise" style={{ animationDelay: "200ms" }}>
+                <div className="reader-brief focus-hide">
                   <Brief />
                 </div>
               </header>
@@ -939,6 +916,8 @@ function ReaderInner({ article, aboveTitle, attribution }: { article: Article; a
                   );
                 })}
               </div>
+
+              {afterText}
 
               <footer className="focus-hide mt-16 border-t border-rule pt-10 text-[13.5px] leading-relaxed text-ink-3">
                 <p aria-hidden className="mb-8 text-center font-display text-[26px] leading-none text-[var(--rubric)]">

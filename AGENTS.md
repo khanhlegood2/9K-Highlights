@@ -408,3 +408,37 @@ matrix pass is not full WCAG compliance. `npm run test:mobile-input` covers shor
 portrait/landscape, narrow fine pointers and synthetic composition Enter, but not
 a real virtual keyboard. Keep existing coarse-pointer 16px field sizing and
 browser zoom. Both suites run under `check:ui` and real-font PR CI.
+
+
+### Reader layout review
+
+`npm run test:reader-layout` checks phone-first prose geometry, native edition
+metadata disclosure, edition/anchor/licence preservation and the compact composer.
+It runs in `check:ui`. App-bundle-blocked visibility is not a full JavaScript-off
+promise: dynamic Next streaming still needs its inline reveal script. Do not
+claim text is readable just because a hidden streamed DOM contains its nodes.
+Material design candidates need exact preview routes and a user-review checklist
+(`docs/DESIGN_REVIEW.md`); do not merge while a promised approval is outstanding.
+
+
+### Continuous Scripture reading
+
+`lib/scripture-edition.ts` owns the local edition preference, independent of the
+bookmark and account-sync formats. It validates stored values, uses a stable
+public SSR default and survives blocked storage in memory. Never save preference
+state by mutating the corpus, dropping attribution, or fetching a second copy of
+server-seeded editions. Top arrows/footer cards share `chapterNeighbors` in
+`lib/scripture.ts`. Run `npm run test:scripture-flow` (Node 22+, Chromium), included
+in `check:ui`; helper coverage is all 1,189 canonical chapters, browser coverage
+is the explicitly reported subset. The current layout remains a review candidate.
+
+### Personal-text loading and recovery
+
+`lib/use-reader-article.ts` owns the reader's local/account lookup lifecycle;
+`lib/article-response.ts` classifies account responses and validates renderer
+shape/exact ID before persistence. Keep 404 distinct from 401/403 and outages;
+do not turn a network/JSON failure into “text missing”. Route/seed/account/retry
+cleanup and text replacements cancel old requests; retain local-first behavior
+and the existing identity/ownership semantics. `ReaderRecovery` keeps bilingual
+status, retry and library/Scripture routes available. `test:reader-recovery` runs
+in `check:ui`, with mocked responses explicitly not proving real account flows.

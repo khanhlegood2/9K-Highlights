@@ -26,6 +26,7 @@ import { forgetCover } from "./covers";
 import { ensureReaderId } from "./identity";
 import { readerIdNow } from "./reader-id";
 import { readJson } from "./json";
+import { readArticleResponse, type AccountTextResult } from "./article-response";
 
 /**
  * Every request about this reader's shelf carries its reader id.
@@ -278,16 +279,27 @@ export function startSync(userId: string) {
   };
 }
 
-/** Fetch one text from the account and keep it on this device. Null when signed out or not there. */
-export async function fetchText(id: string): Promise<Article | null> {
+/** Fetch an account copy without conflating permission/not-found/outage.
+ * No private response cache. Check cancellation before saving a response from
+ * an abandoned lookup; a valid copy can render even if local saving fails. */
+export async function fetchText(id: string, signal: AbortSignal): Promise<AccountTextResult> {
+  if (signal.aborted) return { status: "cancelled" };
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, 10_000);
   try {
-    const res = await readerFetch(`/api/articles/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) return null;
-    const { doc } = (await res.json()) as { doc: Article };
-    await saveDoc(doc);
-    return doc;
+    const response = await readerFetch(`/api/articles/${encodeURIComponent(id)}`, { signal: controller.signal, cache: "no-store" });
+    const result = await readArticleResponse(response, id);
+    if (signal.aborted) return { status: "cancelled" };
+    if (controller.signal.aborted) return { status: "error" };
+    if (result.status === "ready") await saveDoc(result.article);
+    return signal.aborted ? { status: "cancelled" } : result;
   } catch {
-    return null;
+    return { status: signal.aborted ? "cancelled" : "error" };
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
   }
 }
 

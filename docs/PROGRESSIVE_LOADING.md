@@ -177,8 +177,10 @@ code. No additional runtime dependency or unrelated upstream application was mer
   shelf shortcut; non-modal settings entry/return focus.
 - `npm run test:progressive`: now also checks next/previous chapter counts (25/31)
   and confirms locally imported prose does not appear in server HTML.
-- Manual no-JavaScript browser check: home headline and all 31 Genesis 1 verses
-  remained available. This does not certify every route with JavaScript off.
+- Earlier no-JavaScript inspection found home/Genesis text in the response DOM.
+  Follow-up found dynamic Suspense content may remain visually hidden without
+  inline stream-reveal scripts. DOM presence is not a no-JavaScript usability pass;
+  the new blocked-app-bundle regression checks actual pre-hydration visibility.
 - `npm run check:ui`: starts its own production server on 4173, runs functional,
   dialog and technical-audit checks, and closes its server even on test failure.
 - `.github/workflows/reader-quality.yml`: performs these guest checks on PRs,
@@ -204,3 +206,91 @@ viewport-resize hook or claim real-keyboard correctness from Chromium emulation.
 The smaller project fixes use CSS input sizing and an original composition-key
 handler; real iOS validation remains outstanding. Installed Next CSS guide was
 reviewed before editing global styles. See the design audit for measured results.
+
+
+## Compact reader review candidate
+
+Mobile spacing and a native edition/source disclosure move actual prose earlier
+without waiting for new data or hiding licence attribution. Desktop geometry is
+unchanged in the measured fixture. This is a layout improvement, not a measured
+network/LCP improvement. `test:reader-layout` runs under `check:ui` and uploads its
+geometry report in PR CI. The summary placeholder and compact trigger reserve the
+same 44px phone height. No new dependency or viewport effect is needed.
+
+Reviewed Readest's
+[`NavigationBar.tsx`](https://github.com/readest/readest/blob/29ef99a38f244b461dc8e11a14b14b5e37572e8c/apps/readest-app/src/app/reader/components/footerbar/NavigationBar.tsx)
+and its AGPL-3.0 licence to understand mobile action separation, labelled controls
+and safe-area handling. **No code was copied, no dependency was installed and no
+upstream branch was merged.** The implementation here is original CSS/React/native
+HTML suited to this reader; an unrelated application merge is unnecessary.
+
+Review workflow: publish an isolated branch preview, include exact routes and
+mobile/desktop acceptance checks, run real-font CI, and leave a material layout
+change unmerged while the user reviews it. See `docs/DESIGN_REVIEW.md`.
+
+
+## Continuous-reading follow-up
+
+`lib/scripture-edition.ts` uses a stable public server snapshot and React's
+`useSyncExternalStore` for a tiny browser-only edition preference. Only explicit
+user choices are written. Invalid values fall back to 1926; blocked storage falls
+back to memory; subscriptions clean up and cross-tab changes are filtered to the
+local preference. The existing bookmark format and account settings are unchanged.
+All three editions already come from the server seed, so restoring the preference
+does not request the chapter JSON again. This does not personalize server HTML
+or eliminate the initial default-edition flash.
+
+`chapterNeighbors` is shared by top arrows and the new end-of-passage cards.
+Footer cards use `IntentLink` so merely rendering an unseen card does not add
+another viewport-prefetch trigger. Existing top-arrow warming behavior remains;
+no byte/speed saving is claimed. Cards are in normal flow above, not instead of,
+licence attribution. `test:scripture-flow` runs in `check:ui` and emits a CI artifact.
+
+Reviewed React's
+[`useSyncExternalStore` documentation](https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useSyncExternalStore.md)
+for browser external-state subscriptions, stable snapshots and server hydration.
+Also reviewed the effect-cleanup guidance at that revision. This is an original
+small project-specific implementation; no example/application source was copied,
+no dependency was installed and no third-party branch merge was needed. The prior
+Readest navigation reference remains relevant to separating reading from tools.
+
+## Imported-reading recovery
+
+`useReaderArticle` keeps local-first loading separate from the display component.
+State is tied to the requested ID and server seed, so a previous route/edition is
+not rendered while a new effect starts. Each lookup owns an AbortController;
+route/seed/account changes, unmount, retry and a local text-replacement cancel the
+old lookup. Account initialization can trigger another lookup without blanking
+available local content. This is lifecycle protection, not an account-isolation
+redesign or a verified cross-account exploit fix.
+
+`fetchText` retains the ten-second network bound and the existing reader identity
+header. It distinguishes 401/403, 404, and retryable failures (including malformed
+JSON, wrong IDs and invalid renderer shapes), checks cancellation before saving,
+and does not add a private response cache. Local saving remains best effort; a
+valid account copy is readable even when both browser stores reject writes.
+Already-started storage transactions retain their existing semantics.
+
+`ReaderRecovery` uses localized loading/access/missing/error text, an accessible
+status, keyboard-operable retry and persistent routes to the library/Scripture.
+No raw server/provider response is shown and outages no longer assert absence.
+The existing account control remains available when Clerk is configured.
+
+`npm run test:reader-recovery` is included in `check:ui` and PR CI. It validates
+bundled articles and all block kinds, then exercises mocked 401/403/404/500,
+offline, invalid JSON/payload, keyboard retry, local reload, leaving a pending
+lookup, superseding it with a local reading, the ten-second timeout and blocked
+storage. Three profiles cover 320px Vietnamese/Paper, 390px English/Night and
+1440px English/Paper. JSON and recovery screenshots are CI artifacts. These mocks
+do **not** verify real login, account switching, ownership or synchronization.
+
+Consulted React's pinned
+[`useEffect` cleanup guidance](https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useEffect.md)
+and the installed Next.js expected-error-handling guide. No external example code
+was copied, dependency installed or third-party application merged.
+
+Final keyboard review also covers focus continuity: retry focuses the main
+result region after its button is removed, including a failed retry, without
+overriding a deliberate focus move during loading. The user has authorized
+completion/merge after verification; prior “unmerged candidate” notes describe
+the earlier review stage. See PR #47 for current deployment evidence.

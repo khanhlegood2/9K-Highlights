@@ -71,3 +71,17 @@ export const bookByUsfm = (toc: ScriptureToc, usfm: string) => toc.books.find((b
 
 export const isNewTestament = (book: ScriptureBook) => book.num >= 40;
 
+export type ChapterTarget = { book: ScriptureBook; chapter: number };
+
+/** One canonical order for the top arrows and end-of-chapter navigation.
+ * A one-chapter book and the first/last book follow the same rules. */
+export function chapterNeighbors(toc: ScriptureToc, book: ScriptureBook, chapter: number): { prev: ChapterTarget | null; next: ChapterTarget | null } {
+  const index = toc.books.findIndex((entry) => entry.usfm === book.usfm);
+  if (index < 0 || !Number.isInteger(chapter) || chapter < 1 || chapter > book.chapters.length) return { prev: null, next: null };
+  const before = toc.books[index - 1];
+  const after = toc.books[index + 1];
+  return {
+    prev: chapter > 1 ? { book, chapter: chapter - 1 } : before ? { book: before, chapter: before.chapters.length } : null,
+    next: chapter < book.chapters.length ? { book, chapter: chapter + 1 } : after ? { book: after, chapter: 1 } : null,
+  };
+}
