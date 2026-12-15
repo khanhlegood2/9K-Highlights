@@ -28,6 +28,10 @@ try {
     await context.addInitScript(({ origin, lang, theme, KEY }) => {
       if (location.origin !== origin) return;
       localStorage.setItem("gloss:settings", JSON.stringify({ lang, theme }));
+      // Seed progress before application hydration on the next document. Do
+      // not race the previous page's debounced persistence during navigation.
+      const progressFixture = sessionStorage.getItem("bookmark-fixture-progress");
+      if (progressFixture) localStorage.setItem("gloss:v1", progressFixture);
       if (!localStorage.getItem("bookmark-fixture-seeded")) {
         localStorage.setItem(KEY, JSON.stringify({ usfm: 42, chapter: 3 }));
         localStorage.setItem("bookmark-fixture-seeded", "1");
@@ -90,13 +94,13 @@ try {
     // A corrupted newest progress route must not hide the next real chapter.
     await page.evaluate(KEY => {
       localStorage.setItem(KEY, JSON.stringify({ usfm: "GEN", chapter: 2 }));
-      localStorage.setItem("gloss:v1", JSON.stringify({ progress: { "gen-999": { pct: .5, at: 300 }, "zzz-3": { pct: .5, at: 200 }, "jhn-3": { pct: .5, at: 100 } } }));
+      sessionStorage.setItem("bookmark-fixture-progress", JSON.stringify({ progress: { "gen-999": { pct: .5, at: 300 }, "zzz-3": { pct: .5, at: 200 }, "jhn-3": { pct: .5, at: 100 } } }));
     }, KEY);
     await page.goto(base + "/");
     await homeResume(page).waitFor();
-    await page.waitForFunction(() => document.querySelector(".sql-actions .sql-go")?.textContent.includes("3"));
+    await page.waitForFunction(() => /^(Continue|Đọc tiếp) ·/.test(document.querySelector(".sql-actions .sql-go")?.textContent ?? ""));
     assert.equal(await homeResume(page).getAttribute("href"), "/read/jhn-3");
-    await page.evaluate(() => localStorage.setItem("gloss:v1", JSON.stringify({ progress: { "gen-999": { pct: .5, at: 300 }, "zzz-3": { pct: .5, at: 200 } } })));
+    await page.evaluate(() => sessionStorage.setItem("bookmark-fixture-progress", JSON.stringify({ progress: { "gen-999": { pct: .5, at: 300 }, "zzz-3": { pct: .5, at: 200 } } })));
     await page.reload();
     await page.waitForFunction(() => document.querySelector(".sql-actions .sql-go")?.getAttribute("href") === "/read/gen-2");
     await set(JSON.stringify({ usfm: "JHN", chapter: 4 }));

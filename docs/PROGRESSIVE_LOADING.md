@@ -357,3 +357,11 @@ progress precedence, home/picker/library targets, blocked reads/writes, public
 server HTML, same-document chapter writing and keyboard resume. Synthetic
 page-show coverage is a handler check, not real-device/BFCache certification.
 The existing public SSR defaults and edition-restore flash remain unchanged.
+
+Bookmark test-fixture note: progress is installed before the destination document
+hydrates, rather than mutating the app store mirror just before navigation where
+the old page's debounced persistence could overwrite it. The test waits for an
+actual Continue state instead of accepting the public default John 3 link. The
+browser runner preserves streaming output and adds an escaped, bounded failure
+excerpt to GitHub Checks annotations for guest fixture tests, so diagnostics do
+not depend solely on downloading the separate Actions log archive.
