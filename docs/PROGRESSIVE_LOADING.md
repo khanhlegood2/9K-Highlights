@@ -365,3 +365,9 @@ actual Continue state instead of accepting the public default John 3 link. The
 browser runner preserves streaming output and adds an escaped, bounded failure
 excerpt to GitHub Checks annotations for guest fixture tests, so diagnostics do
 not depend solely on downloading the separate Actions log archive.
+
+A final local run exposed a separate pre-hydration test timing assumption: the
+31 verse nodes had arrived at `load`, but Next's inline stream-reveal animation
+frame had not run yet. The app-bundle-blocked test now requires actual verse
+visibility within five seconds before its unchanged count/native-details checks.
+It does not unblock application JavaScript or accept hidden DOM as readable.
